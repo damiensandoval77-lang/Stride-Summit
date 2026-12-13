@@ -66,6 +66,7 @@ python3 -m pip install playwright
 python3 -m playwright install chromium webkit
 python3 tests/browser_test.py
 python3 tests/cloud_browser.py
+node tests/cloud_transport_test.mjs
 python3 tests/audit_regressions.py
 python3 tests/offline_browser.py
 python3 tests/beta_restore.py --local

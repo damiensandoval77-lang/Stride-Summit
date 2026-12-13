@@ -225,6 +225,7 @@
     "required_reports": [
       "release-identity.json",
       "live-browser.json",
+      "audit-regressions.json",
       "offline-backup-production.json"
     ],
     "acceptance_rules": [

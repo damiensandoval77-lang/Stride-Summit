@@ -24,6 +24,8 @@ jobs:
         run: python tests/pages_artifact_test.py
       - run: node --check app.js
       - run: node --check pwa.js
+      - name: Verify cloud request deadlines through response bodies
+        run: node tests/cloud_transport_test.mjs
       - run: node --experimental-strip-types tests/delete_account_test.mjs
       - run: python scripts/build_nutrition.py
       - run: python scripts/build_assets.py

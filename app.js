@@ -348,18 +348,21 @@ async function cloudTransport(path,method='GET',body,token){
  const headers={apikey:CLOUD_CONFIG.publishableKey,'Content-Type':'application/json'};
  if(token){headers.Authorization='Bearer '+token;if(path.startsWith('/rest/v1/'))headers.Prefer='return=representation'}
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
- let response;
- try{response=await fetch(CLOUD_CONFIG.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal})}
- catch(e){throw cloudError('Cloud connection unavailable. Your local data is unchanged; reconnect and try again.',0)}
- finally{clearTimeout(timeout)}
- if(!response.ok){
-  if(response.status===429)throw cloudError('Too many account requests. Wait a little before trying again.',429);
-  if(response.status===409)throw cloudError('Cloud copy changed. Check cloud again before uploading.',409);
-  throw cloudError('Cloud request failed ('+response.status+'). Check credentials or sign in again.',response.status);
- }
- if(response.status===204)return null;
- const raw=await response.text();
- try{return raw?JSON.parse(raw):null}catch(e){throw Error('Unexpected cloud response. Your local data is unchanged.')}
+ try{
+  let response;
+  try{response=await fetch(CLOUD_CONFIG.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal})}
+  catch(e){throw cloudError('Cloud connection unavailable. Your local data is unchanged; reconnect and try again.',0)}
+  if(!response.ok){
+   if(response.status===429)throw cloudError('Too many account requests. Wait a little before trying again.',429);
+   if(response.status===409)throw cloudError('Cloud copy changed. Check cloud again before uploading.',409);
+   throw cloudError('Cloud request failed ('+response.status+'). Check credentials or sign in again.',response.status);
+  }
+  if(response.status===204)return null;
+  let raw;
+  try{raw=await response.text()}
+  catch(e){throw cloudError('Cloud connection unavailable. Your local data is unchanged; reconnect and try again.',0)}
+  try{return raw?JSON.parse(raw):null}catch(e){throw Error('Unexpected cloud response. Your local data is unchanged.')}
+ }finally{clearTimeout(timeout)}
 }
 async function ensureCloudSession(){
  if(!cloudSession)throw Error('Sign in first');
