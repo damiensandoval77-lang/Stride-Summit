@@ -9,7 +9,7 @@
 | Legal operator / business address | Owner to confirm; do not infer an LLC from earlier naming ideas |
 | Public privacy/support/security contact | Owner to select an actively monitored address |
 | Launch jurisdictions and audience | Adult educational preview; commercial markets not approved |
-| Dedicated app origin | Open; current GitHub Pages path shares an origin with other repositories under the same owner |
+| Dedicated app origin | Separate owner-private static host published; new-origin account, offline and migration acceptance remains open |
 | Auth mail provider / sender / domain | Owner configuration and actual delivery evidence needed |
 | Server signup policy / dashboard access | Observed `disable_signup:false`; configure the intended invite-only policy after the owner completes Continue with ChatGPT sign-in |
 | Supabase region, contracts, backups and log retention | Verify provider configuration; do not publish assumed settings |
@@ -43,7 +43,9 @@ There is no app advertising tracker, analytics call, wearable integration or liv
 
 `https://damiensandoval77-lang.github.io/Stride-Summit/` has the origin `https://damiensandoval77-lang.github.io`. Different repository paths under that host do not isolate `localStorage`. Browser-origin boundaries use scheme, host and port, not pathname ([MDN](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy)). A vulnerability or untrusted script in another app on that origin can therefore endanger locally stored Stride & Summit records.
 
-Before a personal-data beta or commercial launch, select an owner-approved dedicated HTTPS hostname/origin. Do not silently move the site or purchase a domain. Test the deployment, headers, service-worker scope, release identity, auth allowed redirects and encrypted migration into that origin. Browser-local records do not automatically move between origins; use a verified encrypted export/restore and retain the original until comparison succeeds. A dedicated path, cache name or local-storage key prefix is not isolation.
+The separate owner-private static host [stride-summit-verified.modernferret3.chatgpt.site](https://stride-summit-verified.modernferret3.chatgpt.site) published successfully on December 13, 2026 at 3:38:24 PM EST (20:38:24 UTC). Its 41 staged static files matched canonical application commit `df03541b18b81d555fb83d1414f00dd99148f194`. [The acceptance register](RELEASE_GATES.md#dedicated-hosting-prepared) records the Site source and deployment identifiers. The current public GitHub address and the older private Sites prototype, including its database and uploads, remain intact.
+
+S01 remains open: approved auth redirects, origin-specific account behavior, live headers, service-worker/offline behavior and encrypted migration still require acceptance on the new origin before a personal-data beta or commercial launch. Browser-local records do not automatically move between origins; use a verified encrypted export/restore and retain the original until comparison succeeds. A dedicated path, cache name or local-storage key prefix is not isolation. Publishing this owner-private host does not make it public or establish account/offline acceptance.
 
 ### Encryption boundary
 

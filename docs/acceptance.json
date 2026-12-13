@@ -100,12 +100,40 @@
       "title": "Dedicated application origin",
       "prepared_script": "PRIVACY_OPERATIONS.md",
       "required_evidence": "Distinct HTTPS hostname, redirects, storage migration and live acceptance",
-      "status": "not_run",
+      "status": "blocked",
       "tested_commit": null,
       "date": null,
       "operator_or_reviewer": null,
       "evidence_reference": null,
-      "finding_ids": []
+      "finding_ids": [],
+      "prepared_hosting": {
+        "url": "https://stride-summit-verified.modernferret3.chatgpt.site",
+        "audience": "owner_private",
+        "project_id": "appgprj_6b1f01c905c48191814eadbc6bac9a3a",
+        "version": 1,
+        "source_commit": "8afb3c0715a93991f9fe78f0330eaf5f322bba6c",
+        "canonical_application_commit": "df03541b18b81d555fb83d1414f00dd99148f194",
+        "deployment_id": "appgdep_6b1f023ac96481919cc39a7fbc1e6981",
+        "deployment_status": "succeeded",
+        "published_at": "2026-12-13T20:38:24.888445+00:00",
+        "staged_static_file_digests_verified": 41,
+        "offline_shell": "314a7ad1341ce180",
+        "evidence_scope": "Native publication success and staged file identity only; new-origin browser, account and offline acceptance has not run. Existing GitHub production and older Sites prototype preserved.",
+        "sign_in_gate_observed": true,
+        "account_endpoint_preparation": {
+          "function": "stride-delete-account",
+          "version": 2,
+          "verify_jwt": true,
+          "allowed_origins": [
+            "https://damiensandoval77-lang.github.io",
+            "https://stride-summit-verified.modernferret3.chatgpt.site"
+          ],
+          "synthetic_handler_checks_passed": 44,
+          "hosted_preflight_and_negative_checks_passed": 7,
+          "real_account_deletion_tested": false
+        }
+      },
+      "remaining_evidence": "Approved auth redirects and origin-specific account behavior; new-origin live headers, caching and offline/update acceptance; exact encrypted migration and post-restoration training."
     },
     {
       "id": "R01",

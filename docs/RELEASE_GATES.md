@@ -27,7 +27,7 @@ Later changes require their own passing production record. Log assertion totals 
 | D02 | Physical Android | Same script on Android/Chrome with TalkBack. | Open — actual device run needed |
 | D03 | Physical encrypted transfer | Both directions; wrong passphrase, tamper/cancel preservation, exact restore and offline post-restore save. | Open — actual device pair needed |
 | A01 | Hosted identity and account lifecycle | [A01–A11](PRIVACY_OPERATIONS.md), actual server-side signup policy, approved mail/redirects, two legitimate accounts, delivered verification/recovery, isolation, conflicts, expiry/revocation, snapshot and account deletion. | Open — actual configured provider/account evidence needed |
-| S01 | Dedicated app origin | Owner-approved HTTPS origin separate from other applications; auth redirects, static caching, headers and encrypted data migration retested. | Open — deployment/domain choice needed |
+| S01 | Dedicated app origin | Separate owner-private HTTPS host published; auth redirects, static caching, headers and encrypted data migration still require acceptance on that origin. | Blocked — hosting prepared; new-origin acceptance remains open |
 | R01 | Exercise professional | All 18 movement rows plus strength/running rules; verified credential, findings, correction retest and scoped signed disposition. | Open — qualified reviewer needed |
 | R02 | Registered dietitian | All 24 recipe/snack rows, portions, adequate fueling, exclusions, micronutrient scope, grocery yields and food safety; corrected-version sign-off. | Open — RD/RDN review needed |
 | R03 | Climbing instructor | Climbing prescriptions, timers, beginner scope, environments, grades and in-person safety boundary; corrected-version sign-off. | Open — qualified climbing reviewer needed |
@@ -36,6 +36,14 @@ Later changes require their own passing production record. Log assertion totals 
 | P01 | Subscription payments | Deliberate future pricing/account/terms decision and server-authoritative billing acceptance. | Postponed — outside this free-preview completion target |
 
 Machine-readable manual status is in [acceptance.json](acceptance.json). Blank data-entry sheets are in [physical-device-results.csv](physical-device-results.csv). Supporting packets are complete as preparation; their empty sign-off fields remain empty until real evidence exists.
+
+### Dedicated hosting prepared
+
+The separate owner-private static Site at [stride-summit-verified.modernferret3.chatgpt.site](https://stride-summit-verified.modernferret3.chatgpt.site) published successfully on December 13, 2026 at 3:38:24 PM EST (20:38:24 UTC). Site version 1 uses source commit `8afb3c0715a93991f9fe78f0330eaf5f322bba6c`; deployment `appgdep_6b1f023ac96481919cc39a7fbc1e6981` reported success. All 41 staged static files matched the manifest for canonical application commit `df03541b18b81d555fb83d1414f00dd99148f194`, with offline shell `314a7ad1341ce180`.
+
+The private hostname visibly presents its sign-in gate. The account-deletion endpoint was deployed as version 2 with only the original GitHub origin and this exact new origin allowed. Its 44 synthetic handler checks and 7 hosted preflight/negative checks passed; the hosted checks did not delete or access a real account.
+
+This records hosting, staged file identity, the access gate and scoped endpoint checks only. Application browser, account, offline/update and encrypted migration acceptance on the new origin has not run. Approved auth redirects and origin-specific account behavior remain prerequisites. The existing public GitHub URL and the separate older Sites prototype with its database and uploads were preserved. S01 is not passed.
 
 ## Hosted signup prerequisite observed during this audit
 
@@ -58,7 +66,7 @@ Some work can proceed concurrently, such as reviewer scheduling and synthetic de
 
 - Actual iPhone/Android availability and observed test results, or authorization for a selected real-device testing service with any cost agreed first.
 - Two legitimate controlled test inboxes, approved mail sender/provider and account-setting access; authorization before sending invitations or recovery messages.
-- Dedicated app hostname/deployment choice and authorization before buying anything or changing a public address.
+- Authorization before changing the prepared private Site's audience, changing a public address or buying a domain.
 - Reviewer selection, scope, budget and permission before contacting/hiring anyone.
 - Beta participant list and approval of invitation/consent details before outreach.
 - Legal operator, monitored contact, target markets, provider/retention choices and independent legal reviewer.

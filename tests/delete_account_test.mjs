@@ -2,7 +2,10 @@
 import assert from 'node:assert/strict';
 import {createDeleteAccountHandler} from '../supabase/functions/stride-delete-account/handler.ts';
 const user='11111111-1111-4111-8111-111111111111', other='22222222-2222-4222-8222-222222222222';
-const config={url:'https://fixture.supabase.co',publishableKey:'fixture-public',serviceRoleKey:'fixture-server-only',allowedOrigin:'https://app.example.invalid'};
+const config={url:'https://fixture.supabase.co',publishableKey:'fixture-public',serviceRoleKey:'fixture-server-only',allowedOrigins:[
+ 'https://damiensandoval77-lang.github.io',
+ 'https://stride-summit-verified.modernferret3.chatgpt.site',
+]};
 let checks=0;
 async function scenario(overrides={}){
  const calls=[];
@@ -19,7 +22,8 @@ async function scenario(overrides={}){
   return new Response(JSON.stringify(payload),{status,headers:{'Content-Type':'application/json'}});
  };
  const body=overrides.body??{password:'synthetic-test-password',confirmation:'DELETE'};
- const headers={origin:overrides.origin??config.allowedOrigin,'content-type':'application/json',authorization:overrides.auth??'Bearer valid-user-token'};
+ const headers={origin:overrides.origin??config.allowedOrigins[0],'content-type':'application/json',authorization:overrides.auth??'Bearer valid-user-token'};
+ if(overrides.omitOrigin)delete headers.origin;
  const request=new Request(config.url+'/functions/v1/stride-delete-account',{method:overrides.method||'POST',headers,...(overrides.method==='OPTIONS'?{}:{body:JSON.stringify(body)})});
  const response=await createDeleteAccountHandler(config,fetcher)(request);
  return {response,calls};
@@ -50,4 +54,23 @@ for(const [values,status,label] of [
  if(!values.deleteStatus)check(!r.calls.some(c=>c.path.startsWith('/auth/v1/admin/')),label+' without any admin deletion');
 }
 r=await scenario({method:'OPTIONS'});check(r.response.status===204&&r.calls.length===0,'browser CORS preflight makes no Auth calls');
+for(const origin of config.allowedOrigins){
+ r=await scenario({origin,method:'OPTIONS'});
+ check(r.response.status===204&&r.calls.length===0&&r.response.headers.get('Access-Control-Allow-Origin')===origin&&r.response.headers.get('Vary')==='Origin','exact allowed origin has matching preflight response: '+origin);
+ r=await scenario({origin});
+ check(r.response.status===200&&(await r.response.json()).deleted===true&&r.response.headers.get('Access-Control-Allow-Origin')===origin&&r.calls.at(-1).path.endsWith(user),'exact allowed origin retains authenticated caller-only deletion: '+origin);
+}
+for(const origin of [
+ 'https://stride-summit-verified.modernferret3.chatgpt.site.evil.example',
+ 'https://other.modernferret3.chatgpt.site',
+ 'https://damiensandoval77-lang.github.io.evil.example',
+ 'http://stride-summit-verified.modernferret3.chatgpt.site',
+ 'null',
+]){
+ for(const method of ['POST','OPTIONS']){
+  r=await scenario({origin,method});
+  check(r.response.status===403&&r.calls.length===0&&r.response.headers.get('Access-Control-Allow-Origin')===null,'unapproved origin rejected before Auth for '+method+': '+origin);
+ }
+}
+r=await scenario({omitOrigin:true});check(r.response.status===403&&r.calls.length===0&&r.response.headers.get('Access-Control-Allow-Origin')===null,'missing origin rejected without Auth calls or CORS grant');
 console.log(`${checks}/${checks} deletion handler checks passed (synthetic API; not hosted account acceptance).`);

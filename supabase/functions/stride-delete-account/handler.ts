@@ -4,22 +4,23 @@ export type DeleteAccountConfig = {
   url: string;
   publishableKey: string;
   serviceRoleKey: string;
-  allowedOrigin: string;
+  allowedOrigins: readonly string[];
 };
 export function createDeleteAccountHandler(config: DeleteAccountConfig, fetcher: typeof fetch = fetch) {
   return async function handle(request: Request): Promise<Response> {
     const origin = request.headers.get('origin');
-    const cors = {
-      'Access-Control-Allow-Origin': config.allowedOrigin,
+    const allowedOrigin = origin !== null && config.allowedOrigins.includes(origin) ? origin : null;
+    const cors: Record<string, string> = {
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
       'Cache-Control': 'no-store',
       'Vary': 'Origin',
     };
+    if (allowedOrigin) cors['Access-Control-Allow-Origin'] = allowedOrigin;
     const reply = (status: number, value: unknown) => new Response(JSON.stringify(value), {
       status, headers: { ...cors, 'Content-Type': 'application/json' },
     });
-    if (origin !== config.allowedOrigin) return reply(403, { error: 'Origin not allowed' });
+    if (!allowedOrigin) return reply(403, { error: 'Origin not allowed' });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (request.method !== 'POST') return reply(405, { error: 'POST required' });
     if (!config.url || !config.publishableKey || !config.serviceRoleKey) return reply(503, { error: 'Account deletion is not configured' });
