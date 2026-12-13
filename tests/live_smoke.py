@@ -3,6 +3,7 @@ Test data is isolated inside temporary browser contexts; no user accounts or dat
 import json, os, re, time
 from pathlib import Path
 from datetime import datetime, timezone
+from html import unescape
 from urllib.request import Request, urlopen
 from playwright.sync_api import sync_playwright
 URL=os.environ.get('SITE_URL','https://damiensandoval77-lang.github.io/Stride-Summit/').rstrip('/')+'/'
@@ -16,14 +17,16 @@ def save_report():
     report['checked_at']=datetime.now(timezone.utc).isoformat()
     REPORT_DIR.mkdir(exist_ok=True)
     (REPORT_DIR/'live-browser.json').write_text(json.dumps(report,indent=2)+'\n')
-def get(path, marker):
+def get(path, marker, *, html_response=False):
     with urlopen(Request(URL+path,headers={'User-Agent':'Stride-Summit-health-check','Cache-Control':'no-cache'}),timeout=20) as r:
         assert r.status==200, r.status
-        assert marker in r.read().decode('utf-8'),path
+        body=r.read().decode('utf-8')
+        if html_response:body=unescape(body)
+        assert marker in body, f'{URL+path}: expected marker {marker!r} was not found'
 def run_checks():
     for attempt in range(8):
         try:
-            get('', 'Stride & Summit')
+            get('', 'Stride & Summit', html_response=True)
             get('app.js','stride-summit-v1')
             get('style.css','--accent:#38a8ff')
             break
