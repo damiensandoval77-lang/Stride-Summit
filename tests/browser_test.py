@@ -8,7 +8,8 @@ url=f'http://127.0.0.1:{server.server_port}'
 passed=[]
 with sync_playwright() as p:
     browser=p.chromium.launch(args=['--no-sandbox'])
-    page=browser.new_page(viewport={'width':393,'height':852},device_scale_factor=1,accept_downloads=True)
+    context=browser.new_context(viewport={'width':393,'height':852},device_scale_factor=1,accept_downloads=True)
+    page=context.new_page()
     errors=[];page.on('pageerror',lambda e:(errors.append(str(e)),print('Browser error:',str(e),flush=True)))
     page.on('dialog',lambda d:d.accept())
     def check(name,condition):
