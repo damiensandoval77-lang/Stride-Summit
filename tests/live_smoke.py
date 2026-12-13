@@ -97,7 +97,7 @@ with sync_playwright() as p:
         act('progressSport','Running')
         check('Running history chart',page.get_by_text('pace (min/mi',exact=False).count()>0)
         act('progressSport','Climbing')
-        check('Climbing history chart',page.get_by_text('2 sends',exact=True).count()==1)
+        check('Climbing history chart',page.locator('.metric').filter(has_text='2 sends').count()==1)
         for tab in ['Train','Fuel','Progress','Profile','Today']:
             act('tab',tab)
             check(f'{tab} mobile layout',page.locator('h1').count()==1 and page.evaluate('document.documentElement.scrollWidth <= innerWidth'))

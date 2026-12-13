@@ -46,7 +46,7 @@ with sync_playwright() as p:
     data=page.evaluate("()=>{let c=document.createElement('canvas');c.width=16;c.height=16;c.getContext('2d').fillRect(0,0,16,16);return c.toDataURL().split(',')[1]}")
     page.locator('input[type=file]').set_input_files({'name':'test.png','mimeType':'image/png','buffer':base64.b64decode(data)});submit('photo');page.wait_for_selector('img.photo');check('Photo stored locally',len(state()['photos'])==1)
     act('tab','Profile');fill('name','Test athlete');page.locator('[name="diet"]').select_option('Vegan');submit('profile');check('Profile saved',state()['profile']['name']=='Test athlete');act('tab','Fuel');act('generateMenu');check('Vegan filtering',all(r in ['tofu','lentils','peanut-oats','bean-wrap','chickpea','tempeh','tofu-scramble','chickpea-breakfast','bean-pasta','edamame-rice'] for d in state()['mealPlan'] for r in d['recipes']))
-    act('tab','Profile');check('Research links',page.locator('a[href*="pubmed"]').count()==6);check('AI paused',page.get_by_text('AI coaching paused').count()==1)
+    act('tab','Profile');check('Research links',page.locator('a[href*="pubmed"]').count()==8);check('AI paused',page.get_by_text('AI coaching paused').count()==1)
     with page.expect_download() as dl:act('export')
     check('Export downloadable',dl.value.suggested_filename=='stride-summit-data.json')
     backup=state()

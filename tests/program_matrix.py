@@ -20,8 +20,11 @@ with sync_playwright() as p:
           const t=prescription(plan,w,j);
           check(t.minutes>=10&&t.minutes<=duration,'duration');
           check(t.effort>=1&&t.effort<=7,'effort');
+          if(sp==='Running'&&level==='Beginner'){check(t.minutes<=30,'beginner running duration');check(j<3||t.name==='Easy walking recovery','extra beginner run becomes walk')}
+          if(sp==='Climbing'&&level==='Beginner')check(t.minutes<=45,'beginner climbing duration');
+          if(sp!=='Strength')check(enduranceBlocks(plan,t).reduce((n,b)=>n+b.seconds,0)===t.minutes*60,'timed block duration');
           if(sp==='Strength'){
-            check(t.exercises.every(x=>Object.hasOwn(exerciseLibrary,x)),'unknown movement');
+            check(t.exercises.every(x=>Object.hasOwn(exerciseLibrary,x)),'unknown movement');check(t.exercises.every(x=>exerciseAvailable(x,plan)),'equipment suitability');
             check(t.sets>=1&&t.sets<=3&&t.reps>=6&&t.reps<=10,'strength bounds');
             check(!t.recovery||t.sets===1,'recovery volume');
             if(env==='Home / bodyweight')check(t.exercises.every(x=>!['Goblet squat','Leg press','Dumbbell bench press','Dumbbell Romanian deadlift','Seated cable row','Dumbbell overhead press','Lat pulldown','Hip thrust','Light cable row'].includes(x)),'home equipment');
@@ -34,7 +37,7 @@ with sync_playwright() as p:
         }
       }
       check(recipes.every(r=>Array.isArray(r.nutritionSource)&&r.nutritionSource.length>0),'USDA source coverage');check(Object.keys(nutrientData).length===24,'USDA recipe/snack coverage');
-      for(const diet of ['Any','Omnivore','Vegetarian','Vegan'])for(const exclude of ['', 'soy','dairy','gluten','nuts','fish','egg','soy,dairy','everything nonexistent'])for(const goal of ['Balanced','Higher protein','More endurance fuel'])for(const kg of [null,35,80,150,250]){
+      for(const diet of ['Any','Omnivore','Vegetarian','Vegan'])for(const exclude of ['', 'soy','dairy','gluten','nuts','fish','egg','soy,dairy','sesame','tree nuts','peanuts','soybeans','shellfish','everything nonexistent'])for(const goal of ['Balanced','Higher protein','More endurance fuel'])for(const kg of [null,35,80,150,250]){
         s.profile={...initial().profile,diet,exclude,nutritionWeight:kg};mealGoal=goal;
         const eligibleIds=new Set(eligible().map(r=>r.id)),menu=weeklyMeals();
         check(menu.length===(eligibleIds.size?7:0),'weekly length');
