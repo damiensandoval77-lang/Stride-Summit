@@ -15,7 +15,7 @@ A mobile web application for educational strength, running, climbing and meal pl
 | Progress | Sport-specific comparisons, history, weekly recap, optional measurements and an on-device photo journal. Incomparable results do not become invented improvement percentages. |
 | Backup | Encrypted JSON export and validated restore, including saved workouts, plans, preferences, meals and photos. Plain JSON remains available with a privacy warning. |
 | Offline | Versioned app shell and locally served movement assets. Training and draft recovery can work after a successful online load; cloud operations need a connection. |
-| Cloud pilot | A separate Supabase project for optional account access and explicit encrypted snapshot transfer. Public signup is gated. This is not automatic merging or continuous device synchronization. |
+| Cloud pilot | A separate Supabase project for optional account access and explicit encrypted snapshot transfer. Account creation is hidden in the app; the Auth service signup policy is a separate acceptance requirement. This is not automatic merging or continuous device synchronization. |
 | Accessibility | Skip link, navigation/focus behavior, touch target checks and automated axe checks. Physical VoiceOver/TalkBack testing remains a separate gate. |
 
 ## Release requirements
@@ -29,7 +29,7 @@ Automated test success does not close physical-device, professional-review or co
 - [Privacy, deletion and incident operations draft](docs/PRIVACY_OPERATIONS.md)
 - [Machine-readable manual acceptance record](docs/acceptance.json)
 
-No independent reviewer approval, physical-device pass, completed user beta or commercial legal approval is claimed. Subscription payments remain postponed. Public registration must remain closed until the configured provider and actual account workflow pass hosted acceptance.
+No independent reviewer approval, physical-device pass, completed user beta or commercial legal approval is claimed. Subscription payments remain postponed. Before inviting cloud users, enforce the intended signup policy at the Auth service and verify approved email delivery, redirects and account recovery.
 
 ## Development and verification
 
