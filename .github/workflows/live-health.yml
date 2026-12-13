@@ -17,3 +17,4 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium webkit
       - run: python tests/live_smoke.py
+      - run: python tests/beta_restore.py

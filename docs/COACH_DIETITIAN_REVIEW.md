@@ -17,3 +17,6 @@ Reviewer name:
 Version / commit:
 Review date:
 Each item: pass / changes required / outside scope. Record changes, retest and final approval. No fictional sign-off. Qualified exercise professional plus climbing instructor for climbing-specific safety; nutrition review by RDN, ideally CSSD sports dietitian. Use synthetic plans and photos only; no customer health data shared.
+
+## Specific finding from the internal meal review
+Using the verified USDA calculation logs, default single-serving three-meal menus can be substantially below the energy needs of active adults. This is not a prescribed calorie target; it excludes extra meals, snacks and larger portions. Review energy adequacy, portion guidance, snack suggestions, micronutrient variety and exclusions before approving individualized nutrition plans. Do not claim that a set of three recipes is a complete diet. The app places the adequate-fueling warning before the menu and invalidates grocery lists when dietary exclusions change. Review these safeguards and their limitations.
