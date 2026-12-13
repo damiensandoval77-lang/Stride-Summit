@@ -67,3 +67,6 @@ Keyboard users have a skip link, heading focus after navigation, and focus recov
 
 ## Coordinated weekly coaching
 The latest plan per sport participates in one calendar. Completed sessions retain actual dates; no more than six days are scheduled, and excess sessions are visibly deferred. Pending sessions may be moved to free days. Program weeks advance explicitly. Combined onboarding adds optional disciplines, with their own settings and goals. Weekly recap compares activity and explains next adaptations. Browsing away preserves an unfinished strength draft; starting another strength workout requests confirmation. Encrypted export is the primary backup option.
+
+## Practical fueling and guided endurance
+Running and climbing sessions now have timed warm-up, work, recovery and cool-down blocks with concrete cues. Timers preserve their target at start, and users confirm real results. Meal swaps can be sorted by estimated preparation time, budget-friendly ingredients or pantry matches; times assume cooked staples and cost tiers are not live prices. Two-night prep repeats a selected dinner on the next day. Grocery lists aggregate pinned USDA edible ingredient weights, not raw purchase weights; packaging, yields and actual prices vary. No food logging. Dietitian and physical-device review remain required.
