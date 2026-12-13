@@ -26,3 +26,6 @@ Backups are limited to 5 MB and validated against the current app schema. Invali
 
 ## Plan-first workflow
 Today opens the plan builder for new users. A generated program provides exercise names, sets/reps, intensity, recovery weeks and suggested train/rest days; running and climbing prescribe session duration and drills. Start a prescribed workout to enter actual performance, not design a workout. Prior matching strength loads are suggested conservatively, reduced for high effort or low recovery. Week advancement is explicit, and no actual performance is fabricated. Manual logging remains available. Existing programs and history are preserved. Templates remain general, not professional individualized prescriptions.
+
+## Black & electric-blue release
+Pure black background, neutral graphite surfaces and #38a8ff accents throughout. New users can start strength, running or climbing plans directly from Today. Strength load suggestions may advance by up to 2.5% after two comparable low-effort sessions; always optional, never automatic actual-performance logging. The nutrition tab starts with a weekly menu (12 illustrative recipes), breakfast/lunch/dinner, swaps and explicit one-tap meal completion. The menus are estimated meal ideas, not calorie prescriptions. Public smoke tests exercise the new palette and guided flow in Chromium and WebKit.

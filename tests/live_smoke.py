@@ -12,7 +12,7 @@ for attempt in range(8):
     try:
         get('', 'Stride & Summit')
         get('app.js','stride-summit-v1')
-        get('style.css','--mint')
+        get('style.css','--accent:#38a8ff')
         break
     except Exception as e:
         print(f'Public site check {attempt+1}: {e}',flush=True)
@@ -30,6 +30,14 @@ with sync_playwright() as p:
         page.locator('nav button').first.wait_for()
         assert page.locator('nav button').count()==5
         assert page.locator('h1').inner_text()=='Ready to move?'
+        assert page.evaluate('getComputedStyle(document.body).backgroundColor')=='rgb(0, 0, 0)'
+        assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")=='#38a8ff'
+        page.locator('[data-action=start][data-value=Strength]').click()
+        page.locator('#plan button').click()
+        page.locator('[data-action=guided]').first.click()
+        assert page.locator('#sets [name=exercise]').count()>0
+        assert all(page.locator('#sets [name=exercise]').evaluate_all('(els)=>els.map(e=>e.value)'))
+        page.locator('[data-action=section][data-value=plan]').click()
         for tab in ['Train','Fuel','Progress','Profile','Today']:
             page.locator(f'nav [data-value="{tab}"]').click()
             assert page.locator('h1').count()==1
@@ -38,6 +46,6 @@ with sync_playwright() as p:
         page.reload()
         assert page.get_by_text('Recorded',exact=True).count()==1
         assert not errors,errors
-        print(f'{engine} / {device}: public site, all tabs, layout, reload persistence and JS errors PASS',flush=True)
+        print(f'{engine} / {device}: public site, black/blue theme, guided strength plan, all tabs, layout, reload persistence and JS errors PASS',flush=True)
         ctx.close()
         browser.close()
