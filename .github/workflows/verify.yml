@@ -24,10 +24,11 @@ jobs:
       - run: python scripts/build_nutrition.py
       - run: python scripts/build_assets.py
       - run: pip install playwright
-      - run: python -m playwright install --with-deps chromium
+      - run: python -m playwright install --with-deps chromium webkit
       - run: python tests/browser_test.py
       - run: python tests/cloud_browser.py
       - run: python tests/offline_browser.py
+      - run: python tests/beta_restore.py --local
       - run: python tests/program_matrix.py
       - run: python tests/hosted_api.py
       - run: npm install --prefix .audit --no-save --ignore-scripts axe-core@4.10.3
@@ -97,3 +98,4 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium webkit
       - run: python tests/live_smoke.py
+      - run: python tests/beta_restore.py

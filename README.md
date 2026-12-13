@@ -77,3 +77,5 @@ Grocery lists now use friendly store categories and approximate purchasable quan
 
 ## Evidence review and beta acceptance
 Beginner running caps prescribed sessions at 30 minutes, uses shorter run/walk blocks, and replaces a fourth/fifth running slot with easy walking. Beginner climbing caps at 45 minutes; drill timers never require continuous climbing. Home/bodyweight substitutions use an explicit equipment whitelist. Nutrition clarifies allergy/cross-contact limitations, plant-based diet considerations and adequate fueling. Published guidelines support these directions, not the specific caps or algorithms; these are conservative product rules pending independent review. Encrypted exports include completed data, not active timers/drafts. See docs/COACH_DIETITIAN_REVIEW.md.
+
+Beta acceptance tests now exercise actual offline completion in a Chromium mobile context and encrypted transfer into an independent WebKit mobile context, with synthetic photo and wrong-passphrase/tamper tests. Run both locally and after deployment. This does not simulate OS termination or establish physical-phone support.

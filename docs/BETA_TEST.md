@@ -10,3 +10,5 @@ Do not enable open signup or payments yet. Use only sample data until a real-dev
 - Cloud: configure production email and approved redirects, invite two legitimate test accounts, verify login/restore/delete/isolation; do not share secrets or bypass signup controls.
 - Professional review: qualified coach checks movement and training guidance; registered dietitian reviews portions, exclusions, grocery conversions and recipes. Record signoff with version.
 Only advance to public registration after the above passes. No payments until a deliberate launch decision.
+
+Automated counterpart: `python tests/beta_restore.py --local` (predeployment) and `python tests/beta_restore.py` (public release). Uses two isolated mobile browser engines; offline close/reopen, three sports, encrypted backup, tampering and wrong passphrase rejection, exact transfer of synthetic data/photo, second offline workout. Physical-device pass remains separate. See docs/COACH_DIETITIAN_REVIEW.md for reviewer scope and sign-off fields.
