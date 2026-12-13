@@ -33,6 +33,7 @@ with sync_playwright() as p:
           s.checks=[];n++;
         }
       }
+      check(recipes.every(r=>Array.isArray(r.nutritionSource)&&r.nutritionSource.length>0),'USDA source coverage');check(Object.keys(nutrientData).length===24,'USDA recipe/snack coverage');
       for(const diet of ['Any','Omnivore','Vegetarian','Vegan'])for(const exclude of ['', 'soy','dairy','gluten','nuts','fish','egg','soy,dairy','everything nonexistent'])for(const goal of ['Balanced','Higher protein','More endurance fuel'])for(const kg of [null,35,80,150,250]){
         s.profile={...initial().profile,diet,exclude,nutritionWeight:kg};mealGoal=goal;
         const eligibleIds=new Set(eligible().map(r=>r.id)),menu=weeklyMeals();

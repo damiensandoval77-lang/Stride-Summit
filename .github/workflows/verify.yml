@@ -21,6 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: node --check app.js
+      - run: python scripts/build_nutrition.py
       - run: python scripts/build_assets.py
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
@@ -69,10 +70,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - run: python3 scripts/build_nutrition.py
       - run: python3 scripts/build_assets.py
       - run: |
           mkdir -p _site
-          cp index.html style.css app.js cloud-config.js stride-and-summit.html manifest.webmanifest icon.svg sw.js _site/
+          cp index.html style.css app.js cloud-config.js nutrition-data.js stride-and-summit.html manifest.webmanifest icon.svg sw.js _site/
           cp -r assets _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3

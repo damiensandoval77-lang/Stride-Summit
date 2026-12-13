@@ -79,6 +79,7 @@ with sync_playwright() as p:
         check('Climbing workout completed',state()['logs'][-1]['sport']=='Climbing' and state()['logs'][-1]['planSlot']==0)
         act('tab','Fuel');act('generateMenu')
         check('Seven-day meal program',len(state()['mealPlan'])==7 and len(state()['meals'])==0)
+        check('Published USDA nutrient sources available',page.evaluate('recipes.every(r=>Array.isArray(r.nutritionSource)&&r.nutritionSource.length>0)'))
         check('No standalone food diary',page.locator('[data-action=meal]').count()==0)
         key=page.locator('details[open] [data-action=swapMenu]').first.get_attribute('data-value')
         act('swapMenu',key)

@@ -23,7 +23,7 @@ def get(x):
             if i==2:raise
             time.sleep(2)
 with ThreadPoolExecutor(max_workers=6) as pool:list(pool.map(get,assets.values()))
-shell=['index.html','style.css','app.js','cloud-config.js','manifest.webmanifest','icon.svg']+sorted(assets)
+shell=['index.html','style.css','app.js','cloud-config.js','nutrition-data.js','manifest.webmanifest','icon.svg']+sorted(assets)
 version=hashlib.sha256(b''.join((root/p).read_bytes() for p in shell)).hexdigest()[:16]
 worker=(root/'scripts/service-worker.template.js').read_text().replace('__CACHE_VERSION__',version).replace('__SHELL_ASSETS__',json.dumps(shell))
 (root/'sw.js').write_text(worker)
