@@ -63,7 +63,7 @@ with sync_playwright() as p:
     submit('restore');page.get_by_text('Invalid or unsupported backup',exact=False).wait_for();check('Wrong passphrase preserves data',state()==backup)
     act('reset');page.locator('#restore input[type=file]').set_input_files({'name':'encrypted.json','mimeType':'application/json','buffer':encrypted});page.locator('#restore [name=passphrase]').fill('test-only-long-passphrase')
     submit('restore');page.get_by_text('Backup restored',exact=True).wait_for();check('Encrypted restore round trip',state()==backup)
-    check('Cloud disabled until provisioned',page.get_by_text('Not configured yet.',exact=False).count()==1)
+    check('Dedicated account pilot configured',page.locator('#cloud-login').count()==1);check('Public signup remains gated',page.locator('#cloud-login select[name=mode] option').count()==1)
 
     page.reload();check('Persistence after reload',len(state()['logs'])==3 and len(state()['photos'])==1);check('Journey daily cap',page.get_by_text('30 XP',exact=True).count()==1)
     check('No JS errors',not errors)

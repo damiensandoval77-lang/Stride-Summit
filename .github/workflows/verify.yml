@@ -29,6 +29,7 @@ jobs:
       - run: python tests/cloud_browser.py
       - run: python tests/offline_browser.py
       - run: python tests/program_matrix.py
+      - run: python tests/hosted_api.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
