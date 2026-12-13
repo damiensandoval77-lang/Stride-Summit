@@ -11,7 +11,7 @@ Dependency-free static mobile web application. Open `index.html` in a desktop br
 - Optional Journey levels and milestone badges, capped daily rewards, data export and deletion, labeled sample demo, research references.
 
 ## Storage and privacy
-Data is browser-local, not encrypted by the app; clearing browser data removes it. Export includes personal information/photos, so keep exports private. No prior app data imported. No cloud accounts, backup/import or device sync yet. Use a dedicated origin for deployment.
+Data is browser-local, not encrypted by the app; clearing browser data removes it. Export includes personal information/photos, so keep exports private. No prior app data imported. Validated JSON backup restore is supported. Restore replaces all local data only after confirmation. No cloud accounts or device sync yet. Use a dedicated origin for deployment.
 
 ## Verify
 `node --check app.js` then `pip install playwright && python -m playwright install chromium && REQUIRE_REAL_BROWSER=1 python tests/browser_test.py`. CI uses the real HTTP browser path and fails if it cannot load. The repository test requires a real HTTP browser session; it does not fall back to simulated storage.
@@ -21,3 +21,5 @@ This dedicated repository contains the static application and browser checks. Th
 
 ## Production reliability
 The deployment workflow now includes an HTTPS smoke test of the published site in Chromium (Android emulation) and WebKit (iPhone emulation), including navigation and browser-local persistence. A separate six-hour health workflow checks the public site without redeploying it. Emulation does not replace physical phone testing. No monitoring provider or paid API is needed.
+
+Backups are limited to 5 MB and validated against the current app schema. Invalid imports do not replace existing data. Export and restore are local to the device; do not share personal exports.

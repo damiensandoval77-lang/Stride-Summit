@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: stride-verify-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   browser:
     runs-on: ubuntu-latest

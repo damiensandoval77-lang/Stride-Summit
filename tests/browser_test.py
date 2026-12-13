@@ -1,6 +1,6 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import threading, http.server, functools, base64
+import threading, http.server, functools, base64, json
 ROOT=Path(__file__).resolve().parents[1]
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(ROOT)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -41,6 +41,15 @@ with sync_playwright() as p:
     act('tab','Profile');check('Research links',page.locator('a[href*="pubmed"]').count()==4);check('AI paused',page.get_by_text('AI coaching paused').count()==1)
     with page.expect_download() as dl:act('export')
     check('Export downloadable',dl.value.suggested_filename=='stride-summit-data.json')
+    backup=state()
+    page.locator('#restore input').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{"logs":[]}'})
+    submit('restore');page.get_by_text('Invalid or unsupported backup',exact=False).wait_for();check('Invalid backup leaves data intact',state()==backup)
+    bad=json.loads(json.dumps(backup));bad['photos'][0]['data']='https://example.com/photo'
+    page.locator('#restore input').set_input_files({'name':'bad-photo.json','mimeType':'application/json','buffer':json.dumps(bad).encode()})
+    submit('restore');page.get_by_text('Invalid or unsupported backup',exact=False).wait_for();check('Remote photo reference rejected',state()==backup)
+    act('reset');check('Data cleared before restore',len(state()['logs'])==0)
+    page.locator('#restore input').set_input_files({'name':'backup.json','mimeType':'application/json','buffer':json.dumps(backup).encode()})
+    submit('restore');page.get_by_text('Backup restored',exact=True).wait_for();check('Valid backup restores all data',state()==backup)
     page.reload();check('Persistence after reload',len(state()['logs'])==3 and len(state()['photos'])==1);check('Journey daily cap',page.get_by_text('30 XP',exact=True).count()==1)
     check('No JS errors',not errors)
     for width in (320,375,430,768):
