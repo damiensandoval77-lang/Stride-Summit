@@ -327,7 +327,12 @@ async function cloudRequest(path,method='GET',body,auth=true){
 async function readCloud(){
  if(cloudPasswordRequired)throw Error('Set your account password first.');
  if(!cloudSession)throw Error('Sign in first');
- const user=cloudSession.user,rows=await cloudRequest('/rest/v1/stride_snapshots?user_id=eq.'+encodeURIComponent(user)+'&select=revision,envelope,updated_at');
+ const user=cloudSession.user,generation=cloudAuthGeneration;
+ const active=await cloudRequest('/rest/v1/rpc/stride_session_active','POST',{});
+ if(cloudSession?.user!==user||cloudAuthGeneration!==generation)throw Error('Sign in again');
+ if(active===false){clearCloudSession('Your cloud session expired. Sign in again. Your local data is safe.');render();throw Error(cloudAccountMessage)}
+ if(active!==true)throw Error('Cloud session verification is unavailable. Your local data is unchanged.');
+ const rows=await cloudRequest('/rest/v1/stride_snapshots?user_id=eq.'+encodeURIComponent(user)+'&select=revision,envelope,updated_at');
  if(cloudSession?.user!==user)throw Error('Sign in again');
  if(!Array.isArray(rows)||rows.length>1)throw Error('Unexpected cloud response');cloudCopy=rows[0]||{revision:0};return cloudCopy;
 }

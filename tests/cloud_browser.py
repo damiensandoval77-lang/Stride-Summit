@@ -19,6 +19,7 @@ password='test-password-only'
 valid_tokens=set()
 refresh_fails=False
 next_request_unauthorized=False
+active_session=True
 account_deleted=False
 checks=0
 
@@ -67,6 +68,7 @@ with sync_playwright() as p:
         if path.path=='/auth/v1/user':
             if method=='PUT':password=body['password']
             return send({'id':user,'email':email})
+        if path.path=='/rest/v1/rpc/stride_session_active':return send(active_session)
         if path.path=='/auth/v1/logout':
             if parse_qs(path.query).get('scope')==['global']:valid_tokens.clear()
             else:valid_tokens.discard(token)
@@ -134,7 +136,11 @@ with sync_playwright() as p:
     act('cloudCheck');page.locator('#cloud-login').wait_for()
     check(page.locator('#profile [name=name]').input_value()=='Synthetic athlete','rejected refresh signs out while preserving local data')
     check('Your cloud session expired' in page.locator('#app').inner_text(),'expired session gives persistent recovery message')
-    refresh_fails=False;login();next_request_unauthorized=True
+    refresh_fails=False;login();active_session=False
+    act('cloudCheck');page.locator('#cloud-login').wait_for()
+    check('Your cloud session expired' in page.locator('#app').inner_text() and 'No cloud backup yet' not in page.locator('#app').inner_text(),'revoked still-unexpired JWT shows session expiry instead of a missing backup')
+    check(page.locator('#profile [name=name]').input_value()=='Synthetic athlete','server-side session revocation leaves local profile unchanged')
+    active_session=True;login();next_request_unauthorized=True
     act('cloudCheck');page.locator('#cloud-login').wait_for()
     check(page.evaluate('cloudSession===null'),'server 401 clears expired account state')
     page.get_by_text('Forgot account password?',exact=True).click()

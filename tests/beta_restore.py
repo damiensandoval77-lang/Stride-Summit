@@ -88,7 +88,17 @@ def finish(page):
 
 def add_plan(page,sport):
     act(page,'tab','Train');act(page,'sport',sport);act(page,'section','plan')
-    submit(page,'plan');act(page,'guided')
+    previous={plan['id'] for plan in state(page)['plans']}
+    # Restored profiles already contain programs. Their new-program form is
+    # inside a collapsed disclosure, so follow the same visible path as a user.
+    if not page.locator('#plan').is_visible():
+        page.get_by_text('Create a new program',exact=True).click()
+    page.locator('#plan').wait_for(state='visible')
+    submit(page,'plan')
+    created=[plan for plan in state(page)['plans'] if plan['id'] not in previous]
+    assert len(created)==1 and created[0]['sport']==sport
+    act(page,'guided',created[0]['id'])
+    return created[0]['id']
 
 def assert_offline(ctx,page):
     ctx.set_offline(True)
@@ -130,7 +140,7 @@ def validate_restore(profile,page,data,expected):
 
 def endurance(profile,page,sport):
     previous=len(state(page)['logs'])
-    add_plan(page,sport);act(page,'enduranceToggle')
+    plan_id=add_plan(page,sport);act(page,'enduranceToggle')
     page=profile.restart_offline();act(page,'enduranceResume')
     assert page.locator('[data-action=enduranceToggle]').inner_text()=='Pause timer'
     act(page,'enduranceToggle')
@@ -140,6 +150,7 @@ def endurance(profile,page,sport):
         page.locator('#log [name=grade]').fill('V2');page.locator('#log [name=attempts]').fill('4');page.locator('#log [name=completed]').fill('2')
     submit(page,'log')
     assert len(state(page)['logs'])==previous+1 and state(page)['logs'][-1]['sport']==sport
+    assert state(page)['logs'][-1]['planId']==plan_id and state(page)['logs'][-1]['planSlot']==0
     passed(profile.label+': offline '+sport+' timer survives browser-process restart and workout saves')
     return page
 
