@@ -23,29 +23,70 @@ with sync_playwright() as p:
         browser=getattr(p,engine).launch()
         ctx=browser.new_context(**p.devices[device])
         page=ctx.new_page()
+        page.set_default_timeout(12000)
         errors=[]
+        passed=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
+        page.on('dialog',lambda d:d.accept())
+        def check(label, ok):
+            assert ok, f'{engine}: {label}'
+            passed.append(label)
+            print(f'{engine}: {label} PASS',flush=True)
+        def act(action,value=None):
+            selector=f'[data-action="{action}"]'
+            if value is not None:selector+=f'[data-value="{value}"]'
+            page.locator(selector).first.click()
+        def state():
+            return page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1"))')
+        def submit(form):
+            page.locator(f'#{form} button:not([type]):not([data-action]), #{form} button[type=submit]').last.click()
+        def fill(name,value):
+            page.locator(f'[name="{name}"]').first.fill(str(value))
         response=page.goto(URL,wait_until='networkidle',timeout=45000)
-        assert response and response.ok
+        check('Public HTTPS loads',response and response.ok)
         page.locator('nav button').first.wait_for()
-        assert page.locator('nav button').count()==5
-        assert page.locator('h1').inner_text()=='Ready to move?'
-        assert page.evaluate('getComputedStyle(document.body).backgroundColor')=='rgb(0, 0, 0)'
-        assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")=='#38a8ff'
-        page.locator('[data-action=start][data-value=Strength]').click()
-        page.locator('#plan button').click()
-        page.locator('[data-action=guided]').first.click()
-        assert page.locator('#sets [name=exercise]').count()>0
-        assert all(page.locator('#sets [name=exercise]').evaluate_all('(els)=>els.map(e=>e.value)'))
-        page.locator('[data-action=section][data-value=plan]').click()
+        check('Five tabs',page.locator('nav button').count()==5)
+        check('New user homepage',page.locator('h1').inner_text()=='Ready to move?')
+        check('Black background',page.evaluate('getComputedStyle(document.body).backgroundColor')=='rgb(0, 0, 0)')
+        check('Bright blue accent',page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")=='#38a8ff')
+        act('start','Strength')
+        check('Plan builder is primary',page.locator('#plan').count()==1 and page.locator('#log').count()==0)
+        submit('plan')
+        check('Strength plan generated',len(state()['plans'])==1 and len(state()['plans'][0]['weeks'])==4)
+        act('guided')
+        check('Strength exercises prescribed',page.locator('#sets [name=exercise]').count()==8 and all(page.locator('#sets [name=exercise]').evaluate_all('(els)=>els.map(e=>e.value)')))
+        for load in page.locator('#sets [name=load]').all():load.fill('10')
+        submit('log')
+        check('Guided strength completion',state()['logs'][-1]['planSlot']==0 and state()['logs'][-1]['sport']=='Strength')
+        check('Next workout automatically advances',page.get_by_text('1/3 prescribed sessions completed this week.',exact=True).count()==1)
+        act('tab','Train');act('sport','Running');submit('plan');act('guided')
+        check('Running targets prescribed',page.locator('#log [name=minutes]').input_value()=='30')
+        fill('distance',2);submit('log')
+        check('Running workout completed',state()['logs'][-1]['sport']=='Running' and state()['logs'][-1]['planSlot']==0)
+        act('tab','Train');act('sport','Climbing');submit('plan');act('guided')
+        check('Climbing session prescribed',page.locator('#log [name=minutes]').input_value()=='30')
+        fill('grade','V2');fill('attempts',4);fill('completed',2);submit('log')
+        check('Climbing workout completed',state()['logs'][-1]['sport']=='Climbing' and state()['logs'][-1]['planSlot']==0)
+        act('tab','Fuel');act('generateMenu')
+        check('Seven-day meal program',len(state()['mealPlan'])==7 and len(state()['meals'])==0)
+        act('plannedMeal')
+        check('Planned meal completion',len(state()['meals'])==1 and 'planMeal' in state()['meals'][0])
+        check('Duplicate planned meal prevented',page.locator('[data-action=plannedMeal]').count()==2)
+        act('weeklyShopping')
+        check('Shopping list generated',len(state()['shopping'])>0)
+        act('tab','Progress')
+        check('Strength history chart',page.get_by_text('estimated 1RM (lb)',exact=False).count()>0)
+        act('progressSport','Running')
+        check('Running history chart',page.get_by_text('pace (min/mi',exact=False).count()>0)
+        act('progressSport','Climbing')
+        check('Climbing history chart',page.get_by_text('2 sends',exact=True).count()==1)
         for tab in ['Train','Fuel','Progress','Profile','Today']:
-            page.locator(f'nav [data-value="{tab}"]').click()
-            assert page.locator('h1').count()==1
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),f'{engine} {tab} overflow'
-        page.locator('#recovery button').click()
+            act('tab',tab)
+            check(f'{tab} mobile layout',page.locator('h1').count()==1 and page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        submit('recovery')
         page.reload()
-        assert page.get_by_text('Recorded',exact=True).count()==1
-        assert not errors,errors
-        print(f'{engine} / {device}: public site, black/blue theme, guided strength plan, all tabs, layout, reload persistence and JS errors PASS',flush=True)
+        check('Data persists after reload',len(state()['logs'])==3 and len(state()['plans'])==3 and len(state()['meals'])==1 and page.get_by_text('Recorded',exact=True).count()==1)
+        check('No JavaScript errors',not errors)
+        print(f'{engine} / {device}: {len(passed)} live end-to-end checks PASS',flush=True)
         ctx.close()
         browser.close()
