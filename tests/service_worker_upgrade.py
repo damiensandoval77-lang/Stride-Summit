@@ -132,11 +132,23 @@ try:
                 before=sum(r['resource']=='app.js' for r in server.requests)
                 server.release='new'
                 # Request the browser's normal update check, never skipWaiting.
-                page.evaluate("async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()}")
-                page.wait_for_function("async()=>{const r=await navigator.serviceWorker.getRegistration();return r.waiting&&r.waiting.state==='installed'}",timeout=60000)
+                page.evaluate("async()=>{window.upgradeRegistration=await navigator.serviceWorker.getRegistration();await window.upgradeRegistration.update()}")
+                # wait_for_function polls a synchronous value. An async
+                # predicate returns a truthy Promise before installation ends.
+                page.wait_for_function("window.upgradeRegistration.waiting&&window.upgradeRegistration.waiting.state==='installed'",timeout=60000)
                 after=sum(r['resource']=='app.js' for r in server.requests)
                 assert after>before and any(r['resource']=='app.js' and r['release']=='new' for r in server.requests),'New worker reused cached app bytes instead of requesting the new release'
-                cached=page.evaluate("async name=>await (await (await caches.open(name)).match(new URL('app.js',location.href).href)).text()",new_cache)
+                cached=page.evaluate("""async name=>{
+                    const url=new URL('app.js',location.href).href;
+                    const exists=await caches.has(name),cache=exists?await caches.open(name):null;
+                    const response=cache?await cache.match(url):null;
+                    if(!response)throw Error('Installed worker cache is incomplete: '+JSON.stringify({
+                        expectedCache:name,requestURL:url,cacheExists:exists,cacheNames:await caches.keys(),
+                        entries:cache?(await cache.keys()).map(request=>request.url):[],
+                        waitingState:window.upgradeRegistration.waiting?.state
+                    }));
+                    return await response.text();
+                }""",new_cache)
                 assert cached==fixtures['new']['files']['app.js'].decode(),'New shell cache contains stale application bytes'
                 assert page.evaluate('window.STRIDE_UPGRADE_FIXTURE')=='old'
                 assert old_cache in page.evaluate('caches.keys()') and new_cache in page.evaluate('caches.keys()')
