@@ -144,8 +144,10 @@ def run_checks():
                   and panel.locator('[data-pwa-version]').get_attribute('data-pwa-version-full')==version)
             help=panel.locator('details[data-pwa-install-help]')
             help.locator('summary').click()
-            check('Device installation guidance visible',help.get_by_text('Add to Home Screen',exact=False).is_visible()
-                  and help.get_by_text('Open as Web App',exact=False).is_visible())
+            apple_help=help.locator('p').filter(has_text=re.compile(r'^On iPhone or iPad,'))
+            check('Device installation guidance visible',apple_help.is_visible()
+                  and 'Add to Home Screen' in apple_help.inner_text()
+                  and 'Open as Web App' in apple_help.inner_text())
             icon=page.evaluate("""async()=>{
                 const link=document.querySelector('link[rel="apple-touch-icon"]');
                 if(!link)return null;

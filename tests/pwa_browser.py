@@ -121,8 +121,9 @@ try:
                 assert version_node.inner_text()==version[:8]
                 help=page.locator('details[data-pwa-install-help]')
                 help.locator('summary').click()
-                assert help.get_by_text('Add to Home Screen',exact=False).is_visible()
-                assert help.get_by_text('Open as Web App',exact=False).is_visible()
+                apple_help=help.locator('p').filter(has_text=re.compile(r'^On iPhone or iPad,'))
+                assert apple_help.is_visible()
+                assert 'Add to Home Screen' in apple_help.inner_text() and 'Open as Web App' in apple_help.inner_text()
                 if engine=='webkit':assert 'iPhone or iPad' in help.locator('p').first.inner_text()
                 assert 'browser tab' in page.locator('[data-pwa-install-state]').inner_text()
                 passed(label+': running version and visible device installation instructions are accurate')
