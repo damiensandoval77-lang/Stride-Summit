@@ -33,8 +33,26 @@ jobs:
             train.png
             progress.png
           if-no-files-found: ignore
+  security:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only-password
+        ports: [5432:5432]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y postgresql-client
+          PGPASSWORD=test-only-password psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/security_bootstrap.sql -f database/secure_snapshots.sql -f tests/security_rls.sql
   deploy:
-    needs: browser
+    needs: [browser, security]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -49,7 +67,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: |
           mkdir -p _site
-          cp index.html style.css app.js stride-and-summit.html _site/
+          cp index.html style.css app.js cloud-config.js stride-and-summit.html _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
