@@ -28,7 +28,7 @@ with sync_playwright() as p:
     submit('recovery');check('Daily check-in deduplicated',len(state()['checks'])==1)
     act('start','Strength');fill('exercise','Bench press');fill('load',95);act('addSet');page.locator('[name="exercise"]').nth(1).fill('Squat');page.locator('[name="load"]').nth(1).fill('135');submit('log');check('Multi-set strength log',len(state()['logs'][0]['sets'])==2)
     act('sport','Running');fill('distance',3);fill('minutes',30);submit('log');check('Running distance and time',state()['logs'][-1]['minutes']==30)
-    act('sport','Climbing');fill('grade','V3');fill('attempts',4);fill('completed',5);submit('log');check('Invalid completions rejected',len(state()['logs'])==2)
+    act('sport','Climbing');fill('grade','   ');fill('attempts',4);fill('completed',1);submit('log');check('Whitespace grade rejected',len(state()['logs'])==2);fill('grade','V3');fill('completed',5);submit('log');check('Invalid completions rejected',len(state()['logs'])==2)
     fill('completed',3);submit('log');check('Climbing log',state()['logs'][-1]['completed']==3)
     act('section','plan');submit('plan');check('Four-week plan',len(state()['plans'][0]['weeks'])==4);check('Recovery week',state()['plans'][0]['weeks'][3]['recovery']);act('advance');check('Week advance',state()['plans'][0]['currentWeek']==1)
     act('section','history');check('History renders',page.get_by_text('3/4 completed',exact=False).count()>0)
@@ -43,6 +43,11 @@ with sync_playwright() as p:
     check('Export downloadable',dl.value.suggested_filename=='stride-summit-data.json')
     page.reload();check('Persistence after reload',len(state()['logs'])==3 and len(state()['photos'])==1);check('Journey daily cap',page.get_by_text('30 XP',exact=True).count()==1)
     check('No JS errors',not errors)
+    for width in (320,375,430,768):
+        page.set_viewport_size({'width':width,'height':852})
+        for name in ('Today','Train','Fuel','Progress','Profile'):
+            act('tab',name);check(f'{name} fits {width}px',page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+    page.set_viewport_size({'width':393,'height':852})
     page.evaluate('localStorage.clear()');page.reload();act('tab','Profile');act('demo');act('tab','Today');page.screenshot(path=str(ROOT/'today.png'),full_page=False);act('tab','Train');page.screenshot(path=str(ROOT/'train.png'),full_page=False);act('tab','Progress');page.screenshot(path=str(ROOT/'progress.png'),full_page=False)
     act('tab','Profile');act('reset');check('Reset clears data',len(state()['logs'])==0 and not state()['demo']);browser.close()
 print(f'{len(passed)} real browser checks passed: '+', '.join(passed))

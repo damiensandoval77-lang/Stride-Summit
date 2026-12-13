@@ -18,3 +18,6 @@ Data is browser-local, not encrypted by the app; clearing browser data removes i
 
 ## GitHub
 This dedicated repository contains the static application and browser checks. The included workflow runs syntax checks and browser tests. Deploy as a static site on a supported host. GitHub Pages can serve the site if enabled and supported for the repository visibility/account. Do not publish user data or exports. Production deployment and phone/browser acceptance testing remain required.
+
+## Production reliability
+The deployment workflow now includes an HTTPS smoke test of the published site in Chromium (Android emulation) and WebKit (iPhone emulation), including navigation and browser-local persistence. A separate six-hour health workflow checks the public site without redeploying it. Emulation does not replace physical phone testing. No monitoring provider or paid API is needed.
