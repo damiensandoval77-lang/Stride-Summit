@@ -70,6 +70,7 @@ with sync_playwright() as p:
         check('Next workout automatically advances',page.get_by_text('1/3 prescribed sessions completed this week.',exact=True).count()==1)
         act('tab','Train');act('sport','Running');submit('plan');act('guided')
         check('Running targets prescribed',page.locator('#log [name=minutes]').input_value()=='30')
+        act('enduranceToggle');check('Running timer starts',page.locator('[data-action=enduranceToggle]').inner_text()=='Pause timer');act('enduranceToggle');check('Running timer pauses',page.locator('[data-action=enduranceToggle]').inner_text()=='Resume timer')
         fill('distance',2);submit('log')
         check('Running workout completed',state()['logs'][-1]['sport']=='Running' and state()['logs'][-1]['planSlot']==0)
         act('tab','Train');act('sport','Climbing');submit('plan');act('guided')
