@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
+from ui_helpers import reveal
 import json, mimetypes, os, re, threading
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -51,7 +52,7 @@ def passed(label):
 
 def profile(page):
     page.locator('[data-action="tab"][data-value="Profile"]').click()
-    page.locator('#pwa-panel').wait_for()
+    reveal(page.locator('#pwa-panel'))
 
 
 def ready(page,value):

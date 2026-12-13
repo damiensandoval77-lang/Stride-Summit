@@ -12,6 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
+from ui_helpers import reveal
 import hashlib, json, mimetypes, os, sys, threading
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -80,9 +81,9 @@ def passed(label):
 
 def act(page,action,value=None):
     selector=f'[data-action="{action}"]'+(f'[data-value="{value}"]' if value is not None else '')
-    page.locator(selector).first.click()
+    reveal(page.locator(selector).first).click()
 
-def submit(page,form):page.locator(f'#{form} button[type=submit],#{form} button:not([type]):not([data-action])').last.click()
+def submit(page,form):reveal(page.locator(f'#{form} button[type=submit],#{form} button:not([type]):not([data-action])').last).click()
 
 def stored(page):return page.evaluate("Object.fromEntries(['stride-summit-v1','stride-summit-draft-v2','stride-endurance-timer-v1'].map(k=>[k,localStorage.getItem(k)]))")
 
@@ -121,7 +122,7 @@ try:
                 page.goto(URL,wait_until='load')
                 page.wait_for_function("window.STRIDE_UPGRADE_FIXTURE==='old'")
                 page.wait_for_function('!!navigator.serviceWorker.controller',timeout=60000)
-                act(page,'tab','Profile')
+                act(page,'tab','Profile');reveal(page.locator('#pwa-panel'))
                 page.locator('[data-pwa-offline]').filter(has_text='Offline readiness could not be verified.').wait_for()
                 assert page.locator('[data-pwa-offline]').get_attribute('data-pwa-ready')=='unknown'
                 assert '1111111' in page.locator('[data-pwa-version]').inner_text()
@@ -147,7 +148,7 @@ try:
                 # Exercise the visible product control. The test only retains a
                 # registration reference for observation; it never updates or
                 # activates a worker through evaluate().
-                act(page,'tab','Profile')
+                act(page,'tab','Profile');reveal(page.locator('#pwa-panel'))
                 page.evaluate("async()=>{window.upgradeRegistration=await navigator.serviceWorker.getRegistration()}")
                 page.locator('[data-pwa-action="check-update"]').click()
                 # wait_for_function polls a synchronous value. An async
@@ -178,7 +179,7 @@ try:
                 passed(label+': visible update check announces waiting release while current version, workout and cache remain untouched')
                 page.reload(wait_until='load')
                 page.wait_for_function("window.STRIDE_UPGRADE_FIXTURE==='old'")
-                act(page,'tab','Profile')
+                act(page,'tab','Profile');reveal(page.locator('#pwa-panel'))
                 page.locator('[data-pwa-status][data-pwa-update-state="waiting"]').wait_for()
                 assert '1111111' in page.locator('[data-pwa-version]').inner_text()
                 assert stored(page)==expected
@@ -193,7 +194,7 @@ try:
                 page=attach(context.new_page(),errors);page.goto(URL,wait_until='load')
                 page.wait_for_function("window.STRIDE_UPGRADE_FIXTURE==='new'")
                 assert page.locator('html').get_attribute('data-upgrade-shell')=='new'
-                act(page,'tab','Profile')
+                act(page,'tab','Profile');reveal(page.locator('#pwa-panel'))
                 page.locator('[data-pwa-offline][data-pwa-ready="true"]').wait_for()
                 assert 'Offline files are saved and verified' in page.locator('[data-pwa-offline]').inner_text()
                 assert '2222222' in page.locator('[data-pwa-version]').inner_text()

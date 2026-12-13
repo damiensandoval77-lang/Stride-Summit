@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright
+from ui_helpers import reveal
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 import threading,functools
@@ -11,11 +12,12 @@ with sync_playwright() as p:
     page=ctx.new_page();page.goto(f'http://127.0.0.1:{server.server_port}/')
     page.evaluate("async()=>{await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready}")
     page.wait_for_function('!!navigator.serviceWorker.controller')
-    page.locator('[data-action=start][data-value=Strength]').click()
+    reveal(page.locator('[data-action=start][data-value=Strength]')).click()
     page.locator('#plan button').last.click()
     ctx.set_offline(True)
     page.reload(wait_until='domcontentloaded')
-    assert page.get_by_text('YOUR ACTIVE PLAN',exact=False).count()>0
+    assert page.get_by_text('YOUR NEXT WORKOUT',exact=True).is_visible()
+    assert page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1")).plans.length')==1
     page.locator('[data-action=guided]').first.click()
     page.locator('.demo-photo-grid img').first.scroll_into_view_if_needed()
     page.wait_for_function("Array.from(document.querySelectorAll('.demo-photo-grid img')).every(x=>x.complete&&x.naturalWidth>0)")

@@ -9,6 +9,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from tempfile import TemporaryDirectory
 from datetime import datetime, timezone
 from release_identity import verify_public_release
+from ui_helpers import reveal
 import base64, functools, json, os, sys, threading
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -29,10 +30,10 @@ def passed(label):
     print(label+' PASS',flush=True)
 
 def act(page,a,v=None):
-    page.locator(f'[data-action="{a}"]'+(f'[data-value="{v}"]' if v is not None else '')).first.click()
+    reveal(page.locator(f'[data-action="{a}"]'+(f'[data-value="{v}"]' if v is not None else '')).first).click()
 
 def submit(page,id):
-    page.locator(f'#{id} button[type=submit],#{id} button:not([type]):not([data-action])').last.click()
+    reveal(page.locator(f'#{id} button[type=submit],#{id} button:not([type]):not([data-action])').last).click()
 
 def state(page):return page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1"))')
 
@@ -75,8 +76,8 @@ class MobileProfile:
         return page
 
 def do_set(page):
-    page.locator('#guided-set [name=load]').fill('10')
-    page.locator('#guided-set [name=rpe]').select_option('7')
+    reveal(page.locator('#guided-set [name=load]')).fill('10')
+    reveal(page.locator('#guided-set [name=rpe]')).select_option('7')
     submit(page,'guided-set')
 
 def finish(page):
@@ -91,9 +92,7 @@ def add_plan(page,sport):
     previous={plan['id'] for plan in state(page)['plans']}
     # Restored profiles already contain programs. Their new-program form is
     # inside a collapsed disclosure, so follow the same visible path as a user.
-    if not page.locator('#plan').is_visible():
-        page.get_by_text('Create a new program',exact=True).click()
-    page.locator('#plan').wait_for(state='visible')
+    reveal(page.locator('#plan'))
     submit(page,'plan')
     created=[plan for plan in state(page)['plans'] if plan['id'] not in previous]
     assert len(created)==1 and created[0]['sport']==sport
@@ -106,15 +105,15 @@ def assert_offline(ctx,page):
 
 def restore(page,data,passphrase,success):
     page.locator('#toast').wait_for(state='hidden',timeout=6000)
-    page.locator('#restore input[type=file]').set_input_files({'name':'synthetic-encrypted.json','mimeType':'application/json','buffer':data})
-    page.locator('#restore [name=passphrase]').fill(passphrase);submit(page,'restore')
+    reveal(page.locator('#restore input[type=file]')).set_input_files({'name':'synthetic-encrypted.json','mimeType':'application/json','buffer':data})
+    reveal(page.locator('#restore [name=passphrase]')).fill(passphrase);submit(page,'restore')
     page.locator('#toast').wait_for(state='visible')
     expected='Backup restored' if success else 'Invalid or unsupported backup. Existing data is unchanged.'
     assert page.locator('#toast').inner_text()==expected,page.locator('#toast').inner_text()
 
 def encrypted_export(page):
     act(page,'tab','Profile')
-    page.locator('#encrypted-export [name=passphrase]').fill(PASS)
+    reveal(page.locator('#encrypted-export [name=passphrase]')).fill(PASS)
     with page.expect_download() as download:submit(page,'encrypted-export')
     data=Path(download.value.path()).read_bytes()
     envelope=json.loads(data)
@@ -123,7 +122,7 @@ def encrypted_export(page):
     return data
 
 def validate_restore(profile,page,data,expected):
-    act(page,'tab','Profile');page.locator('#profile [name=name]').fill('Restore target');submit(page,'profile')
+    act(page,'tab','Profile');reveal(page.locator('#profile [name=name]')).fill('Restore target');submit(page,'profile')
     assert_offline(profile.context,page)
     before=state(page)
     restore(page,data,'incorrect-beta-passphrase',False);assert state(page)==before
@@ -145,9 +144,9 @@ def endurance(profile,page,sport):
     assert page.locator('[data-action=enduranceToggle]').inner_text()=='Pause timer'
     act(page,'enduranceToggle')
     assert page.locator('[data-action=enduranceToggle]').inner_text()=='Resume timer'
-    if sport=='Running':page.locator('#log [name=distance]').fill('2')
+    if sport=='Running':reveal(page.locator('#log [name=distance]')).fill('2')
     else:
-        page.locator('#log [name=grade]').fill('V2');page.locator('#log [name=attempts]').fill('4');page.locator('#log [name=completed]').fill('2')
+        reveal(page.locator('#log [name=grade]')).fill('V2');reveal(page.locator('#log [name=attempts]')).fill('4');reveal(page.locator('#log [name=completed]')).fill('2')
     submit(page,'log')
     assert len(state(page)['logs'])==previous+1 and state(page)['logs'][-1]['sport']==sport
     assert state(page)['logs'][-1]['planId']==plan_id and state(page)['logs'][-1]['planSlot']==0
@@ -175,9 +174,9 @@ try:
             act(page,'tab','Fuel');act(page,'generateMenu');assert len(state(page)['mealPlan'])==7
             act(page,'tab','Progress')
             png=page.evaluate("()=>{let c=document.createElement('canvas');c.width=32;c.height=32;let x=c.getContext('2d');x.fillStyle='#38a8ff';x.fillRect(0,0,32,32);return c.toDataURL().split(',')[1]}")
-            page.locator('#photo input[type=file]').set_input_files({'name':'fixture.png','mimeType':'image/png','buffer':base64.b64decode(png)})
+            reveal(page.locator('#photo input[type=file]')).set_input_files({'name':'fixture.png','mimeType':'image/png','buffer':base64.b64decode(png)})
             submit(page,'photo');page.locator('img.photo').first.wait_for()
-            act(page,'tab','Profile');page.locator('#profile [name=name]').fill('Synthetic athlete');submit(page,'profile')
+            act(page,'tab','Profile');reveal(page.locator('#profile [name=name]')).fill('Synthetic athlete');submit(page,'profile')
             data=encrypted_export(page);expected=state(page)
             assert len(expected['logs'])==3 and len(expected['photos'])==1 and len(expected['mealPlan'])==7
             passed(source.label+': offline encrypted export contains workouts, menu and synthetic photo')

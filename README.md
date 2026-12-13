@@ -11,16 +11,20 @@ A mobile web application for educational strength, running, climbing and meal pl
 | Planning | One onboarding flow, up to three disciplines, 2–12-week templates, one weekly calendar, rest days, explicit week advancement and moving a pending workout without silently moving other appointments. |
 | Strength | One movement and set at a time, 18 guides, equipment-aware substitutions, optional suggested loads, skippable rest timer, partial-session saving and a durable on-device draft. Actual performance is entered by the user. |
 | Running and climbing | Guided warm-up/work/recovery/cool-down blocks, optional timer, pause/resume, on-device recovery and explicit confirmation of actual results. Beginner limits and recovery adjustments are product rules awaiting independent review. |
-| Fuel | Twenty meal ideas and four optional snacks, dietary preferences, ingredient exclusions, swaps, pantry/preparation/budget sorting, two-night preparation, adjustable portions and grocery quantities. No food diary or calorie target. |
+| Meals | Twenty meal ideas and four optional snacks, dietary preferences, ingredient exclusions, swaps, pantry/preparation/budget sorting, two-night preparation, adjustable portions and grocery quantities. No food diary or calorie target. |
 | Progress | Sport-specific comparisons, history, weekly recap, optional measurements and an on-device photo journal. Incomparable results do not become invented improvement percentages. |
 | Backup | Encrypted JSON export and validated restore, including saved workouts, plans, preferences, meals and photos. Plain JSON remains available with a privacy warning. |
 | Offline | Versioned app shell and locally served movement assets. Training and draft recovery can work after a successful online load; cloud operations need a connection. |
 | Cloud pilot | A separate Supabase project for optional account access and explicit encrypted snapshot transfer. Account creation is hidden in the app; the Auth service signup policy is a separate acceptance requirement. This is not automatic merging or continuous device synchronization. |
 | Accessibility | Skip link, navigation/focus behavior, touch target checks and automated axe checks. Physical VoiceOver/TalkBack testing remains a separate gate. |
 
+## Simple navigation
+
+The bottom navigation is **Today · My Plan · Meals · Progress · Profile**. Today prioritizes an unfinished workout or the next session, with an expandable recovery check-in and a meals link. My Plan contains a compact week, current programs, the expandable full calendar and training tools. Meals keeps daily choices visible while preferences, snacks and shopping open on demand. Profile groups backups, accounts, app settings and reference material; active account recovery and stale shopping warnings remain visible. Saved workouts, plans and backup formats are unchanged.
+
 ## Install and update
 
-Open the [public Stride & Summit app](https://damiensandoval77-lang.github.io/Stride-Summit/) while online. **Profile → Install & offline access** provides installation guidance and offline readiness. Let the app finish initializing and wait for its offline files to be reported as verified before relying on it without a connection.
+Open the [public Stride & Summit app](https://damiensandoval77-lang.github.io/Stride-Summit/) while online. **Profile → App & offline access** provides installation guidance and offline readiness. Let the app finish initializing and wait for its offline files to be reported as verified before relying on it without a connection.
 
 - **iPhone:** In Safari, choose **Share → Add to Home Screen**, enable **Open as Web App** if shown, then choose **Add**.
 - **Android:** Use the browser's **Install** or **Install app** action when offered; the exact menu label depends on the browser.

@@ -32,3 +32,64 @@ html{scroll-padding-bottom:108px}summary{min-height:44px;padding-block:10px;line
 
 /* Installation and updates stay separate from workout controls. */
 .pwa-panel{border-color:#214e85;background:linear-gradient(145deg,#101b2a,#101114 75%)}.pwa-panel .eyebrow{margin-bottom:6px}.pwa-panel h2{margin-bottom:12px}.pwa-panel code{color:var(--ink);font-variant-numeric:tabular-nums}.pwa-panel [data-pwa-offline]{padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:#090e16}.pwa-panel [data-pwa-ready=true]{border-color:#214e85}.pwa-panel [data-pwa-update-state=waiting]{color:var(--blue)}.pwa-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.pwa-actions button{flex:1 1 170px}.pwa-panel details{border-top:1px solid var(--line);padding-top:6px}.pwa-panel details p{font-size:14px}.pwa-panel [hidden],#pwa-update-notice[hidden]{display:none!important}#pwa-update-notice{margin:16px 18px 0;padding:12px 14px;border:1px solid #214e85;border-radius:12px;background:#102440;color:var(--ink);font-size:14px;overflow-wrap:anywhere}
+
+/* Daily focus, one plan overview, and expandable secondary tools. */
+button{min-height:44px;max-width:100%}
+nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{min-width:0;line-height:1.25;white-space:normal}
+.page-heading{margin-bottom:20px}
+.page-heading>p{margin-bottom:0}
+.overview-section{margin:24px 0 10px}
+.overview-section>h2,.overview-section>.row>h2{font-size:18px;margin:0}
+.overview-section>.row{gap:8px}
+#my-plan-overview{min-width:0}
+.plan-summary{padding:16px}
+.plan-summary h2{font-size:19px;line-height:1.3;margin-bottom:4px}
+.plan-summary-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0 12px;font-size:13px;color:var(--muted)}
+.plan-summary-meta>*{min-width:0}
+.plan-summary-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.plan-summary-actions>*{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+.plan-summary>details{border-top:1px solid var(--line);margin:14px 0 0;padding-top:4px}
+.sport-mark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;margin-right:8px;border-radius:10px;background:#102441;color:var(--accent);font-size:18px;vertical-align:middle}
+.today-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin:12px 0;font-size:13px;color:var(--muted)}
+.today-summary>*{min-width:0}
+.today-summary strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.today-summary .metric{font-size:18px;letter-spacing:0}
+.today-meals-card .item{padding:8px 0}
+.today-meals-card>.row>h2{margin-bottom:0}
+.today-meals-card>p:last-child{margin-bottom:0}
+.compact-note{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0}
+
+.settings-group{margin:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--panel);min-width:0}
+.settings-group>summary{position:relative;list-style:none;min-height:52px;padding:14px 44px 14px 16px;color:var(--ink);font-size:15px;line-height:24px;overflow-wrap:anywhere}
+.settings-group>summary::-webkit-details-marker{display:none}
+.settings-group>summary::after{content:"";position:absolute;right:18px;top:20px;width:8px;height:8px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg)}
+.settings-group[open]>summary{border-bottom:1px solid var(--line)}
+.settings-group[open]>summary::after{top:23px;transform:rotate(225deg)}
+.settings-group>summary:focus-visible{border-radius:14px;outline-offset:3px}
+.settings-body{padding:12px 16px 16px;min-width:0}
+.settings-body>:first-child{margin-top:0}
+.settings-body>:last-child{margin-bottom:0}
+.settings-body>.card{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.settings-body>.card+.card{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.settings-body>.card>h2{font-size:17px}
+.settings-body>.card:last-child>p:last-child{margin-bottom:0}
+.settings-body .field:first-child{margin-top:0}
+#recovery-panel .notice:last-child{margin-bottom:0}
+#training-tools>.settings-body>.chips{margin:0 0 14px}
+.training-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:16px 0}
+.training-toolbar>*{min-width:0}
+.training-toolbar>.chips{display:flex;flex:1 1 230px;gap:6px;margin:0}
+.training-toolbar>.chips>.chip{flex:1 1 auto;font-size:13px;padding-inline:10px}
+
+@media(max-width:375px){
+  .plan-summary{padding:14px}
+  .settings-group>summary{padding-left:14px}
+  .settings-body{padding:12px 14px 14px}
+  .plan-summary-actions{gap:7px}
+  .plan-summary-actions>.btn{flex-basis:100%}
+  .training-toolbar>.chips{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

@@ -3,6 +3,7 @@ Automated checks do not establish complete accessibility conformance."""
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+from ui_helpers import reveal, open_panel
 import functools,threading
 ROOT=Path(__file__).resolve().parents[1]
 server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
@@ -24,14 +25,19 @@ with sync_playwright() as p:
         assert not violations,(name,violations)
         scanned.append(name)
     def act(a,v=None):
-        page.locator(f'[data-action="{a}"]'+(f'[data-value="{v}"]' if v is not None else '')).first.click()
-    audit('Today')
-    act('tab','Train');assert page.locator('h1').evaluate('(e)=>document.activeElement===e');audit('Plan builder')
+        reveal(page.locator(f'[data-action="{a}"]'+(f'[data-value="{v}"]' if v is not None else '')).first).click()
+    open_panel(page,'recovery-panel');audit('Today and expanded recovery check-in')
+    act('tab','Train');assert page.locator('h1').evaluate('(e)=>document.activeElement===e');audit('My Plan overview')
+    act('start','Strength');audit('Plan builder')
     page.locator('#plan button').last.click();audit('Training plan')
     act('guided');audit('Guided workout')
-    act('tab','Fuel');act('generateMenu');audit('Nutrition')
+    act('tab','Fuel');act('generateMenu')
+    for panel_id in ['nutrition-guidance','food-preferences','extra-fuel','shopping-panel']:open_panel(page,panel_id)
+    audit('Nutrition with expanded controls')
     act('tab','Progress');audit('Progress')
-    act('tab','Profile');audit('Profile and account pilot')
+    act('tab','Profile')
+    for panel_id in ['backup-panel','account-panel','app-settings','research-panel','privacy-panel']:open_panel(page,panel_id)
+    audit('Profile and expanded account, backup and app settings')
     for tab in ['Today','Train','Fuel','Progress','Profile']:
         act('tab',tab)
         assert page.evaluate("Array.from(document.querySelectorAll('nav button')).every(e=>e.getBoundingClientRect().height>=44)")

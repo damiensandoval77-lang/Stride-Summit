@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from html import unescape
 from urllib.request import Request, urlopen
 from playwright.sync_api import sync_playwright
+from ui_helpers import reveal, open_panel
 URL=os.environ.get('SITE_URL','https://damiensandoval77-lang.github.io/Stride-Summit/').rstrip('/')+'/'
 REPORT_DIR=Path(__file__).resolve().parents[1]/'audit-results'
 # Availability remains observable when a separate release-identity gate fails.
@@ -52,22 +53,25 @@ def run_checks():
             def act(action,value=None):
                 selector=f'[data-action="{action}"]'
                 if value is not None:selector+=f'[data-value="{value}"]'
-                page.locator(selector).first.click()
+                reveal(page.locator(selector).first).click()
             def state():
                 return page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1"))')
             def submit(form):
-                page.locator(f'#{form} button:not([type]):not([data-action]), #{form} button[type=submit]').last.click()
+                reveal(page.locator(f'#{form} button:not([type]):not([data-action]), #{form} button[type=submit]').last).click()
             def fill(name,value):
-                page.locator(f'[name="{name}"]').first.fill(str(value))
+                reveal(page.locator(f'[name="{name}"]').first).fill(str(value))
             response=page.goto(URL,wait_until='networkidle',timeout=45000)
             check('Public HTTPS loads',response and response.ok)
             page.locator('nav button').first.wait_for()
             check('Five tabs',page.locator('nav button').count()==5)
             check('New user homepage',page.locator('h1').inner_text()=='Ready to move?')
+            check('My Plan and Meals are visible bottom tabs','My Plan' in page.locator('nav [data-value=Train]').inner_text() and 'Meals' in page.locator('nav [data-value=Fuel]').inner_text())
+            check('Today keeps recovery collapsed and the calendar on My Plan',page.locator('#recovery-panel').get_attribute('open') is None and not page.locator('#recovery [name=energy]').is_visible() and page.get_by_text('Your weekly calendar',exact=True).count()==0)
+            act('tab','Train');check('My Plan has its own overview',page.locator('h1').inner_text()=='My Plan' and page.locator('#my-plan-overview').is_visible() and not page.locator('#plan').is_visible() and not page.locator('#log').is_visible());act('tab','Today')
             check('Black background',page.evaluate('getComputedStyle(document.body).backgroundColor')=='rgb(0, 0, 0)')
             check('Bright blue accent',page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")=='#38a8ff')
             act('start','Strength')
-            check('Plan builder is primary',page.locator('#plan').count()==1 and page.locator('#log').count()==0)
+            check('Plan builder is primary',page.locator('#plan').is_visible() and page.locator('#log').count()==0)
             submit('plan')
             check('Strength plan generated',len(state()['plans'])==1 and len(state()['plans'][0]['weeks'])==4)
             act('guided')
@@ -94,6 +98,8 @@ def run_checks():
             check('Climbing session prescribed',page.locator('#log [name=minutes]').input_value()=='30')
             fill('grade','V2');fill('attempts',4);fill('completed',2);submit('log')
             check('Climbing workout completed',state()['logs'][-1]['sport']=='Climbing' and state()['logs'][-1]['planSlot']==0)
+            act('tab','Train');open_panel(page,'weekly-calendar')
+            check('My Plan shows current programs and the weekly calendar',page.locator('#my-plan-overview').is_visible() and page.get_by_text('Your weekly calendar',exact=True).is_visible() and all(sport in page.locator('#my-plan-overview').inner_text() for sport in ['Strength','Running','Climbing']))
             act('tab','Fuel');act('generateMenu')
             check('Seven-day meal program',len(state()['mealPlan'])==7 and len(state()['meals'])==0)
             check('Published USDA nutrient sources available',page.evaluate('recipes.every(r=>Array.isArray(r.nutritionSource)&&r.nutritionSource.length>0)'))
@@ -120,15 +126,15 @@ def run_checks():
                 check(f'{tab} mobile layout',page.locator('h1').count()==1 and page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
             submit('recovery')
             page.reload()
-            check('Data persists after reload',len(state()['logs'])==3 and len(state()['plans'])==3 and len(state()['meals'])==0 and page.get_by_text('Recorded',exact=True).count()==1)
-            act('tab','Profile');page.locator('details').filter(has_text='Other data controls').first.evaluate('(e)=>e.open=true');act('reset');act('tab','Today');act('onboard');page.locator('[name=adult]').select_option('yes');fill('bodyWeight',176);submit('onboard')
+            check('Data persists after reload',len(state()['logs'])==3 and len(state()['plans'])==3 and len(state()['meals'])==0 and len(state()['checks'])==1 and 'Recorded' in page.locator('#recovery-panel > summary').inner_text())
+            act('tab','Profile');act('reset');act('tab','Today');act('onboard');page.locator('[name=adult]').select_option('yes');fill('bodyWeight',176);submit('onboard')
             check('Unified onboarding creates training and nutrition',len(state()['plans'])==1 and len(state()['mealPlan'])==7)
-            act('tab','Fuel');check('Protein guidance available',page.get_by_text('General daily protein guide',exact=False).count()==1)
-            act('tab','Profile');check('Hosted account pilot visible',page.locator('#cloud-login').count()==1 and page.locator('#cloud-login select[name=mode] option').count()==1)
+            act('tab','Fuel');open_panel(page,'nutrition-guidance');check('Protein guidance available',page.get_by_text('General daily protein guide',exact=False).count()==1)
+            act('tab','Profile');open_panel(page,'account-panel');check('Hosted account pilot visible',page.locator('#cloud-login').is_visible() and page.locator('#cloud-login select[name=mode] option').count()==1)
             page.get_by_text('Forgot account password?',exact=True).click()
             check('Account recovery form available',page.locator('#cloud-recovery [name=email]').is_visible() and page.get_by_role('button',name='Send recovery email',exact=True).is_visible())
             panel=page.locator('#pwa-panel')
-            panel.wait_for()
+            reveal(panel)
             version=page.evaluate('window.STRIDE_APP_VERSION')
             version_node=panel.locator('[data-pwa-version]')
             verified=os.environ.get('VERIFIED_RELEASE_SHA')
