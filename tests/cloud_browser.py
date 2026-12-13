@@ -13,11 +13,19 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 user='11111111-1111-4111-8111-111111111111'
 email='fixture@example.invalid'
+other_user='22222222-2222-4222-8222-222222222222'
+other_email='other-fixture@example.invalid'
 snapshot=None
 requests=[]
+mutation_queries=[]
 passphrase='synthetic-backup-passphrase'
 password='test-password-only'
 valid_tokens=set()
+token_users={}
+held_login_emails=set()
+pending_logins={}
+held_user_tokens=set()
+pending_users={}
 refresh_fails=False
 next_request_unauthorized=False
 active_session=True
@@ -44,9 +52,10 @@ with sync_playwright() as p:
         body=req.post_data_json if req.post_data else None
         requests.append((path.path,method,body))
         if req.headers.get('apikey')!='sb_publishable_test-only':return send({},401)
-        def session():
+        def session(account=user,address=email):
             token='synthetic-token-'+str(len(requests));valid_tokens.add(token)
-            return {'access_token':token,'refresh_token':'synthetic-refresh-'+str(len(requests)),'expires_in':3600,'user':{'id':user,'email':email}}
+            token_users[token]=(account,address)
+            return {'access_token':token,'refresh_token':'synthetic-refresh-'+str(len(requests)),'expires_in':3600,'user':{'id':account,'email':address}}
         if path.path=='/auth/v1/recover':
             assert body=={'email':email}
             assert parse_qs(path.query).get('redirect_to')==[url]
@@ -59,8 +68,13 @@ with sync_playwright() as p:
                 if refresh_fails:return send({},400)
                 assert body['refresh_token'].startswith('synthetic-refresh-')
                 return send(session())
-            if account_deleted or body!={'email':email,'password':password}:return send({},400)
-            return send(session())
+            if account_deleted or body.get('email') not in [email,other_email] or body.get('password')!=password:return send({},400)
+            address=body['email'];account=user if address==email else other_user
+            value=session(account,address)
+            if address in held_login_emails:
+                pending_logins[address]=lambda:send(value)
+                return
+            return send(value)
         token=req.headers.get('authorization','').removeprefix('Bearer ')
         if token not in valid_tokens:return send({},401)
         if next_request_unauthorized:
@@ -68,7 +82,12 @@ with sync_playwright() as p:
             return send({},401)
         if path.path=='/auth/v1/user':
             if method=='PUT':password=body['password']
-            return send({'id':user,'email':email})
+            account,address=token_users.get(token,(user,email))
+            value={'id':account,'email':address}
+            if method=='GET' and token in held_user_tokens:
+                pending_users[token]=lambda:send(value)
+                return
+            return send(value)
         if path.path=='/rest/v1/rpc/stride_session_active':return send(active_session)
         if path.path=='/auth/v1/logout':
             if parse_qs(path.query).get('scope')==['global']:valid_tokens.clear()
@@ -87,6 +106,12 @@ with sync_playwright() as p:
             if body.get('user_id')!=user:return send({},403)
             snapshot=body;return send([snapshot],201)
         if not snapshot or q.get('revision')!=['eq.'+str(snapshot['revision'])]:return send([])
+        mutation_queries.append(q)
+        # Emulate PostgREST JSON-field equality only when the client sends it.
+        # A client that omits these filters must still reproduce the old ABA bug.
+        for field in ['salt','iv']:
+            supplied=q.get('envelope->>'+field)
+            if supplied is not None and supplied!=['eq.'+snapshot['envelope'][field]]:return send([])
         if method=='PATCH':
             snapshot={**snapshot,**body};return send([snapshot])
         if method=='DELETE':
@@ -108,6 +133,43 @@ with sync_playwright() as p:
     page.goto(url);act('tab','Profile');open_panel(page,'account-panel')
     check(page.locator('#cloud-login [name=mode] option').all_text_contents()==['Sign in'],'public registration stays gated')
     reveal(page.locator('#profile [name=name]')).fill('Synthetic athlete');submit('profile')
+
+    # A user can leave and reopen Profile while a sign-in is still in flight.
+    # Keep its real fetch pending, finish a newer sign-in, then deliver the old one.
+    held_login_emails.add(email)
+    first_login_button=reveal(page.locator('#cloud-login button')).element_handle()
+    reveal(page.locator('#cloud-login [name=email]')).fill(email)
+    reveal(page.locator('#cloud-login [name=password]')).fill(password)
+    with page.expect_request(lambda r:'/auth/v1/token?' in r.url and r.post_data_json.get('email')==email):submit('cloud-login')
+    act('tab','Today');act('tab','Profile')
+    reveal(page.locator('#cloud-login [name=email]')).fill(other_email)
+    reveal(page.locator('#cloud-login [name=password]')).fill(password)
+    submit('cloud-login');toast('Signed in')
+    check(page.evaluate('cloudSession.user')==other_user,'newer sign-in completes while an earlier login is pending')
+    pending_logins.pop(email)();held_login_emails.clear()
+    page.wait_for_function('(button)=>!button.disabled',arg=first_login_button)
+    check(page.evaluate('cloudSession.user')==other_user,'late previous sign-in cannot replace the newer account')
+    act('cloudLogout');toast('Signed out')
+
+    # Keep two genuine callback-handler promises to await each response without
+    # timing sleeps or asynchronous wait_for_function predicates.
+    callback_a='synthetic-callback-a';callback_b='synthetic-callback-b'
+    valid_tokens.update([callback_a,callback_b])
+    token_users[callback_a]=(user,email);token_users[callback_b]=(other_user,other_email)
+    held_user_tokens.update([callback_a,callback_b])
+    for token,handle in [(callback_a,'fixtureCallbackA'),(callback_b,'fixtureCallbackB')]:
+        with page.expect_request(lambda r:r.url.endswith('/auth/v1/user') and r.headers.get('authorization')=='Bearer '+token):
+            page.evaluate("""({token,handle})=>{
+              history.replaceState(null,'','#access_token='+token+'&refresh_token=synthetic-refresh-link&type=recovery&expires_in=3600');
+              window[handle]=consumeCloudLink();
+            }""",{'token':token,'handle':handle})
+    pending_users.pop(callback_a)();page.evaluate('()=>window.fixtureCallbackA')
+    check(page.evaluate('cloudLinkPending&&cloudSession===null') and page.get_by_text('Checking your account link…',exact=True).is_visible(),'older callback cannot clear a newer pending recovery state')
+    pending_users.pop(callback_b)();page.evaluate('()=>window.fixtureCallbackB');held_user_tokens.clear()
+    check(page.evaluate('cloudSession.user')==other_user and page.locator('#cloud-password').is_visible(),'newest recovery callback owns the verified account and password gate')
+    check(page.locator('#profile [name=name]').input_value()=='Synthetic athlete','overlapping account intents preserve local training profile')
+    act('cloudLogout');toast('Signed out')
+
     login();act('cloudCheck');toast('Cloud copy checked')
     reveal(page.locator('#cloud-sync [name=passphrase]')).fill(passphrase);submit('cloud-sync');toast('Encrypted cloud copy saved')
     check(snapshot['revision']==1 and snapshot['envelope']['format']=='stride-summit-encrypted-v1','encrypted cloud upload')
@@ -121,6 +183,30 @@ with sync_playwright() as p:
     reveal(page.locator('#cloud-sync [name=passphrase]')).fill(passphrase)
     submit('cloud-sync');toast('Cloud backup restored')
     check(page.locator('#profile [name=name]').input_value()=='Synthetic athlete','encrypted cloud restore round trip')
+
+    # Another device deletes and recreates its backup. Revision starts at1 again,
+    # so revision-only CAS cannot distinguish it from this device's checked copy.
+    original_checked=json.loads(json.dumps(snapshot))
+    replacement_envelope=page.evaluate("""async(passphrase)=>{
+      const copy=JSON.parse(JSON.stringify(s));copy.profile.name='Replacement from another device';
+      return await encryptSnapshot(copy,passphrase);
+    }""",passphrase)
+    snapshot={**snapshot,'revision':1,'envelope':replacement_envelope}
+    replacement_copy=json.loads(json.dumps(snapshot))
+    reveal(page.locator('#cloud-sync [name=mode]')).select_option('Upload local copy')
+    reveal(page.locator('#cloud-sync [name=passphrase]')).fill(passphrase);submit('cloud-sync')
+    toast('Cloud copy changed. Check again before uploading.')
+    check(snapshot==replacement_copy,'stale upload cannot overwrite a deleted and recreated same-revision backup')
+    check(all(mutation_queries[-1].get('envelope->>'+field)==['eq.'+original_checked['envelope'][field]] for field in ['salt','iv']),'upload CAS sends the checked salt and IV without sending the backup passphrase')
+    act('cloudCheck');toast('Cloud copy checked')
+    second_envelope=page.evaluate("async(passphrase)=>await encryptSnapshot(s,passphrase)",passphrase)
+    snapshot={**snapshot,'revision':1,'envelope':second_envelope}
+    second_copy=json.loads(json.dumps(snapshot))
+    act('cloudDelete');toast('Cloud copy changed; check again')
+    check(snapshot==second_copy and page.locator('#profile [name=name]').input_value()=='Synthetic athlete','stale deletion preserves the recreated cloud backup and local profile')
+    check(all(mutation_queries[-1].get('envelope->>'+field)==['eq.'+replacement_envelope[field]] for field in ['salt','iv']),'delete CAS sends the checked salt and IV')
+    act('cloudCheck');toast('Cloud copy checked')
+
     snapshot={**snapshot,'revision':2}
     reveal(page.locator('#cloud-sync [name=mode]')).select_option('Upload local copy')
     reveal(page.locator('#cloud-sync [name=passphrase]')).fill(passphrase);submit('cloud-sync')

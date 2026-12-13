@@ -31,7 +31,10 @@ def build_offline_worker(files,template):
     identity={'template':hashlib.sha256(template.encode()).hexdigest(),
               'files':{path:hashlib.sha256(data).hexdigest() for path,data in sorted(files.items())}}
     version=hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()[:16]
-    worker=template.replace('__CACHE_VERSION__',version).replace('__SHELL_ASSETS__',json.dumps(list(files)))
+    worker=(template.replace('__CACHE_VERSION__',version)
+            .replace('__SHELL_ASSETS__',json.dumps(list(files)))
+            .replace('__SHELL_DIGESTS__',json.dumps(identity['files'],sort_keys=True,separators=(',',':')))
+            .replace('__SHELL_LENGTHS__',json.dumps({path:len(data) for path,data in files.items()},sort_keys=True,separators=(',',':'))))
     return version,worker
 
 def main():

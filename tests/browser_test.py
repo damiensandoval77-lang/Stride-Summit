@@ -143,6 +143,17 @@ with sync_playwright() as p:
     act('weeklyShopping');size=len(state()['shopping']);act('weeklyShopping');check('Shopping list regenerates without duplication',len(state()['shopping'])==size)
     act('autoPortions');check('Automatic portions selectable','portionOverride' not in state()['profile']);check('Final flow has no JS errors',not errors)
     check('Manifest present',page.locator('link[rel=manifest]').count()==1)
+    # Independent known-ingredient expectations, not the app's own filter as its oracle.
+    for excluded in ['wheat','gluten']:
+        act('tab','Profile');page.locator('#profile [name=diet]').select_option('Any')
+        page.locator('#profile [name=exclude]').fill(excluded);submit('profile');act('tab','Fuel');act('generateMenu')
+        forbidden={'eggs','bean-wrap','turkey','chickpea','cottage-toast','bean-pasta','chicken-wrap'}
+        if excluded=='gluten':forbidden.update({'oats','peanut-oats','yogurt'})
+        menu_ids={recipe for day in state()['mealPlan'] for recipe in day['recipes']}
+        eligible_ids=set(page.evaluate('eligible().map(recipe=>recipe.id)'))
+        act('swapMenu')
+        swap_ids=set(page.locator('[data-action=chooseSwap]').evaluate_all('(buttons)=>buttons.map(button=>button.dataset.value.split(":")[2])'))
+        check(f'{excluded.capitalize()} exclusion removes known bread and toast from recipes, menus and swaps',len(state()['mealPlan'])==7 and bool(swap_ids) and not (forbidden & (menu_ids|eligible_ids|swap_ids)))
     act('tab','Profile');act('reset');act('tab','Train');act('onboard');act('onboardSport','Strength');fill('extraRunning',3);page.locator('[name=adult]').select_option('yes');submit('onboard');check('Combined onboarding creates two disciplines',len(state()['plans'])==2 and len(state()['mealPlan'])==7)
     check('Six coordinated sessions, one recovery day',page.evaluate('(()=>{const c=calendarEntries();return c.items.length===6&&new Set(c.items.map(x=>x.day)).size===6&&c.items.every(x=>x.day>=0)})()'))
     act('tab','Train');open_panel(page,'weekly-calendar');check('My Plan shows the coordinated weekly calendar',page.locator('h1').inner_text()=='My Plan' and page.get_by_text('Your weekly calendar',exact=True).is_visible());moved_key=page.locator('[data-action=calendarMove]').first.get_attribute('data-value');act('calendarMove',moved_key);reveal(page.locator('[data-action=calendarPlace]').last).click();check('Moved session saved',len(state()['profile']['calendarMoves'])==6);page.reload();check('Calendar move survives reload',len(state()['profile']['calendarMoves'])==6)

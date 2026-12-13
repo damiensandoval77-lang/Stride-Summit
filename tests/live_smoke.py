@@ -151,6 +151,17 @@ def run_checks():
             act('tab','Profile');act('reset');act('tab','Train');act('onboard');page.locator('[name=adult]').select_option('yes');fill('bodyWeight',176);submit('onboard')
             check('Unified onboarding creates training and nutrition',len(state()['plans'])==1 and len(state()['mealPlan'])==7)
             act('tab','Fuel');open_panel(page,'nutrition-guidance');check('Protein guidance available',page.get_by_text('General daily protein guide',exact=False).count()==1)
+            # Independent known-ingredient expectations, not the app's own filter as its oracle.
+            for excluded in ['wheat','gluten']:
+                act('tab','Profile');page.locator('#profile [name=diet]').select_option('Any')
+                page.locator('#profile [name=exclude]').fill(excluded);submit('profile');act('tab','Fuel');act('generateMenu')
+                forbidden={'eggs','bean-wrap','turkey','chickpea','cottage-toast','bean-pasta','chicken-wrap'}
+                if excluded=='gluten':forbidden.update({'oats','peanut-oats','yogurt'})
+                menu_ids={recipe for day in state()['mealPlan'] for recipe in day['recipes']}
+                eligible_ids=set(page.evaluate('eligible().map(recipe=>recipe.id)'))
+                act('swapMenu')
+                swap_ids=set(page.locator('[data-action=chooseSwap]').evaluate_all('(buttons)=>buttons.map(button=>button.dataset.value.split(":")[2])'))
+                check(f'{excluded.capitalize()} exclusion removes known bread and toast from recipes, menus and swaps',len(state()['mealPlan'])==7 and bool(swap_ids) and not (forbidden & (menu_ids|eligible_ids|swap_ids)))
             act('tab','Profile');open_panel(page,'account-panel');check('Hosted account pilot visible',page.locator('#cloud-login').is_visible() and page.locator('#cloud-login select[name=mode] option').count()==1)
             page.get_by_text('Forgot account password?',exact=True).click()
             check('Account recovery form available',page.locator('#cloud-recovery [name=email]').is_visible() and page.get_by_role('button',name='Send recovery email',exact=True).is_visible())

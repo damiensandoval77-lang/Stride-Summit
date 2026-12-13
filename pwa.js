@@ -35,6 +35,8 @@
       failed: 'Offline setup failed. Finish and save any workout, then reopen while online to retry.',
       waiting: waitingText,
       checking: 'Checking for updates…',
+      repairing: 'Repairing missing offline files for this version… Keep the app open.',
+      'repair-error': 'Offline files could not be repaired for this version. Stay online and try again. If an update is ready, save your workout before closing and reopening the app.',
       installing: state.registration?.active ? 'Downloading an update. Keep the app open until it is ready.' : 'Saving the app for offline use. Keep this page open.',
       checked: 'Update check finished. No update is waiting.',
       offline: 'You are offline. Reconnect to check for updates.',
@@ -46,7 +48,7 @@
       checking: 'Checking saved offline files…',
       pending: 'Offline files are not ready yet. Keep this page open while online.',
       activating: 'Offline files are saved. Waiting for offline support to activate for this page.',
-      incomplete: 'Offline files are incomplete. Stay online and check for updates before relying on offline access.',
+      incomplete: 'Offline files are incomplete. Stay online and use Check for updates to repair this version or download an update.',
       unknown: 'Offline readiness could not be verified. Stay online until the offline check succeeds.',
       unavailable: 'Offline use is unavailable in this browser or at this address.',
     };
@@ -63,7 +65,7 @@
       offline: offlineMessages[state.cache] || offlineMessages.unknown,
       ready: state.cache === 'ready' ? 'true' : ['pending','activating','incomplete','unavailable'].includes(state.cache) ? 'false' : 'unknown',
       network: state.online ? 'Browser connection: online. This does not guarantee server availability.' : 'Browser connection: offline. Cloud sync and update checks need a connection.',
-      canCheck: !!state.registration && state.update !== 'checking',
+      canCheck: !!state.registration && !['checking','repairing'].includes(state.update),
       canInstall: !!installPrompt && !isStandalone() && state.install !== 'prompting',
       installText,
     };
@@ -117,7 +119,7 @@
     }
   }
 
-  function askShell(worker) {
+  function askShell(worker, type = 'STRIDE_SHELL_STATUS') {
     return new Promise(resolve => {
       if (typeof MessageChannel !== 'function') { resolve(null); return; }
       let channel;
@@ -132,14 +134,15 @@
         channel.port2.close();
         resolve(result);
       };
-      const timer = setTimeout(() => finish(null), 4000);
+      const timer = setTimeout(() => finish(null), type === 'STRIDE_REPAIR_SHELL' ? 25000 : 4000);
       channel.port1.onmessage = event => {
         const data = event.data;
-        if (data?.type !== 'STRIDE_SHELL_STATUS' || typeof data.cache_exists !== 'boolean' || typeof data.ready !== 'boolean' || !/^[0-9a-f]{16}$/.test(data.cache_version)) return;
+        const expected = type === 'STRIDE_REPAIR_SHELL' ? 'STRIDE_SHELL_REPAIR' : 'STRIDE_SHELL_STATUS';
+        if (data?.type !== expected || typeof data.cache_exists !== 'boolean' || typeof data.ready !== 'boolean' || !/^[0-9a-f]{16}$/.test(data.cache_version)) return;
         finish(data);
       };
       channel.port1.onmessageerror = () => finish(null);
-      try { worker.postMessage({type:'STRIDE_SHELL_STATUS'}, [channel.port2]); }
+      try { worker.postMessage({type}, [channel.port2]); }
       catch { finish(null); }
     });
   }
@@ -196,7 +199,7 @@
   }
 
   async function checkForUpdates() {
-    if (!state.registration || state.update === 'checking') return;
+    if (!state.registration || ['checking','repairing'].includes(state.update)) return;
     state.online = navigator.onLine !== false;
     if (!state.online) { state.update = 'offline'; paint(); probeShell(true); return; }
     state.update = 'checking';
@@ -205,6 +208,26 @@
       await state.registration.update();
       state.update = hasWaiting() ? 'waiting' : state.registration.installing ? 'installing' : 'checked';
       watchWorker(state.registration.installing);
+      const active = state.registration.active;
+      if (!hasWaiting() && !state.registration.installing && active && navigator.serviceWorker.controller === active) {
+        const before = await askShell(active);
+        if (before && !before.error && (!before.cache_exists || !before.ready)) {
+          state.update = 'repairing';
+          state.cache = 'checking';
+          paint();
+          const repaired = await askShell(active, 'STRIDE_REPAIR_SHELL');
+          if (navigator.serviceWorker.controller !== active || state.registration.active !== active) {
+            state.update = hasWaiting() ? 'waiting' : 'idle';
+            state.cache = 'unknown';
+          } else if (repaired?.ready && repaired.cache_exists && !repaired.error) {
+            state.update = 'checked';
+            state.cache = 'ready';
+          } else {
+            state.update = 'repair-error';
+            state.cache = repaired?.cache_exists ? 'incomplete' : 'unknown';
+          }
+        }
+      }
     } catch { state.update = navigator.onLine === false ? 'offline' : 'error'; }
     paint();
     probeShell(true);

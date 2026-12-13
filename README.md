@@ -66,6 +66,7 @@ python3 -m pip install playwright
 python3 -m playwright install chromium webkit
 python3 tests/browser_test.py
 python3 tests/cloud_browser.py
+python3 tests/audit_regressions.py
 python3 tests/offline_browser.py
 python3 tests/beta_restore.py --local
 python3 tests/program_matrix.py
@@ -74,7 +75,7 @@ npm install --prefix .audit --no-save --ignore-scripts axe-core@4.10.3
 python3 tests/accessibility.py
 ```
 
-Post-deployment checks run `tests/live_smoke.py` and `tests/beta_restore.py` against HTTPS production. The production-health workflow repeats production checks every six hours. Retain the production run, release identity and results together.
+Post-deployment checks run `tests/live_smoke.py`, `tests/audit_regressions.py` and `tests/beta_restore.py` against HTTPS production. The production-health workflow repeats production checks every six hours. Retain the production run, release identity and results together.
 
 `tests/cloud_browser.py` uses a controlled synthetic service to exercise client behavior. `tests/security_rls.sql` tests database policies with test roles. `tests/hosted_api.py` checks the configured public service within its stated scope. These do not establish real email delivery, confirmed-account recovery, two authenticated account isolation or physical-device transfer.
 
@@ -96,7 +97,7 @@ The current GitHub Pages address is a repository path on `https://damiensandoval
 
 `cloud-config.js` contains the dedicated Stride-Summit project's HTTPS URL and a deliberately public publishable key. Never put a service-role key, SMTP password or administrative credential in browser code, this repository, issues, screenshots or build logs. Contract Radar's database is not used.
 
-The `stride_snapshots` table stores one encrypted envelope per account plus account ID, revision and update time. Row-level policies restrict normal authenticated reads and writes to the matching account. Revision checks reject stale replacement; the app does not combine separate histories. The passphrase stays on the device. The cloud host can still see account identity, envelope size and update metadata. This is not a claim that a compromised browser or hosting origin cannot access decrypted app data.
+The `stride_snapshots` table stores one encrypted envelope per account plus account ID, revision and update time. Row-level policies restrict normal authenticated reads and writes to the matching account. Atomic revision and encrypted-copy identity checks reject stale replacement or deletion, including a cloud copy deleted and recreated at the same revision; the app does not combine separate histories. The passphrase stays on the device. The cloud host can still see account identity, envelope size and update metadata. This is not a claim that a compromised browser or hosting origin cannot access decrypted app data.
 
 The account client implements recovery requests, verified invite/recovery callbacks, new-password confirmation, current-password confirmation for ordinary password changes, token renewal before expiry, and explicit expired/offline states. Callback credentials are removed from the visible URL. Full account closure uses the server-side account endpoint, typed `DELETE` and current-password confirmation; the account and active encrypted snapshot are distinct from retained local/downloaded copies. Real delivered-mail recovery and authenticated hosted account deletion still require acceptance evidence.
 

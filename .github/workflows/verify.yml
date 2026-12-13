@@ -31,6 +31,8 @@ jobs:
       - run: python -m playwright install --with-deps chromium webkit
       - run: python tests/browser_test.py
       - run: python tests/cloud_browser.py
+      - name: Verify independent audit regressions
+        run: python tests/audit_regressions.py
       - run: python tests/offline_browser.py
       - name: Verify cached app upgrades without losing workouts
         run: python tests/service_worker_upgrade.py
@@ -129,6 +131,11 @@ jobs:
         run: python tests/live_smoke.py
         env:
           VERIFIED_RELEASE_SHA: ${{ steps.release.outcome == 'success' && github.sha || '' }}
+      - name: Check live audit regressions independently
+        if: ${{ !cancelled() }}
+        run: python tests/audit_regressions.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
       - name: Check live offline and encrypted transfer independently
         if: ${{ !cancelled() }}
         run: python tests/beta_restore.py

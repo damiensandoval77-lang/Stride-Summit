@@ -30,7 +30,8 @@ class Handler(BaseHTTPRequestHandler):
             self.server.blocked_started.set()
             self.server.release_block.wait(timeout=20)
             self.send_error(503,'Synthetic offline-install failure');return
-        data=files[resource]
+        self.server.requests.append(resource)
+        data=self.server.overrides.get(resource,files[resource])
         self.send_response(200)
         self.send_header('Content-Type',mimetypes.guess_type(resource)[0] or 'application/octet-stream')
         self.send_header('Content-Length',str(len(data)))
@@ -42,6 +43,8 @@ server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
 server.blocked_asset=None
 server.blocked_started=threading.Event()
 server.release_block=threading.Event()
+server.overrides={}
+server.requests=[]
 threading.Thread(target=server.serve_forever,daemon=True).start()
 URL=f'http://127.0.0.1:{server.server_port}/'
 
@@ -90,6 +93,7 @@ try:
                 # A held HTTP response makes the cold-install state observable
                 # before a real failed precache response makes install redundant.
                 server.blocked_asset=asset
+                server.overrides.clear()
                 server.blocked_started.clear();server.release_block.clear()
                 context=browser.new_context(**p.devices[device]);page=opened()
                 page.goto(URL,wait_until='domcontentloaded');profile(page)
@@ -146,9 +150,11 @@ try:
                 assert 'offline' in page.locator('[data-pwa-network]').inner_text()
                 passed(label+': offline update request reports disconnection while the verified cache remains available')
 
-                # Deliberately remove one non-data cache entry, then ask through
-                # the visible control. This is a negative readiness fixture only.
+                # Remove one static image only. Workout storage is untouched.
+                # The explicit repair must reject different bytes, then recover
+                # this unchanged release when its pinned original is available.
                 cache_name='stride-shell-'+status['cache_version']
+                page.evaluate('window.repairWorker=navigator.serviceWorker.controller')
                 removed=page.evaluate("""async ({name,asset})=>{
                     if(!await caches.has(name))throw Error('Expected existing offline cache');
                     const cache=await caches.open(name),before=(await cache.keys()).length;
@@ -165,11 +171,38 @@ try:
                 passed(label+': a missing static cache entry cannot produce offline-ready or successful-update claims')
 
                 context.set_offline(False)
-                page.locator('[data-pwa-action="check-update"]').click();update_state(page,'checked');ready(page,'false')
+                changed=bytearray(files[asset]);changed[-1]^=1
+                server.overrides[asset]=bytes(changed) # Same length; digest must catch the mismatch.
+                before_requests=server.requests.count(asset)
+                page.locator('[data-pwa-action="check-update"]').click();update_state(page,'repair-error');ready(page,'false')
+                assert server.requests.count(asset)>before_requests
+                assert not page.evaluate('async ({name,asset})=>Boolean(await caches.match(new URL(asset,location.href).href,{cacheName:name}))',{'name':cache_name,'asset':asset})
                 assert 'incomplete' in page.locator('[data-pwa-offline]').inner_text()
+                assert name.input_value()=='Unsaved synthetic device name'
+                assert page.evaluate('Object.fromEntries(Object.entries(localStorage))')==original
+                passed(label+': online repair rejects mismatched release bytes and never conceals the incomplete cache')
+
+                server.overrides.clear()
+                page.locator('[data-pwa-action="check-update"]').click();update_state(page,'checked');ready(page,'true')
+                cached_digest=page.evaluate("""async ({name,asset})=>{
+                    const response=await caches.match(new URL(asset,location.href).href,{cacheName:name});
+                    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await response.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+                }""",{'name':cache_name,'asset':asset})
+                assert cached_digest==release['files'][asset]
+                assert page.evaluate('navigator.serviceWorker.controller===window.repairWorker')
+                assert page.locator('[data-pwa-version]').get_attribute('data-pwa-version-full')==version
+                assert name.input_value()=='Unsaved synthetic device name'
+                assert page.evaluate('Object.fromEntries(Object.entries(localStorage))')==original
+                passed(label+': explicit check repairs pinned missing bytes without changing the worker, form or stored data')
+
+                context.set_offline(True);ready(page,'true')
+                assert page.evaluate("""asset=>new Promise((resolve,reject)=>{
+                    const picture=new Image();picture.onload=()=>resolve(picture.naturalWidth>0);
+                    picture.onerror=()=>reject(Error('Repaired image did not load offline'));picture.src=new URL(asset,location.href).href;
+                })""",asset)
                 assert not errors,errors
-                passed(label+': a completed network update check does not conceal an incomplete offline cache')
-                result.update(status='passed',checks=8,cache_version=status['cache_version'],running_version=version)
+                passed(label+': repaired static image decodes with the network offline')
+                result.update(status='passed',checks=10,cache_version=status['cache_version'],running_version=version)
             except BaseException as error:
                 result['error']=str(error)
                 OUT.mkdir(exist_ok=True)
