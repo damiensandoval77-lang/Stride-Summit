@@ -5,3 +5,5 @@
 .field input,.field select,.field textarea{font-size:16px;min-width:0}.row>*{min-width:0}.item,.card,h1,h2,p{overflow-wrap:anywhere}.row{flex-wrap:wrap}nav button{padding:4px 1px}.chart span{display:block;overflow-wrap:anywhere}@media(max-width:375px){.tag{display:none}main{padding-left:12px;padding-right:12px}}
 
 .secondary.full{width:100%}.field input[type=file]{max-width:100%}
+
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0}.day{background:#111a16;border-radius:8px;text-align:center;padding:8px 0;font-size:10px;min-width:0}.day span{display:block;color:var(--muted)}.day.training-day{background:#325241;color:var(--mint)}.day.training-day span{color:var(--mint)}.hero .secondary{margin-top:10px}.card .btn.full+.secondary{margin-top:8px}

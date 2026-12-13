@@ -23,3 +23,6 @@ This dedicated repository contains the static application and browser checks. Th
 The deployment workflow now includes an HTTPS smoke test of the published site in Chromium (Android emulation) and WebKit (iPhone emulation), including navigation and browser-local persistence. A separate six-hour health workflow checks the public site without redeploying it. Emulation does not replace physical phone testing. No monitoring provider or paid API is needed.
 
 Backups are limited to 5 MB and validated against the current app schema. Invalid imports do not replace existing data. Export and restore are local to the device; do not share personal exports.
+
+## Plan-first workflow
+Today opens the plan builder for new users. A generated program provides exercise names, sets/reps, intensity, recovery weeks and suggested train/rest days; running and climbing prescribe session duration and drills. Start a prescribed workout to enter actual performance, not design a workout. Prior matching strength loads are suggested conservatively, reduced for high effort or low recovery. Week advancement is explicit, and no actual performance is fabricated. Manual logging remains available. Existing programs and history are preserved. Templates remain general, not professional individualized prescriptions.
