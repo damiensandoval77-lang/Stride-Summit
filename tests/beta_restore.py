@@ -1,9 +1,16 @@
-"""Two isolated mobile browser engines, synthetic data only.
-Local predeployment and public HTTPS acceptance; NOT physical phones."""
+"""Persistent Chromium/WebKit processes, synthetic data only.
+
+Both transfer directions and actual browser-process restarts are exercised.
+Device emulation is explicitly NOT physical-phone or installed-PWA acceptance.
+"""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from tempfile import TemporaryDirectory
+from datetime import datetime, timezone
+from release_identity import verify_public_release
 import base64, functools, json, os, sys, threading
+
 ROOT=Path(__file__).resolve().parents[1]
 LOCAL='--local' in sys.argv
 URL=os.environ.get('SITE_URL','https://damiensandoval77-lang.github.io/Stride-Summit/').rstrip('/')+'/'
@@ -12,38 +19,81 @@ if LOCAL:
     threading.Thread(target=server.serve_forever,daemon=True).start()
     URL=f'http://127.0.0.1:{server.server_port}/'
 PASS='synthetic-beta-backup-passphrase'
+report={'site':URL,'physical_devices':False,'persistent_browser_restart':True,'status':'failed','checks':[],
+        'mode':'predeployment' if LOCAL else 'production',
+        'expected_commit':os.environ.get('EXPECTED_RELEASE_SHA'),
+        'verified_commit':os.environ.get('VERIFIED_RELEASE_SHA') or None}
+
+def passed(label):
+    report['checks'].append(label)
+    print(label+' PASS',flush=True)
+
 def act(page,a,v=None):
     page.locator(f'[data-action="{a}"]'+(f'[data-value="{v}"]' if v is not None else '')).first.click()
+
 def submit(page,id):
     page.locator(f'#{id} button[type=submit],#{id} button:not([type]):not([data-action])').last.click()
+
 def state(page):return page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1"))')
-def page_for(ctx,offline=False):
-    page=ctx.new_page();page.set_default_timeout(20000)
-    page.on('dialog',lambda d:d.accept())
-    page.goto(URL,wait_until='domcontentloaded',timeout=45000)
-    if not offline:
-        if LOCAL:page.evaluate("async()=>{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready}")
-        page.wait_for_function('!!navigator.serviceWorker.controller',timeout=90000)
-    return page
-def reopen(ctx,page):
-    page.close()
-    return page_for(ctx,True)
+
+class MobileProfile:
+    def __init__(self,p,engine,device,path):
+        self.engine=getattr(p,engine)
+        self.device={key:value for key,value in p.devices[device].items() if key!='default_browser_type'}
+        self.path=str(path)
+        self.label=device+' '+engine
+        self.context=None
+        self.errors=[]
+        self.restarts=0
+
+    def open(self,offline=False):
+        # This starts a separate browser process with a real on-disk profile.
+        # It never imports storage_state or reseeds service-worker caches.
+        self.context=self.engine.launch_persistent_context(
+            self.path,**self.device,accept_downloads=True,offline=offline)
+        page=self.context.pages[0] if self.context.pages else self.context.new_page()
+        page.set_default_timeout(20000)
+        page.on('dialog',lambda d:d.accept())
+        page.on('pageerror',lambda e:self.errors.append(str(e)))
+        page.goto(URL,wait_until='domcontentloaded',timeout=45000)
+        if not offline:
+            if LOCAL:
+                page.evaluate("async()=>{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready}")
+            page.wait_for_function('!!navigator.serviceWorker.controller',timeout=90000)
+        return page
+
+    def close(self):
+        if self.context:
+            self.context.close()
+            self.context=None
+
+    def restart_offline(self):
+        self.close() # Closing a persistent context shuts down its browser process.
+        self.restarts+=1
+        page=self.open(offline=True)
+        assert_offline(self.context,page)
+        return page
+
 def do_set(page):
     page.locator('#guided-set [name=load]').fill('10')
     page.locator('#guided-set [name=rpe]').select_option('7')
     submit(page,'guided-set')
+
 def finish(page):
     for _ in range(30):
         if page.get_by_text('Session summary',exact=True).count():break
         do_set(page)
     assert page.get_by_text('Session summary',exact=True).count()==1
     act(page,'finishGuided')
+
 def add_plan(page,sport):
     act(page,'tab','Train');act(page,'sport',sport);act(page,'section','plan')
     submit(page,'plan');act(page,'guided')
+
 def assert_offline(ctx,page):
     ctx.set_offline(True)
     assert page.evaluate("async()=>{try{await fetch('offline-test-'+Date.now(),{cache:'no-store'});return false}catch(e){return true}}")
+
 def restore(page,data,passphrase,success):
     page.locator('#toast').wait_for(state='hidden',timeout=6000)
     page.locator('#restore input[type=file]').set_input_files({'name':'synthetic-encrypted.json','mimeType':'application/json','buffer':data})
@@ -51,48 +101,100 @@ def restore(page,data,passphrase,success):
     page.locator('#toast').wait_for(state='visible')
     expected='Backup restored' if success else 'Invalid or unsupported backup. Existing data is unchanged.'
     assert page.locator('#toast').inner_text()==expected,page.locator('#toast').inner_text()
-with sync_playwright() as p:
-    android=p.chromium.launch()
-    ctx=android.new_context(**p.devices['Pixel 7'],accept_downloads=True)
-    page=page_for(ctx);act(page,'start','Strength');submit(page,'plan');act(page,'guided');do_set(page)
-    assert_offline(ctx,page);page=reopen(ctx,page);act(page,'resumeDraft')
-    assert page.get_by_text('1 sets completed',exact=True).count()==1
-    finish(page);assert len(state(page)['logs'])==1 and len(state(page)['logs'][0]['sets'])==8
-    print('Pixel 7 Chromium: offline close/reopen, complete strength workout PASS',flush=True)
-    for sport in ['Running','Climbing']:
-        add_plan(page,sport);act(page,'enduranceToggle');page=reopen(ctx,page);act(page,'enduranceResume')
-        assert page.locator('[data-action=enduranceToggle]').inner_text()=='Pause timer'
-        act(page,'enduranceToggle');assert page.locator('[data-action=enduranceToggle]').inner_text()=='Resume timer'
-        if sport=='Running':page.locator('#log [name=distance]').fill('2')
-        else:
-            page.locator('#log [name=grade]').fill('V2');page.locator('#log [name=attempts]').fill('4');page.locator('#log [name=completed]').fill('2')
-        submit(page,'log')
-        assert state(page)['logs'][-1]['sport']==sport
-        print(f'Pixel 7 Chromium: offline {sport} timer resumed and workout saved PASS',flush=True)
-    act(page,'tab','Fuel');act(page,'generateMenu');assert len(state(page)['mealPlan'])==7
-    act(page,'tab','Progress')
-    png=page.evaluate("()=>{let c=document.createElement('canvas');c.width=32;c.height=32;let x=c.getContext('2d');x.fillStyle='#38a8ff';x.fillRect(0,0,32,32);return c.toDataURL().split(',')[1]}")
-    page.locator('#photo input[type=file]').set_input_files({'name':'fixture.png','mimeType':'image/png','buffer':base64.b64decode(png)})
-    submit(page,'photo');page.locator('img.photo').first.wait_for()
-    act(page,'tab','Profile');page.locator('#profile [name=name]').fill('Synthetic athlete');submit(page,'profile')
+
+def encrypted_export(page):
+    act(page,'tab','Profile')
     page.locator('#encrypted-export [name=passphrase]').fill(PASS)
-    with page.expect_download() as dl:submit(page,'encrypted-export')
-    data=Path(dl.value.path()).read_bytes();expected=state(page);obj=json.loads(data)
-    assert len(expected['logs'])==3 and len(expected['photos'])==1 and len(expected['mealPlan'])==7
-    assert obj['format']=='stride-summit-encrypted-v1' and 'logs' not in obj and 'Synthetic athlete' not in data.decode()
-    print('Pixel 7 Chromium: offline encrypted export includes synthetic workouts, plan, meal menu and image PASS',flush=True)
-    ios=p.webkit.launch();second=ios.new_context(**p.devices['iPhone 13'],accept_downloads=True)
-    q=page_for(second);act(q,'tab','Profile');q.locator('#profile [name=name]').fill('Restore target');submit(q,'profile')
-    before=state(q)
-    restore(q,data,'incorrect-beta-passphrase',False);assert state(q)==before
-    tampered=dict(obj);ct=tampered['ciphertext'];tampered['ciphertext']=('A' if ct[0]!='A' else 'B')+ct[1:]
-    restore(q,json.dumps(tampered).encode(),PASS,False);assert state(q)==before
-    restore(q,data,PASS,True);assert state(q)==expected
-    print('iPhone 13 WebKit: wrong passphrase and tampered ciphertext rejected; exact independent-context restore PASS',flush=True)
-    assert_offline(second,q);q=reopen(second,q);assert state(q)==expected
-    act(q,'tab','Progress');assert q.locator('img.photo').first.evaluate('(e)=>e.complete&&e.naturalWidth>0')
-    act(q,'tab','Train');act(q,'sport','Strength');act(q,'section','plan');act(q,'guided');do_set(q)
-    q=reopen(second,q);act(q,'resumeDraft');assert q.get_by_text('1 sets completed',exact=True).count()==1
-    finish(q);assert len(state(q)['logs'])==4
-    print('iPhone 13 WebKit: offline restored photo, close/reopen, complete another strength workout PASS',flush=True)
-    second.close();ios.close();ctx.close();android.close()
+    with page.expect_download() as download:submit(page,'encrypted-export')
+    data=Path(download.value.path()).read_bytes()
+    envelope=json.loads(data)
+    assert envelope['format']=='stride-summit-encrypted-v1'
+    assert 'logs' not in envelope and 'Synthetic athlete' not in data.decode()
+    return data
+
+def validate_restore(profile,page,data,expected):
+    act(page,'tab','Profile');page.locator('#profile [name=name]').fill('Restore target');submit(page,'profile')
+    assert_offline(profile.context,page)
+    before=state(page)
+    restore(page,data,'incorrect-beta-passphrase',False);assert state(page)==before
+    tampered=json.loads(data);ct=tampered['ciphertext'];tampered['ciphertext']=('A' if ct[0]!='A' else 'B')+ct[1:]
+    restore(page,json.dumps(tampered).encode(),PASS,False);assert state(page)==before
+    passed(profile.label+': offline wrong passphrase and tampered ciphertext rejected without data loss')
+    restore(page,data,PASS,True);assert state(page)==expected
+    passed(profile.label+': offline exact independent-profile restoration')
+    page=profile.restart_offline();assert state(page)==expected
+    act(page,'tab','Progress')
+    assert page.locator('img.photo').first.evaluate('(e)=>e.complete&&e.naturalWidth>0')
+    passed(profile.label+': restored state and photo survive offline browser-process restart')
+    return page
+
+def endurance(profile,page,sport):
+    previous=len(state(page)['logs'])
+    add_plan(page,sport);act(page,'enduranceToggle')
+    page=profile.restart_offline();act(page,'enduranceResume')
+    assert page.locator('[data-action=enduranceToggle]').inner_text()=='Pause timer'
+    act(page,'enduranceToggle')
+    assert page.locator('[data-action=enduranceToggle]').inner_text()=='Resume timer'
+    if sport=='Running':page.locator('#log [name=distance]').fill('2')
+    else:
+        page.locator('#log [name=grade]').fill('V2');page.locator('#log [name=attempts]').fill('4');page.locator('#log [name=completed]').fill('2')
+    submit(page,'log')
+    assert len(state(page)['logs'])==previous+1 and state(page)['logs'][-1]['sport']==sport
+    passed(profile.label+': offline '+sport+' timer survives browser-process restart and workout saves')
+    return page
+
+profiles=[]
+try:
+    # Workflows verify release identity in its own step, then run behavior
+    # checks even if publication is stale. Standalone callers can opt in.
+    if '--verify-release' in sys.argv:
+        release=verify_public_release(URL,attempts=1 if LOCAL else 8)
+        report['verified_commit']=release['expected_commit']
+    with TemporaryDirectory(prefix='stride-acceptance-') as temp, sync_playwright() as p:
+        source=MobileProfile(p,'chromium','Pixel 7',Path(temp)/'android-source');profiles.append(source)
+        ios=MobileProfile(p,'webkit','iPhone 13',Path(temp)/'iphone');profiles.append(ios)
+        returned=MobileProfile(p,'chromium','Pixel 7',Path(temp)/'android-return');profiles.append(returned)
+        try:
+            page=source.open();act(page,'start','Strength');submit(page,'plan');act(page,'guided');do_set(page)
+            assert_offline(source.context,page);page=source.restart_offline();act(page,'resumeDraft')
+            assert page.get_by_text('1 sets completed',exact=True).count()==1
+            finish(page);assert len(state(page)['logs'])==1 and len(state(page)['logs'][0]['sets'])==8
+            passed(source.label+': offline strength draft survives browser-process restart and workout saves')
+            for sport in ['Running','Climbing']:page=endurance(source,page,sport)
+            act(page,'tab','Fuel');act(page,'generateMenu');assert len(state(page)['mealPlan'])==7
+            act(page,'tab','Progress')
+            png=page.evaluate("()=>{let c=document.createElement('canvas');c.width=32;c.height=32;let x=c.getContext('2d');x.fillStyle='#38a8ff';x.fillRect(0,0,32,32);return c.toDataURL().split(',')[1]}")
+            page.locator('#photo input[type=file]').set_input_files({'name':'fixture.png','mimeType':'image/png','buffer':base64.b64decode(png)})
+            submit(page,'photo');page.locator('img.photo').first.wait_for()
+            act(page,'tab','Profile');page.locator('#profile [name=name]').fill('Synthetic athlete');submit(page,'profile')
+            data=encrypted_export(page);expected=state(page)
+            assert len(expected['logs'])==3 and len(expected['photos'])==1 and len(expected['mealPlan'])==7
+            passed(source.label+': offline encrypted export contains workouts, menu and synthetic photo')
+            source.close()
+
+            q=validate_restore(ios,ios.open(),data,expected)
+            act(q,'tab','Train');act(q,'sport','Strength');act(q,'section','plan');act(q,'guided');do_set(q)
+            q=ios.restart_offline();act(q,'resumeDraft');assert q.get_by_text('1 sets completed',exact=True).count()==1
+            finish(q);assert len(state(q)['logs'])==4
+            passed(ios.label+': restored strength draft survives offline browser-process restart and workout saves')
+            for sport in ['Running','Climbing']:q=endurance(ios,q,sport)
+            reverse=encrypted_export(q);reverse_expected=state(q)
+            assert len(reverse_expected['logs'])==6 and reverse!=data
+            passed(ios.label+': offline encrypted re-export includes all six completed workouts')
+            ios.close()
+
+            r=validate_restore(returned,returned.open(),reverse,reverse_expected)
+            act(r,'tab','Train');act(r,'sport','Strength');act(r,'section','plan');act(r,'guided');do_set(r)
+            r=returned.restart_offline();act(r,'resumeDraft');finish(r)
+            assert len(state(r)['logs'])==7
+            passed(returned.label+': reverse-transfer data supports another offline strength workout after restart')
+            assert not any(profile.errors for profile in profiles),[profile.errors for profile in profiles]
+            passed('Both transfer directions completed with no JavaScript errors')
+            report.update(status='passed',browser_process_restarts=sum(profile.restarts for profile in profiles))
+        finally:
+            for profile in profiles:profile.close()
+finally:
+    report['checked_at']=datetime.now(timezone.utc).isoformat()
+    out=ROOT/'audit-results';out.mkdir(exist_ok=True)
+    (out/('offline-backup-local.json' if LOCAL else 'offline-backup-production.json')).write_text(json.dumps(report,indent=2)+'\n')
+    if LOCAL:server.shutdown()

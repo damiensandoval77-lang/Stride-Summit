@@ -1,83 +1,117 @@
-# Stride & Summit — standalone MVP
+# Stride & Summit
 
-Dependency-free static mobile web application. Open `index.html` in a desktop browser, or serve the directory with `python -m http.server 8000` and visit `http://localhost:8000`. For mobile use, serve over HTTPS. This is a fresh implementation, not a migration; it has no account service, backend, paid APIs, analytics, or AI calls.
+A mobile web application for educational strength, running, climbing and meal planning. The current release is a free, local-first preview for adults 18 and older. It is not a professionally approved coaching service or a complete individualized nutrition plan.
 
-## Implemented
-- Five-tab mobile layout, daily recovery check-in and weekly training totals.
-- Strength multi-set logging (lb/kg and estimated 1RM trends), indoor/outdoor running (pace, incline, elevation) and indoor/outdoor bouldering/roped climbing (grade, attempts and completions).
-- Adjustable 2–12-week conservative training templates with recovery weeks; not personalized coaching, medical advice or a complete race-preparation program.
-- Six illustrative recipes, diet/exclusion filtering, serving scaling, daily nutrition logs, seven-day meal suggestions, meal swaps and shopping lists. Nutrition is approximate and recipes are not a full diet prescription or allergy-safe guarantee.
-- Sport-specific trends, weight log and browser-local compressed photo journal with side-by-side latest photos.
-- Optional Journey levels and milestone badges, capped daily rewards, data export and deletion, labeled sample demo, research references.
+**Live application:** https://damiensandoval77-lang.github.io/Stride-Summit/
 
-## Storage and privacy
-Data is browser-local, not encrypted by the app; clearing browser data removes it. Export includes personal information/photos, so keep exports private. No prior app data imported. Validated JSON backup restore is supported. Restore replaces all local data only after confirmation. No cloud accounts or device sync yet. Use a dedicated origin for deployment.
+## Current capabilities
 
-## Verify
-`node --check app.js` then `pip install playwright && python -m playwright install chromium && REQUIRE_REAL_BROWSER=1 python tests/browser_test.py`. CI uses the real HTTP browser path and fails if it cannot load. The repository test requires a real HTTP browser session; it does not fall back to simulated storage.
+| Area | Implemented behavior |
+| --- | --- |
+| Planning | One onboarding flow, up to three disciplines, 2–12-week templates, one weekly calendar, rest days, explicit week advancement and moving a pending workout without silently moving other appointments. |
+| Strength | One movement and set at a time, 18 guides, equipment-aware substitutions, optional suggested loads, skippable rest timer, partial-session saving and a durable on-device draft. Actual performance is entered by the user. |
+| Running and climbing | Guided warm-up/work/recovery/cool-down blocks, optional timer, pause/resume, on-device recovery and explicit confirmation of actual results. Beginner limits and recovery adjustments are product rules awaiting independent review. |
+| Fuel | Twenty meal ideas and four optional snacks, dietary preferences, ingredient exclusions, swaps, pantry/preparation/budget sorting, two-night preparation, adjustable portions and grocery quantities. No food diary or calorie target. |
+| Progress | Sport-specific comparisons, history, weekly recap, optional measurements and an on-device photo journal. Incomparable results do not become invented improvement percentages. |
+| Backup | Encrypted JSON export and validated restore, including saved workouts, plans, preferences, meals and photos. Plain JSON remains available with a privacy warning. |
+| Offline | Versioned app shell and locally served movement assets. Training and draft recovery can work after a successful online load; cloud operations need a connection. |
+| Cloud pilot | A separate Supabase project for optional account access and explicit encrypted snapshot transfer. Public signup is gated. This is not automatic merging or continuous device synchronization. |
+| Accessibility | Skip link, navigation/focus behavior, touch target checks and automated axe checks. Physical VoiceOver/TalkBack testing remains a separate gate. |
 
-## GitHub
-This dedicated repository contains the static application and browser checks. The included workflow runs syntax checks and browser tests. Deploy as a static site on a supported host. GitHub Pages can serve the site if enabled and supported for the repository visibility/account. Do not publish user data or exports. Production deployment and phone/browser acceptance testing remain required.
+## Release requirements
 
-## Production reliability
-The deployment workflow now includes an HTTPS smoke test of the published site in Chromium (Android emulation) and WebKit (iPhone emulation), including navigation and browser-local persistence. A separate six-hour health workflow checks the public site without redeploying it. Emulation does not replace physical phone testing. No monitoring provider or paid API is needed.
+Automated test success does not close physical-device, professional-review or commercial-policy gates. The acceptance register uses evidence and statuses instead of estimated maturity percentages.
 
-Backups are limited to 5 MB and validated against the current app schema. Invalid imports do not replace existing data. Export and restore are local to the device; do not share personal exports.
+- [Release gates and evidence register](docs/RELEASE_GATES.md)
+- [Physical-phone and transfer test script](docs/BETA_TEST.md)
+- [Invite-only beta procedure and feedback form](docs/INVITE_BETA.md)
+- [Independent coach, climbing instructor and dietitian packet](docs/COACH_DIETITIAN_REVIEW.md)
+- [Privacy, deletion and incident operations draft](docs/PRIVACY_OPERATIONS.md)
+- [Machine-readable manual acceptance record](docs/acceptance.json)
 
-## Plan-first workflow
-Today opens the plan builder for new users. A generated program provides exercise names, sets/reps, intensity, recovery weeks and suggested train/rest days; running and climbing prescribe session duration and drills. Start a prescribed workout to enter actual performance, not design a workout. Prior matching strength loads are suggested conservatively, reduced for high effort or low recovery. Week advancement is explicit, and no actual performance is fabricated. Manual logging remains available. Existing programs and history are preserved. Templates remain general, not professional individualized prescriptions.
+No independent reviewer approval, physical-device pass, completed user beta or commercial legal approval is claimed. Subscription payments remain postponed. Public registration must remain closed until the configured provider and actual account workflow pass hosted acceptance.
 
-## Black & electric-blue release
-Pure black background, neutral graphite surfaces and #38a8ff accents throughout. New users can start strength, running or climbing plans directly from Today. Strength load suggestions may advance by up to 2.5% after two comparable low-effort sessions; always optional, never automatic actual-performance logging. The nutrition tab starts with a weekly menu (12 illustrative recipes), breakfast/lunch/dinner, swaps and explicit one-tap meal completion. The menus are estimated meal ideas, not calorie prescriptions. Public smoke tests exercise the new palette and guided flow in Chromium and WebKit.
+## Development and verification
 
-## Plan-only nutrition
-Removed the standalone food diary and intake totals. The weekly plan provides optional completion and undo, diet-filtered swaps ordered by similarity of estimated energy and macros, adjustable portions and a shopping list. Existing meal history is preserved in exports. No calorie targets, restrictions on eating outside the app, missed-meal penalties or claims of nutritional completeness. Sports nutrition position statement: https://pubmed.ncbi.nlm.nih.gov/26920240/; flexible vs rigid diet trial: https://pubmed.ncbi.nlm.nih.gov/34187492/. Similarity scoring is an app heuristic, not a validated clinical algorithm.
+The browser app has no JavaScript package dependency or bundler. Build scripts fetch pinned public exercise and USDA reference data; personal app data is not sent during these builds.
 
-## Guided exercise mode
-Strength workouts show one movement and set at a time, with original simplified start/end illustrations and opt-in animated schematics, muscle group labels, technique cues, exercise alternatives and an automatically started, skippable rest timer. Only confirmed performed sets are stored. Partial sessions can be saved without marking the planned workout complete. Active unsaved draft is in memory (not durable on reload). The exercise library also links to NASM, NHS and REI resources; illustrations are not anatomical diagrams or professional technique assessment. Running and climbing have beginner guidance; rope safety requires in-person instruction.
+```bash
+node --check app.js
+python3 scripts/build_nutrition.py
+python3 scripts/build_assets.py
+python3 -m http.server 8000
+```
 
-### Progress audit repair
-Weighted exercises default to a comparable 1RM trend when available; bodyweight movements show best set reps instead. Session rep totals remain available even when a strength estimate is inappropriate. Rest timers stop their interval at expiry even while another tab is open.
+Open `http://localhost:8000/`. Use HTTPS for deployed mobile operation. `file://` is not an acceptance environment: browser storage, cryptography and service-worker behavior vary there.
 
-## Integrated coaching release
-Optional adult onboarding generates training and meals together. ACSM 2026 resistance position stand (PMID 41843416), ISSN protein position stand (28642676), sports nutrition joint position statement (26891166), and flexible-diet trial (34187492) inform the direction. The specific adaptation thresholds and portion heuristics are not clinically validated. Optional body weight gives an educational 1.4–2.0 g/kg protein range; meals are not a complete prescription. No food logging or meal completion buttons; previous data remains in backup exports. Strength drafts autosave separately on-device after confirmed sets, exercise swaps, and rest changes, and can resume after reload. Low recovery, recent high effort, or 14+ days off trigger conservative session adjustments; actual progression depends on reported performance, not a guaranteed result. Professional exercise references are linked rather than unlicensed videos copied. No cloud account data is transmitted.
+The workflow is the authoritative list of release commands in [.github/workflows/verify.yml](.github/workflows/verify.yml). Main suites:
 
-## Encrypted backup and optional cloud setup
-AES-256-GCM with random 96-bit IV and PBKDF2-SHA-256 (600,000 iterations, random 128-bit salt) encrypts snapshots on the device. The passphrase is never saved or sent to the cloud. JSON export remains backward compatible. Cloud client is disabled by default; it supports account sign-in/sign-up, explicit encrypted snapshot upload/restore/delete and optimistic revision checks, not automatic conflict merging. To enable, provision a dedicated Supabase project, configure email confirmation and allowed site URL, disable anonymous sign-ins, apply database/secure_snapshots.sql and verify RLS with two actual accounts before changing cloud-config.js to the project's HTTPS URL and **publishable** key. Never expose a secret/service-role key. Browser tokens are memory-only; sign in again after reload. The PostgreSQL CI security test uses synthetic auth.uid() and roles, not real hosted auth. Do not reuse Contract Radar. No cloud data is sent while disabled. Professional demonstrations remain links to provider-owned resources, not copied video files.
+```bash
+python3 -m pip install playwright
+python3 -m playwright install chromium webkit
+python3 tests/browser_test.py
+python3 tests/cloud_browser.py
+python3 tests/offline_browser.py
+python3 tests/beta_restore.py --local
+python3 tests/program_matrix.py
+python3 tests/hosted_api.py
+npm install --prefix .audit --no-save --ignore-scripts axe-core@4.10.3
+python3 tests/accessibility.py
+```
 
-The cloud browser test uses a synthetic API, verifying encrypted upload, wrong-passphrase rejection, restore, stale revision protection, deletion and sign-out. This is not a test of a hosted Supabase deployment; live two-account tests remain required before enabling sync.
+Post-deployment checks run `tests/live_smoke.py` and `tests/beta_restore.py` against HTTPS production. The production-health workflow repeats production checks every six hours. Retain the production run, release identity and results together.
 
-## Release hardening
-Pinned Free Exercise DB photo assets for 12 exact or close-equipment mappings (22 distinct JPEGs); build checks Git blob SHA-1 and JPEG signature and serves images locally. Upstream declares public domain (Unlicense); individual image/model rights and form suitability have not been independently professionally cleared. Remaining movements use original diagrams; no licensed video claim. PWA shell caches static same-origin assets only, not API or personal data; offline workout and draft restoration tested separately. Ingredient exclusion aliases improve filtering but do not guarantee allergy safety. Snacks and shopping quantity consolidation add options without recording intake. Running/climbing rules now use chronological history and reduce demand after difficult sessions. These are heuristic education rules, not professional medical plans.
+`tests/cloud_browser.py` uses a controlled synthetic service to exercise client behavior. `tests/security_rls.sql` tests database policies with test roles. `tests/hosted_api.py` checks the configured public service within its stated scope. These do not establish real email delivery, confirmed-account recovery, two authenticated account isolation or physical-device transfer.
 
-## Daily coaching refinements
-Today supports multiple active programs and displays the actual recovery-adjusted next workout. Running/climbing have an optional start/pause/resume timer persisted locally; duration is only entered on explicit action, and actual distance/grade remain user-confirmed. Expanded to 20 illustrative main meals plus four optional snacks; nutrition values are approximate generic estimates, not lab measurements or individually validated prescriptions. Shared exclusion rules cover common aliases, automatic portions can be restored, and weight-based guidance can be edited independently. No food logging. Shopping quantities are consolidated. New tests cover timer resume, soy/diet exclusions, shopping duplication and portions.
+## Data and backup behavior
 
-## Release criteria and guide coverage
-All 18 current strength movements have visual guides: 12 with existing Free Exercise DB photographs, five with pinned RepDB free-tier images, and one original Y/T top-down illustration. Exercise data by RepDB (https://repdb.co), free-tier license at https://github.com/RepDB/exercise-dataset/blob/240f80216db18050f19d9cd8402ca126476d2b96/LICENSE-DATA.md. Images used only inside the app, not as a redistributed dataset. No premium animations or generated derivatives. Program matrix validates template bounds and meal selection logic, not clinical validation. See docs/RELEASE_GATES.md for commercial approval, device, review and hosted service requirements.
+Local profile, plans, completed logs, recovery check-ins, food preferences, groceries, optional measurements and compressed photos use browser `localStorage`. Strength drafts and endurance timers have separate local keys. **The app does not encrypt local browser storage.** An unlocked shared browser profile can expose that information. A stale-window guard prevents known old tabs from silently overwriting newer local data; it is not an atomic synchronization system.
 
-## USDA-derived nutrition estimates
-The build verifies pinned SR Legacy food and nutrient CSV blob digests from a fixed public mirror of USDA FoodData Central's April 2018 data, then computes energy/macros/fiber/sodium from explicit FDC IDs and estimated edible gram weights in data/recipe-portions.json. All 20 meals and four snacks are covered. Sources are linked per recipe; generic foods approximate actual ingredients (e.g., blueberries for berries, spinach for greens). Nutrient values vary by product and preparation, and portion conversions remain editorial estimates. No calorie targets or dietary adequacy guarantee; registered dietitian review remains a release gate. USDA source: https://fdc.nal.usda.gov/download-datasets/ (CC0); pinned mirror https://github.com/matiasmorant/nutrition/tree/0b235d88512e017a4f78ada4f0e797218a14a7c4/USDA_FoodData_Central_sr_legacy_food.
+Encrypted snapshots use Web Crypto AES-256-GCM with a random 96-bit IV and PBKDF2-SHA-256 with 600,000 iterations and a random 128-bit salt. Backup passphrases are 12–256 characters, are not saved by the app and cannot be recovered by it. Account password recovery does not recover a backup passphrase. Decryption and schema validation must succeed before replacement is offered.
 
-## Dedicated hosted account pilot
-The dedicated Stride-Summit project is provisioned in the existing organization; it does not reuse Contract Radar's database. The public publishable key is intentionally client-visible. Hosted row-level isolation was verified with synthetic claims and transaction-rolled-back rows; the security advisor returned no findings. The app supports existing invited accounts only. Public signup is gated until email/redirect configuration and real authenticated two-account acceptance are complete. Default Supabase email service is not suitable for unrestricted public registration. The hosted API check verifies auth health and denied unauthenticated reads; simulated browser tests continue to cover encrypted upload, restore, conflict, deletion and signout. No actual real-account sign-in or email delivery is claimed.
+Snapshots contain saved app data, including optional photos. **They do not contain an active strength draft or endurance timer.** Save a partial workout or finish it before transferring. Decoded snapshot content is limited to 5,000,000 bytes; the import picker rejects files above 8 MiB. Photos are resized to a maximum dimension of 1,000 pixels and encoded as JPEG; source files above 20 MiB are rejected.
 
-## Accessibility and session fueling
-Keyboard users have a skip link, heading focus after navigation, and focus recovery for repeated actions. Controls retain the black/electric-blue appearance. The automated axe-core WCAG 2.0/2.1 A/AA checks cover seven app states, in addition to mobile width, touch target and keyboard checks; they do not replace manual assistive-technology testing. Fuel provides guidance around the next prescribed session and optional endurance carbohydrate guidance from the sports nutrition position statement (PMID 26891166); no food logging or calorie target. Ingredient filters add sesame and peanut aliases and avoid equating all butter names with dairy, but cannot guarantee allergy safety.
+Clearing local data, deleting a cloud snapshot, closing an account and deleting downloaded files are different operations. One does not imply the others. Browser/OS eviction can remove local state; keep a verified encrypted backup when retaining history matters.
 
-## Coordinated weekly coaching
-The latest plan per sport participates in one calendar. Completed sessions retain actual dates; no more than six days are scheduled, and excess sessions are visibly deferred. Pending sessions may be moved to free days. Program weeks advance explicitly. Combined onboarding adds optional disciplines, with their own settings and goals. Weekly recap compares activity and explains next adaptations. Browsing away preserves an unfinished strength draft; starting another strength workout requests confirmation. Encrypted export is the primary backup option.
+## Dedicated-origin requirement
 
-## Practical fueling and guided endurance
-Running and climbing sessions now have timed warm-up, work, recovery and cool-down blocks with concrete cues. Timers preserve their target at start, and users confirm real results. Meal swaps can be sorted by estimated preparation time, budget-friendly ingredients or pantry matches; times assume cooked staples and cost tiers are not live prices. Two-night prep repeats a selected dinner on the next day. Grocery lists aggregate pinned USDA edible ingredient weights, not raw purchase weights; packaging, yields and actual prices vary. No food logging. Dietitian and physical-device review remain required.
+The current GitHub Pages address is a repository path on `https://damiensandoval77-lang.github.io`. It shares an origin, and therefore browser storage access, with other applications under that same host. A pathname or key prefix is not a security boundary. Select and verify a dedicated HTTPS origin before a personal-data beta or commercial launch; retest auth redirects, offline updates and encrypted migration. See [the operational draft](docs/PRIVACY_OPERATIONS.md#dedicated-origin-gate).
 
-Rescheduling now keeps every other pending appointment on its previous day. Onboarding begins with Strength selected consistently. A stale-window guard checks the profile, strength draft and endurance timer before writes, and prompts reload when another window has changed data. This reduces accidental overwrites but is not an atomic multi-device synchronization mechanism.
+## Dedicated cloud pilot
 
-Grocery lists now use friendly store categories and approximate purchasable quantities: whole produce and eggs, packages, drained cans, dry grains and raw meat/fish with estimated yields. The pinned USDA recipe-reference edible weights remain visible separately. Package and yield assumptions are editorial approximations, not guaranteed sizes or live prices. Food-safety cues follow FDA safe food handling (https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling); see USDA Food Buying Guide https://foodbuyingguide.fns.usda.gov/ for product-specific yields.
+`cloud-config.js` contains the dedicated Stride-Summit project's HTTPS URL and a deliberately public publishable key. Never put a service-role key, SMTP password or administrative credential in browser code, this repository, issues, screenshots or build logs. Contract Radar's database is not used.
 
-## Evidence review and beta acceptance
-Beginner running caps prescribed sessions at 30 minutes, uses shorter run/walk blocks, and replaces a fourth/fifth running slot with easy walking. Beginner climbing caps at 45 minutes; drill timers never require continuous climbing. Home/bodyweight substitutions use an explicit equipment whitelist. Nutrition clarifies allergy/cross-contact limitations, plant-based diet considerations and adequate fueling. Published guidelines support these directions, not the specific caps or algorithms; these are conservative product rules pending independent review. Encrypted exports include completed data, not active timers/drafts. See docs/COACH_DIETITIAN_REVIEW.md.
+The `stride_snapshots` table stores one encrypted envelope per account plus account ID, revision and update time. Row-level policies restrict normal authenticated reads and writes to the matching account. Revision checks reject stale replacement; the app does not combine separate histories. The passphrase stays on the device. The cloud host can still see account identity, envelope size and update metadata. This is not a claim that a compromised browser or hosting origin cannot access decrypted app data.
 
-Beta acceptance tests now exercise actual offline completion in a Chromium mobile context and encrypted transfer into an independent WebKit mobile context, with synthetic photo and wrong-passphrase/tamper tests. Run both locally and after deployment. This does not simulate OS termination or establish physical-phone support.
+The account client implements recovery requests, verified invite/recovery callbacks, new-password confirmation, current-password confirmation for ordinary password changes, token renewal before expiry, and explicit expired/offline states. Callback credentials are removed from the visible URL. Full account closure uses the server-side account endpoint, typed `DELETE` and current-password confirmation; the account and active encrypted snapshot are distinct from retained local/downloaded copies. Real delivered-mail recovery and authenticated hosted account deletion still require acceptance evidence.
 
-Production offline transfer passed in both mobile browser engines (run 49129568155); scheduled production health now repeats it. Nutrition highlights adequate fueling before meals. Grocery lists that no longer match recipe quantities show a refresh warning; dietary preference/exclusion changes clear stale menus and shopping lists. These are application safeguards, not independent dietitian approval.
+Account tokens are kept in memory, not persistent browser storage. Sign in again after reloading. Configure an approved production site URL, redirect allowlist and mail provider; verify real account workflows before widening the pilot. Keep backup encryption separate from account authentication. See the operational draft for deletion and recovery acceptance evidence.
+
+## Research and content provenance
+
+Published research informs broad educational directions. The exact scheduling, adaptation and portion algorithms have not been clinically validated. Source links support review, not endorsement of this application:
+
+- [ACSM 2026 resistance-training position stand](https://pubmed.ncbi.nlm.nih.gov/41843416/)
+- [Concurrent training review](https://pubmed.ncbi.nlm.nih.gov/34757594/)
+- [NHS Couch to 5K plan](https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/)
+- [Climbing training review](https://pubmed.ncbi.nlm.nih.gov/36636194/)
+- [ISSN protein position stand](https://pubmed.ncbi.nlm.nih.gov/28642676/)
+- [Nutrition and Athletic Performance position statement](https://pubmed.ncbi.nlm.nih.gov/26891166/)
+- [IOC REDs consensus](https://pubmed.ncbi.nlm.nih.gov/37752011/)
+- [Flexible versus rigid diet trial](https://pubmed.ncbi.nlm.nih.gov/34187492/)
+
+Nutrition calculations use 49 pinned USDA SR Legacy reference foods for 24 recipes/snacks. [data/recipe-portions.json](data/recipe-portions.json) records food IDs and estimated edible gram weights; [scripts/build_nutrition.py](scripts/build_nutrition.py) checks source digests and generates nutrient estimates. The [USDA source](https://fdc.nal.usda.gov/download-datasets/) is April 2018 SR Legacy, obtained from a [fixed mirror commit](https://github.com/matiasmorant/nutrition/tree/0b235d88512e017a4f78ada4f0e797218a14a7c4/USDA_FoodData_Central_sr_legacy_food). It is not the latest Foundation Foods dataset. Product substitutions, cooking yields, grocery package sizes and portion conversions remain editorial estimates.
+
+Three recipe suggestions do not establish a person's full energy or nutrient needs. Ingredient filters cannot establish allergy safety, cross-contact safety or nutritional completeness. Food safety and buying references: [FDA safe handling](https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling), [FDA food allergies](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies), [USDA Food Buying Guide](https://foodbuyingguide.fns.usda.gov/).
+
+## Exercise assets and attribution
+
+All 18 strength movements have a visual guide: twelve mappings use pinned Free Exercise DB photography, five use pinned RepDB free-tier images, and Prone Y-T raise uses original illustrations. Source integrity is checked in [assets/exercise-manifest.json](assets/exercise-manifest.json) and the asset build script. Near-equipment variants still require review for technique suitability.
+
+- [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) declares the Unlicense. Individual image/model rights and form suitability have not been independently cleared for marketing use.
+- Exercise data by [RepDB](https://repdb.co). The pinned [free-tier data license](https://github.com/RepDB/exercise-dataset/blob/240f80216db18050f19d9cd8402ca126476d2b96/LICENSE-DATA.md) governs use; attribution remains visible in the app. Do not redistribute a dataset or assume permission for premium animations or generative-model use.
+- Professional demonstrations are links to provider-owned resources; the app does not copy their videos.
+
+## Evidence policy
+
+Record each tested commit and each manual result separately. Automated assertion totals refer to their named tests only. A green release does not mean every customer workflow is verified, a professional approved guidance or commercial requirements are satisfied. Material changes to training, nutrition, privacy, auth or storage reopen the corresponding review gate.

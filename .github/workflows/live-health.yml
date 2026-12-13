@@ -9,6 +9,8 @@ jobs:
   live:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    env:
+      EXPECTED_RELEASE_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,5 +18,22 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium webkit
-      - run: python tests/live_smoke.py
-      - run: python tests/beta_restore.py
+      - name: Verify published commit and file digests
+        id: release
+        run: python tests/release_identity.py
+      - name: Check live browser behavior independently
+        if: ${{ !cancelled() }}
+        run: python tests/live_smoke.py
+        env:
+          VERIFIED_RELEASE_SHA: ${{ steps.release.outcome == 'success' && github.sha || '' }}
+      - name: Check live offline and encrypted transfer independently
+        if: ${{ !cancelled() }}
+        run: python tests/beta_restore.py
+        env:
+          VERIFIED_RELEASE_SHA: ${{ steps.release.outcome == 'success' && github.sha || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-health-evidence
+          path: audit-results/
+          if-no-files-found: warn

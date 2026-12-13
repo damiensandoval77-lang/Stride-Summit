@@ -4,3 +4,14 @@ __pycache__/
 /train.png
 /progress.png
 stride-summit-data.json
+/stride-summit-encrypted.json
+/.env
+/.env.*
+/.audit/
+/assets/exercises/
+/assets/repdb/
+/nutrition-data.js
+/sw.js
+/release.json
+/audit-results/
+/_site/

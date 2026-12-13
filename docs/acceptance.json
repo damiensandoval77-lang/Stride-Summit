@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "prepared_at": "2026-12-13",
+  "scope": "Free adult educational preview; subscription payments postponed",
+  "candidate_commit": null,
+  "candidate_deployed_identity": null,
+  "current_candidate_automated_status": "not_run",
+  "historical_automated_baselines": [
+    {
+      "commit": "add24ce1eb6de2c764bb9f5eb6c6b4fa5f4956b3",
+      "run_url": "https://github.com/damiensandoval77-lang/Stride-Summit/actions/runs/49130358567",
+      "status": "passed",
+      "scope": "browser, security, deployment and live jobs at this historical commit; not manual acceptance"
+    }
+  ],
+  "status_values": [
+    "not_run",
+    "blocked",
+    "failed",
+    "passed",
+    "postponed"
+  ],
+  "manual_gate_pass_requirements": [
+    "actual evidence",
+    "version or commit",
+    "date and timezone",
+    "qualified operator/reviewer",
+    "sanitized result",
+    "private evidence reference"
+  ],
+  "manual_gates": [
+    {
+      "id": "D01",
+      "key": "physical_iphone",
+      "title": "Physical iPhone acceptance",
+      "prepared_script": "BETA_TEST.md",
+      "required_evidence": "Actual iPhone/OS/browser and P01\u2013P23 results",
+      "status": "not_run",
+      "tested_commit": null,
+      "date": null,
+      "operator_or_reviewer": null,
+      "evidence_reference": null,
+      "finding_ids": []
+    },
+    {
+      "id": "D02",
+      "key": "physical_android",
+      "title": "Physical Android acceptance",
+      "prepared_script": "BETA_TEST.md",
+      "required_evidence": "Actual Android/Chrome and P01\u2013P23 results",
+      "status": "not_run",
+      "tested_commit": null,
+      "date": null,
+      "operator_or_reviewer": null,
+      "evidence_reference": null,
+      "finding_ids": []
+    },
+    {
+      "id": "D03",
+      "key": "physical_transfer",
+      "title": "Bidirectional physical encrypted transfer",
+      "prepared_script": "BETA_TEST.md",
+      "required_evidence": "Both directions, exact equality, rejection preservation, offline continuation",
+      "status": "not_run",
+      "tested_commit": null,
+      "date": null,
+      "operator_or_reviewer": null,
+      "evidence_reference": null,
+      "finding_ids": []
+    },
+    {
+      "id": "A01",
+      "key": "hosted_identity",
+      "title": "Hosted identity and account lifecycle",
+      "prepared_script": "PRIVACY_OPERATIONS.md",
+      "required_evidence": "A01\u2013A11 with real approved settings and two legitimate controlled inboxes",
+      "status": "not_run",
+      "tested_commit": null,
+      "date": null,
+      "operator_or_reviewer": null,
+      "evidence_reference": null,
+      "finding_ids": []
+    },
+    {
+      "id": "S01",
+      "key": "dedicated_origin",
+      "title": "Dedicated application origin",
+      "prepared_script": "PRIVACY_OPERATIONS.md",
+      "required_evidence": "Distinct HTTPS hostname, redirects, storage migration and live acceptance",
+      "status": "not_run",
+      "tested_commit": null,
+      "date": null,
+      "operator_or_reviewer": null,
+      "evidence_reference": null,
+      "finding_ids": []
+    },
+    {
+      "id": "R01",
+      "key": "exercise_review",
+      "title": "Independent strength and running review",
+      "prepared_script": "COACH_DIETITIAN_REVIEW.md",
+      "required_evidence": "Verified qualified reviewer and version-specific disposition for all relevant rows",
+      "status": "not_run",
+      "tested_commit": null,
+      "date": null,
+      "operator_or_reviewer": null,
+      "evidence_reference": null,
+      "finding_ids": []
+    },
+    {
+      "id": "R02",
+      "key": "nutrition_review",
+      "title": "Independent dietitian review",
+      "prepared_script": "COACH_DIETITIAN_REVIEW.md",
+      "required_evidence": "Verified RD/RDN, all recipe and nutrition rows, corrective re-review",
+      "status": "not_run",
+      "tested_commit": null,
+      "date": null,
+      "operator_or_reviewer": null,
+      "evidence_reference": null,
+      "finding_ids": []
+    },
+    {
+      "id": "R03",
+      "key": "climbing_review",
+      "title": "Independent climbing review",
+      "prepared_script": "COACH_DIETITIAN_REVIEW.md",
+      "required_evidence": "Qualified instructor, climbing rows and corrective re-review",
+      "status": "not_run",
+      "tested_commit": null,
+      "date": null,
+      "operator_or_reviewer": null,
+      "evidence_reference": null,
+      "finding_ids": []
+    },
+    {
+      "id": "U01",
+      "key": "invite_beta",
+      "title": "Consenting adult invite-only beta",
+      "prepared_script": "INVITE_BETA.md",
+      "required_evidence": "Private consent references, actual outcomes and resolved material issues",
+      "status": "not_run",
+      "tested_commit": null,
+      "date": null,
+      "operator_or_reviewer": null,
+      "evidence_reference": null,
+      "finding_ids": []
+    },
+    {
+      "id": "L01",
+      "key": "commercial_review",
+      "title": "Commercial privacy legal and content review",
+      "prepared_script": "PRIVACY_OPERATIONS.md",
+      "required_evidence": "Confirmed operator/contact/markets/retention and independent written review",
+      "status": "not_run",
+      "tested_commit": null,
+      "date": null,
+      "operator_or_reviewer": null,
+      "evidence_reference": null,
+      "finding_ids": []
+    }
+  ],
+  "postponed": [
+    {
+      "id": "P01",
+      "key": "subscription_payments",
+      "status": "postponed",
+      "reason": "User explicitly postponed payments; no active paid launch"
+    }
+  ],
+  "claims": {
+    "physical_devices_passed": false,
+    "independent_professional_approval": false,
+    "commercially_complete": false
+  },
+  "record_policy": "Prepared materials do not close gates. Do not publish personal data or credentials. Material changes reopen affected gates. No percentage estimate is generated from this record."
+}

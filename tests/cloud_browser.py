@@ -1,36 +1,81 @@
-"""End-to-end browser test with a synthetic cloud API. No hosted account or data is used."""
+"""Browser acceptance of cloud controls against a synthetic API. No email or hosted account is used."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlsplit, parse_qs
-import threading, functools, json
+import threading, functools, json, os
 ROOT=Path(__file__).resolve().parents[1]
-server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(QuietHandler,directory=str(ROOT)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
-url=f'http://127.0.0.1:{server.server_port}'
+url=f'http://127.0.0.1:{server.server_port}/'
 user='11111111-1111-4111-8111-111111111111'
+email='fixture@example.invalid'
 snapshot=None
 requests=[]
 passphrase='synthetic-backup-passphrase'
+password='test-password-only'
+valid_tokens=set()
+refresh_fails=False
+next_request_unauthorized=False
+account_deleted=False
+checks=0
+
+def check(condition,label):
+    global checks
+    assert condition,label
+    checks+=1;print('PASS '+label,flush=True)
+
 with sync_playwright() as p:
-    browser=p.chromium.launch(args=['--no-sandbox'])
-    page=browser.new_page(viewport={'width':393,'height':852})
-    page.on('dialog',lambda d:d.accept())
-    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    page.route('**/cloud-config.js',lambda r:r.fulfill(content_type='application/javascript',body="window.STRIDE_CLOUD_CONFIG={url:'https://stride-test.supabase.co',publishableKey:'sb_publishable_test-only'};"))
+    options={'args':['--no-sandbox']}
+    if os.getenv('STRIDE_CHROMIUM_EXECUTABLE'):options['executable_path']=os.environ['STRIDE_CHROMIUM_EXECUTABLE']
+    browser=p.chromium.launch(**options)
+    context=browser.new_context(viewport={'width':393,'height':852})
+    context.route('**/cloud-config.js',lambda r:r.fulfill(content_type='application/javascript',body="window.STRIDE_CLOUD_CONFIG={url:'https://stride-test.supabase.co',publishableKey:'sb_publishable_test-only',publicSignup:false,accountDeletion:true};"))
     def api(route):
-        global snapshot
+        global snapshot,password,refresh_fails,next_request_unauthorized,account_deleted
         req=route.request; path=urlsplit(req.url); method=req.method
-        headers={'Access-Control-Allow-Origin':url,'Access-Control-Allow-Methods':'GET,POST,PATCH,DELETE,OPTIONS','Access-Control-Allow-Headers':'authorization,apikey,content-type,prefer'}
+        headers={'Access-Control-Allow-Origin':url.rstrip('/'),'Access-Control-Allow-Methods':'GET,POST,PUT,PATCH,DELETE,OPTIONS','Access-Control-Allow-Headers':'authorization,apikey,content-type,prefer'}
         def send(value,status=200):route.fulfill(status=status,headers=headers,content_type='application/json',body=json.dumps(value))
         if method=='OPTIONS':return send({},200)
         body=req.post_data_json if req.post_data else None
         requests.append((path.path,method,body))
         if req.headers.get('apikey')!='sb_publishable_test-only':return send({},401)
+        def session():
+            token='synthetic-token-'+str(len(requests));valid_tokens.add(token)
+            return {'access_token':token,'refresh_token':'synthetic-refresh-'+str(len(requests)),'expires_in':3600,'user':{'id':user,'email':email}}
+        if path.path=='/auth/v1/recover':
+            assert body=={'email':email}
+            assert parse_qs(path.query).get('redirect_to')==[url]
+            return send({})
+        if path.path=='/auth/v1/verify':
+            if body=={'token_hash':'valid-fixture-token-hash','type':'invite'}:return send(session())
+            return send({},403)
         if path.path=='/auth/v1/token':
-            return send({'access_token':'synthetic-token','user':{'id':user}})
-        if req.headers.get('authorization')!='Bearer synthetic-token':return send({},401)
-        if path.path=='/auth/v1/logout':return send({})
+            if parse_qs(path.query).get('grant_type')==['refresh_token']:
+                if refresh_fails:return send({},400)
+                assert body['refresh_token'].startswith('synthetic-refresh-')
+                return send(session())
+            if account_deleted or body!={'email':email,'password':password}:return send({},400)
+            return send(session())
+        token=req.headers.get('authorization','').removeprefix('Bearer ')
+        if token not in valid_tokens:return send({},401)
+        if next_request_unauthorized:
+            next_request_unauthorized=False
+            return send({},401)
+        if path.path=='/auth/v1/user':
+            if method=='PUT':password=body['password']
+            return send({'id':user,'email':email})
+        if path.path=='/auth/v1/logout':
+            if parse_qs(path.query).get('scope')==['global']:valid_tokens.clear()
+            else:valid_tokens.discard(token)
+            return send({})
+        if path.path=='/functions/v1/stride-delete-account':
+            assert 'prefer' not in req.headers,'PostgREST-only Prefer header must not be sent to Edge Functions'
+            if body.get('password')!=password or body.get('confirmation')!='DELETE':return send({},403)
+            account_deleted=True;snapshot=None;valid_tokens.clear()
+            return send({'deleted':True,'localDataRetained':True})
         if path.path!='/rest/v1/stride_snapshots':return send({},404)
         q=parse_qs(path.query)
         if method=='GET':return send([snapshot] if snapshot else [])
@@ -44,40 +89,103 @@ with sync_playwright() as p:
         if method=='DELETE':
             old=snapshot;snapshot=None;return send([old])
         return send({},400)
-    page.route('https://stride-test.supabase.co/**',api)
+    context.route('https://stride-test.supabase.co/**',api)
+    page=context.new_page()
+    page.on('dialog',lambda d:d.accept())
+    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     def act(a,v=None):
         selector=f'[data-action="{a}"]'+(f'[data-value="{v}"]' if v is not None else '')
         page.locator(selector).first.click()
     def submit(id):page.locator(f'#{id} button').last.click()
-    def toast(msg):page.get_by_text(msg,exact=True).wait_for(timeout=12000)
+    def toast(msg):page.get_by_text(msg,exact=True).wait_for(timeout=15000)
+    def login():
+        page.locator('#cloud-login [name=email]').fill(email)
+        page.locator('#cloud-login [name=password]').fill(password)
+        submit('cloud-login');toast('Signed in')
     page.goto(url);act('tab','Profile')
+    check(page.locator('#cloud-login [name=mode] option').all_text_contents()==['Sign in'],'public registration stays gated')
     page.locator('#profile [name=name]').fill('Synthetic athlete');submit('profile')
-    page.locator('#cloud-login [name=email]').fill('fixture@example.invalid')
-    page.locator('#cloud-login [name=password]').fill('test-password-only')
-    submit('cloud-login');toast('Signed in')
-    act('cloudCheck');toast('Cloud copy checked')
+    login();act('cloudCheck');toast('Cloud copy checked')
     page.locator('#cloud-sync [name=passphrase]').fill(passphrase);submit('cloud-sync');toast('Encrypted cloud copy saved')
-    assert snapshot['revision']==1 and snapshot['envelope']['format']=='stride-summit-encrypted-v1'
-    assert 'Synthetic athlete' not in json.dumps(snapshot) and passphrase not in json.dumps(requests)
-    print('Cloud client: encrypted upload with no plaintext or passphrase PASS')
+    check(snapshot['revision']==1 and snapshot['envelope']['format']=='stride-summit-encrypted-v1','encrypted cloud upload')
+    check('Synthetic athlete' not in json.dumps(snapshot) and passphrase not in json.dumps(requests),'no plaintext profile or backup passphrase uploaded')
     page.locator('#profile [name=name]').fill('Changed locally');submit('profile')
     page.locator('#cloud-sync [name=mode]').select_option('Restore cloud copy')
     page.locator('#cloud-sync [name=passphrase]').fill('wrong-test-passphrase')
     submit('cloud-sync');toast('Could not decrypt cloud backup. Check your passphrase.')
-    assert page.locator('#profile [name=name]').input_value()=='Changed locally'
+    check(page.locator('#profile [name=name]').input_value()=='Changed locally','wrong backup passphrase leaves local data unchanged')
     page.locator('#cloud-sync [name=mode]').select_option('Restore cloud copy')
     page.locator('#cloud-sync [name=passphrase]').fill(passphrase)
     submit('cloud-sync');toast('Cloud backup restored')
-    assert page.locator('#profile [name=name]').input_value()=='Synthetic athlete'
-    print('Cloud client: wrong passphrase rejected and restore round trip PASS')
+    check(page.locator('#profile [name=name]').input_value()=='Synthetic athlete','encrypted cloud restore round trip')
     snapshot={**snapshot,'revision':2}
     page.locator('#cloud-sync [name=mode]').select_option('Upload local copy')
     page.locator('#cloud-sync [name=passphrase]').fill(passphrase);submit('cloud-sync')
     toast('Cloud copy changed. Check again before uploading.')
-    assert snapshot['revision']==2
-    print('Cloud client: stale revision overwrite prevented PASS')
-    act('cloudCheck');toast('Cloud copy checked');act('cloudDelete');toast('Cloud copy deleted');assert snapshot is None
-    act('cloudLogout');toast('Signed out');assert page.locator('#cloud-login').count()==1
-    assert not errors,errors
-    print('Cloud client: deletion, logout and no JS errors PASS')
-    browser.close()
+    check(snapshot['revision']==2,'stale revision overwrite blocked')
+    act('cloudCheck');toast('Cloud copy checked');act('cloudDelete');toast('Cloud copy deleted')
+    check(snapshot is None and page.locator('#cloud-login').count()==0,'cloud-copy deletion keeps account signed in')
+    previous_token=page.evaluate('cloudSession.token')
+    page.evaluate('cloudSession.expiresAt=Date.now()-1000')
+    act('cloudCheck');toast('Cloud copy checked')
+    check(page.evaluate('cloudSession.token')!=previous_token,'expired access token refreshed in memory before cloud request')
+    check('synthetic-token' not in page.evaluate('JSON.stringify(localStorage)+JSON.stringify(sessionStorage)'),'account tokens never written to browser storage')
+    refresh_fails=True;page.evaluate('cloudSession.expiresAt=Date.now()-1000')
+    act('cloudCheck');page.locator('#cloud-login').wait_for()
+    check(page.locator('#profile [name=name]').input_value()=='Synthetic athlete','rejected refresh signs out while preserving local data')
+    check('Your cloud session expired' in page.locator('#app').inner_text(),'expired session gives persistent recovery message')
+    refresh_fails=False;login();next_request_unauthorized=True
+    act('cloudCheck');page.locator('#cloud-login').wait_for()
+    check(page.evaluate('cloudSession===null'),'server 401 clears expired account state')
+    page.get_by_text('Forgot account password?',exact=True).click()
+    page.locator('#cloud-recovery [name=email]').fill(email);submit('cloud-recovery');toast('Recovery email requested')
+    check('If this address has an eligible account' in page.locator('#app').inner_text(),'recovery request uses neutral account-enumeration-safe confirmation')
+    check(sum(1 for r in requests if r[0]=='/auth/v1/recover')==1,'only explicit recovery form sends a synthetic email request')
+    valid_tokens.add('valid-recovery-link-token')
+    page.goto(url+'#access_token=valid-recovery-link-token&refresh_token=synthetic-refresh-link&type=recovery&expires_in=3600')
+    page.locator('#cloud-password').wait_for()
+    check('access_token' not in page.url and 'refresh_token' not in page.url,'recovery credentials removed from browser URL')
+    check(page.locator('#cloud-sync').count()==0 and page.locator('[data-action=cloudCheck]').count()==0,'recovery session must set password before accessing cloud backup')
+    page.locator('#cloud-password [name=password]').fill('new-synthetic-password')
+    page.locator('#cloud-password [name=confirmation]').fill('different-synthetic-password')
+    submit('cloud-password');toast('The new passwords do not match.')
+    check(password=='test-password-only','mismatched passwords do not update account')
+    page.locator('#cloud-password [name=password]').fill('new-synthetic-password')
+    page.locator('#cloud-password [name=confirmation]').fill('new-synthetic-password')
+    submit('cloud-password');toast('Account password updated')
+    check(password=='new-synthetic-password' and page.locator('#cloud-login').count()==1,'valid recovery changes password then signs out')
+    check(page.locator('#profile [name=name]').input_value()=='Synthetic athlete','password recovery preserves local training data')
+    login()
+    page.get_by_text('Account security',exact=True).click()
+    page.locator('#cloud-password [name=currentPassword]').fill('wrong-current-password')
+    page.locator('#cloud-password [name=password]').fill('changed-synthetic-password')
+    page.locator('#cloud-password [name=confirmation]').fill('changed-synthetic-password')
+    submit('cloud-password');toast('Cloud request failed (400). Check credentials or sign in again.')
+    check(password=='new-synthetic-password','ordinary password change rejects wrong current password')
+    page.locator('#cloud-password [name=currentPassword]').fill(password)
+    page.locator('#cloud-password [name=password]').fill('changed-synthetic-password')
+    page.locator('#cloud-password [name=confirmation]').fill('changed-synthetic-password')
+    submit('cloud-password');toast('Account password updated')
+    check(password=='changed-synthetic-password','ordinary password change reauthenticates existing account')
+    page.goto(url+'?token_hash=valid-fixture-token-hash&type=invite')
+    page.locator('#cloud-password').wait_for()
+    check('token_hash' not in page.url and page.locator('#cloud-password [name=currentPassword]').count()==0,'invitation token verified and new password required')
+    act('cloudLogout');toast('Signed out')
+    page.goto(url+'#access_token=invalid-recovery-token&refresh_token=synthetic-refresh-invalid&type=recovery&expires_in=3600')
+    page.locator('#cloud-login').wait_for()
+    check('invalid or expired' in page.locator('#app').inner_text() and 'access_token' not in page.url,'invalid recovery link rejected and stripped')
+    login();page.reload();act('tab','Profile')
+    check(page.locator('#cloud-login').count()==1 and page.locator('#profile [name=name]').input_value()=='Synthetic athlete','reload discards memory-only account session but keeps local profile')
+    login();page.get_by_text('Delete cloud account',exact=True).click()
+    page.locator('#cloud-account-delete [name=password]').fill('wrong-account-password')
+    page.locator('#cloud-account-delete [name=confirmation]').fill('DELETE')
+    submit('cloud-account-delete');toast('Cloud request failed (403). Check credentials or sign in again.')
+    check(not account_deleted,'account deletion rejects wrong password')
+    page.locator('#cloud-account-delete [name=password]').fill(password)
+    page.locator('#cloud-account-delete [name=confirmation]').fill('DELETE')
+    submit('cloud-account-delete');toast('Cloud account deleted')
+    check(account_deleted and page.locator('#cloud-login').count()==1,'confirmed account deletion clears account session')
+    check(page.locator('#profile [name=name]').input_value()=='Synthetic athlete','account deletion retains local data as disclosed')
+    check(not errors,'no JavaScript errors throughout cloud account workflows')
+    print(f'{checks}/{checks} cloud browser acceptance checks passed (synthetic service; no real email delivery).',flush=True)
+    browser.close();server.shutdown()

@@ -1,9 +1,21 @@
 """Verify public hosting using real Chromium and WebKit (iPhone emulation).
 Test data is isolated inside temporary browser contexts; no user accounts or data."""
-import os, time
+import atexit, json, os, time
+from pathlib import Path
+from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 from playwright.sync_api import sync_playwright
 URL=os.environ.get('SITE_URL','https://damiensandoval77-lang.github.io/Stride-Summit/').rstrip('/')+'/'
+# Availability remains observable when a separate release-identity gate fails.
+# A passing smoke test alone never claims the expected commit was published.
+report={'site':URL,'status':'failed','physical_devices':False,
+        'expected_commit':os.environ.get('EXPECTED_RELEASE_SHA'),
+        'verified_commit':os.environ.get('VERIFIED_RELEASE_SHA') or None,'engines':{}}
+def save_report():
+    report['checked_at']=datetime.now(timezone.utc).isoformat()
+    out=Path(__file__).resolve().parents[1]/'audit-results';out.mkdir(exist_ok=True)
+    (out/'live-browser.json').write_text(json.dumps(report,indent=2)+'\n')
+atexit.register(save_report)
 def get(path, marker):
     with urlopen(Request(URL+path,headers={'User-Agent':'Stride-Summit-health-check','Cache-Control':'no-cache'}),timeout=20) as r:
         assert r.status==200, r.status
@@ -26,6 +38,7 @@ with sync_playwright() as p:
         page.set_default_timeout(12000)
         errors=[]
         passed=[]
+        report['engines'][engine]={'device':device,'checks':passed}
         page.on('pageerror',lambda e:(errors.append(str(e)),print('Browser error:',str(e),flush=True)))
         page.on('dialog',lambda d:d.accept())
         def check(label, ok):
@@ -112,3 +125,4 @@ with sync_playwright() as p:
         print(f'{engine} / {device}: {len(passed)} live end-to-end checks PASS',flush=True)
         ctx.close()
         browser.close()
+report['status']='passed'
