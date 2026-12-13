@@ -1,16 +1,29 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "prepared_at": "2026-12-13",
   "scope": "Free adult educational preview; subscription payments postponed",
-  "candidate_commit": null,
-  "candidate_deployed_identity": null,
-  "current_candidate_automated_status": "not_run",
   "historical_automated_baselines": [
     {
       "commit": "add24ce1eb6de2c764bb9f5eb6c6b4fa5f4956b3",
       "run_url": "https://github.com/damiensandoval77-lang/Stride-Summit/actions/runs/49130358567",
       "status": "passed",
       "scope": "browser, security, deployment and live jobs at this historical commit; not manual acceptance"
+    },
+    {
+      "commit": "1ff871fe93e7f1ac3feafbf4e61560ed0a736868",
+      "run_url": "https://github.com/damiensandoval77-lang/Stride-Summit/actions/runs/49150658945",
+      "status": "passed",
+      "scope": "Successful workflow; recorded checks at this historical commit, not acceptance for later code or physical devices.",
+      "recorded_checks": {
+        "deployment_file_digests": 41,
+        "live_browser_assertions": 96,
+        "offline_transfer_assertions": 16,
+        "browser_process_restart_assertions": 9
+      },
+      "evidence_limits": [
+        "Browser report writer had a defect; browser assertion evidence is in the step logs. Do not infer a valid browser JSON report from workflow success.",
+        "Existing-user service-worker/cache-upgrade acceptance remains for a subsequent candidate."
+      ]
     }
   ],
   "status_values": [
@@ -34,7 +47,7 @@
       "key": "physical_iphone",
       "title": "Physical iPhone acceptance",
       "prepared_script": "BETA_TEST.md",
-      "required_evidence": "Actual iPhone/OS/browser and P01\u2013P23 results",
+      "required_evidence": "Actual iPhone/OS/browser and P01–P23 results",
       "status": "not_run",
       "tested_commit": null,
       "date": null,
@@ -47,7 +60,7 @@
       "key": "physical_android",
       "title": "Physical Android acceptance",
       "prepared_script": "BETA_TEST.md",
-      "required_evidence": "Actual Android/Chrome and P01\u2013P23 results",
+      "required_evidence": "Actual Android/Chrome and P01–P23 results",
       "status": "not_run",
       "tested_commit": null,
       "date": null,
@@ -73,7 +86,7 @@
       "key": "hosted_identity",
       "title": "Hosted identity and account lifecycle",
       "prepared_script": "PRIVACY_OPERATIONS.md",
-      "required_evidence": "A01\u2013A11 with real approved settings and two legitimate controlled inboxes",
+      "required_evidence": "A01–A11 with actual server-side signup policy, approved SMTP/redirect settings and two legitimate controlled inboxes; client publicSignup:false is insufficient",
       "status": "not_run",
       "tested_commit": null,
       "date": null,
@@ -173,5 +186,37 @@
     "independent_professional_approval": false,
     "commercially_complete": false
   },
-  "record_policy": "Prepared materials do not close gates. Do not publish personal data or credentials. Material changes reopen affected gates. No percentage estimate is generated from this record."
+  "record_policy": "Prepared materials do not close gates. Do not publish personal data or credentials. Material changes reopen affected gates. No percentage estimate is generated from this record.",
+  "automated_evidence": {
+    "resolution": "Read the currently published release manifest, then inspect Actions evidence for that exact commit; this static record does not declare a perpetual current pass or failure.",
+    "release_manifest_url": "https://damiensandoval77-lang.github.io/Stride-Summit/release.json",
+    "commit_field": "commit",
+    "actions_url": "https://github.com/damiensandoval77-lang/Stride-Summit/actions",
+    "deployment_artifact": "production-acceptance-evidence",
+    "scheduled_health_artifact": "production-health-evidence",
+    "required_reports": [
+      "release-identity.json",
+      "live-browser.json",
+      "offline-backup-production.json"
+    ],
+    "acceptance_rules": [
+      "Match the manifest commit to the workflow head SHA and expected/verified commit in reports.",
+      "Verify file digests and browser/offline results independently; retain failures or missing evidence.",
+      "A missing or failed report cannot be silently counted as passed. Inspect step logs and state their scope explicitly.",
+      "Existing-user cache upgrade needs explicit evidence on the candidate that implements and tests it.",
+      "Automated evidence does not close physical-device, professional or commercial review gates."
+    ]
+  },
+  "auth_prerequisite_observation": {
+    "observed_on": "2026-12-13",
+    "source": "Hosted /auth/v1/settings, inspected during audit",
+    "disable_signup": false,
+    "mailer_autoconfirm": false,
+    "client_publicSignup": false,
+    "meaning": "The client flag hides public registration in the app; it does not disable signup at the Auth service. Email autoconfirm is disabled, but delivered verification/recovery is untested.",
+    "earlier_user_count": 0,
+    "user_count_limit": "Earlier point-in-time inspection only; zero users does not prove signup is disabled.",
+    "required_action": "Obtain authenticated dashboard access, configure and verify actual server signup policy for the intended invite-only pilot, preserve email confirmation, configure approved mail/redirects and complete legitimate-account acceptance.",
+    "dashboard_access_prerequisite": "Owner completes Continue with ChatGPT sign-in; no administrative change is claimed before authenticated access."
+  }
 }

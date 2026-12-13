@@ -22,16 +22,30 @@ def get(x):
         except Exception:
             if i==2:raise
             time.sleep(2)
-with ThreadPoolExecutor(max_workers=6) as pool:list(pool.map(get,assets.values()))
-shell=['index.html','style.css','app.js','cloud-config.js','nutrition-data.js','manifest.webmanifest','icon.svg']+sorted(assets)
-version=hashlib.sha256(b''.join((root/p).read_bytes() for p in shell)).hexdigest()[:16]
-worker=(root/'scripts/service-worker.template.js').read_text().replace('__CACHE_VERSION__',version).replace('__SHELL_ASSETS__',json.dumps(shell))
-(root/'sw.js').write_text(worker)
-commit=os.environ.get('GITHUB_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
-if not re.fullmatch(r'[0-9a-f]{40}',commit):raise ValueError('A full source commit is required for release identity')
-release_files=shell+['sw.js','stride-and-summit.html']
-release={'schema':1,'commit':commit,'offline_shell':version,
-         'files':{path:hashlib.sha256((root/path).read_bytes()).hexdigest() for path in sorted(release_files)}}
-(root/'release.json').write_text(json.dumps(release,indent=2,sort_keys=True)+'\n')
-print(f'Asset integrity: {len(assets)} image files verified; {len(manifest["exercises"])} exercise mappings; offline shell {version}')
-print(f'Release identity: {commit}; {len(release_files)} SHA256-verified deployment files')
+def build_offline_worker(files,template):
+    """Include worker behavior as well as asset names/bytes in cache identity.
+
+    A worker-only correction must have its own cache while the previous worker
+    still serves open workouts. Framed names and digests make the hash stable.
+    """
+    identity={'template':hashlib.sha256(template.encode()).hexdigest(),
+              'files':{path:hashlib.sha256(data).hexdigest() for path,data in sorted(files.items())}}
+    version=hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(',',':')).encode()).hexdigest()[:16]
+    worker=template.replace('__CACHE_VERSION__',version).replace('__SHELL_ASSETS__',json.dumps(list(files)))
+    return version,worker
+
+def main():
+    with ThreadPoolExecutor(max_workers=6) as pool:list(pool.map(get,assets.values()))
+    shell=['index.html','style.css','app.js','cloud-config.js','nutrition-data.js','manifest.webmanifest','icon.svg']+sorted(assets)
+    version,worker=build_offline_worker({path:(root/path).read_bytes() for path in shell},(root/'scripts/service-worker.template.js').read_text())
+    (root/'sw.js').write_text(worker)
+    commit=os.environ.get('GITHUB_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
+    if not re.fullmatch(r'[0-9a-f]{40}',commit):raise ValueError('A full source commit is required for release identity')
+    release_files=shell+['sw.js','stride-and-summit.html']
+    release={'schema':1,'commit':commit,'offline_shell':version,
+             'files':{path:hashlib.sha256((root/path).read_bytes()).hexdigest() for path in sorted(release_files)}}
+    (root/'release.json').write_text(json.dumps(release,indent=2,sort_keys=True)+'\n')
+    print(f'Asset integrity: {len(assets)} image files verified; {len(manifest["exercises"])} exercise mappings; offline shell {version}')
+    print(f'Release identity: {commit}; {len(release_files)} SHA256-verified deployment files')
+
+if __name__=='__main__':main()

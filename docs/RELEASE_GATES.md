@@ -1,12 +1,20 @@
 # Stride & Summit acceptance register
 
-**Current product scope:** free adult educational preview, with an invite-only cloud pilot. Subscription payments are intentionally postponed. This register replaces estimated completion percentages with explicit evidence requirements.
+**Current product scope:** free adult educational preview, with a cloud pilot intended to be invite-only. The client registration control is hidden; the server-side signup restriction is still an explicit prerequisite below. Subscription payments are intentionally postponed. This register replaces estimated completion percentages with explicit evidence requirements.
 
 A gate is complete only when its evidence has been observed and recorded for the relevant release. A prepared procedure, passing mock, selected directory or generated review packet does not constitute the corresponding manual acceptance or approval.
+
+## Current automated evidence
+
+Read the published [release manifest](https://damiensandoval77-lang.github.io/Stride-Summit/release.json), take its full `commit`, and inspect the matching [Actions run](https://github.com/damiensandoval77-lang/Stride-Summit/actions). Compare that commit with the run's head SHA and the expected/verified commit in evidence. `production-acceptance-evidence` (deployment) or `production-health-evidence` (scheduled health) should contain `release-identity.json`, `live-browser.json` and `offline-backup-production.json`. Verify digests, live UI and offline outcomes separately. A missing report remains missing evidence; inspect step logs and disclose their scope instead of silently counting it as a pass.
+
+This register deliberately resolves current automated status from the published release and matching evidence. It does not retain a stale `candidate_commit: null` or permanent `not_run` status as later releases ship. Manual statuses remain pending until their actual evidence is recorded.
 
 ## Historical automated baseline
 
 Corrective release `add24ce1eb6de2c764bb9f5eb6c6b4fa5f4956b3` completed [Verify and deploy run 49130358567](https://github.com/damiensandoval77-lang/Stride-Summit/actions/runs/49130358567) on December 13, 2026. Its browser, security, deploy and live jobs passed. The previous offline/transfer baseline is [run 49129568155](https://github.com/damiensandoval77-lang/Stride-Summit/actions/runs/49129568155).
+
+Release `1ff871fe93e7f1ac3feafbf4e61560ed0a736868` completed [run 49150658945](https://github.com/damiensandoval77-lang/Stride-Summit/actions/runs/49150658945) successfully. Its recorded results include **41 deployment-file digests, 96 live UI assertions, 16 offline/transfer assertions and 9 browser-process restart assertions**. These are separate scoped counts, not one overall readiness score. The smoke-test JSON report writer had a defect; the browser assertions are evidenced by the step logs, and a valid report must not be assumed from workflow success. Existing-user service-worker/cache-upgrade acceptance remains for the subsequent candidate that implements and tests that path.
 
 Later changes require their own passing production record. Log assertion totals are scoped to particular suites; do not add generated-case counts, a physical test or professional approval to an unrelated browser-assertion denominator. Emulated iPhone/Android contexts remain emulation.
 
@@ -14,11 +22,11 @@ Later changes require their own passing production record. Log assertion totals 
 
 | ID | Gate | Prepared work / acceptance evidence | Current disposition |
 | --- | --- | --- | --- |
-| E01 | Current automated release | Syntax, browser, encrypted backup, offline, program matrix, accessibility, hosted API and database security checks; post-deploy identity and live workflows. Record full commit and run URLs. | Candidate requires its own verified run |
+| E01 | Current automated release | Syntax, browser, encrypted backup, offline, program matrix, accessibility, hosted API and database security checks; post-deploy identity and live workflows. Record full commit and run URLs. | Resolve from published `release.json` and the matching Actions evidence |
 | D01 | Physical iPhone | [P01–P23](BETA_TEST.md), real model/OS/browser, installed and browser modes, VoiceOver, storage/update behavior. | Open — actual device run needed |
 | D02 | Physical Android | Same script on Android/Chrome with TalkBack. | Open — actual device run needed |
 | D03 | Physical encrypted transfer | Both directions; wrong passphrase, tamper/cancel preservation, exact restore and offline post-restore save. | Open — actual device pair needed |
-| A01 | Hosted identity and account lifecycle | [A01–A11](PRIVACY_OPERATIONS.md), approved mail/redirects, two legitimate accounts, delivered verification/recovery, isolation, conflicts, expiry/revocation, snapshot and account deletion. | Open — actual configured provider/account evidence needed |
+| A01 | Hosted identity and account lifecycle | [A01–A11](PRIVACY_OPERATIONS.md), actual server-side signup policy, approved mail/redirects, two legitimate accounts, delivered verification/recovery, isolation, conflicts, expiry/revocation, snapshot and account deletion. | Open — actual configured provider/account evidence needed |
 | S01 | Dedicated app origin | Owner-approved HTTPS origin separate from other applications; auth redirects, static caching, headers and encrypted data migration retested. | Open — deployment/domain choice needed |
 | R01 | Exercise professional | All 18 movement rows plus strength/running rules; verified credential, findings, correction retest and scoped signed disposition. | Open — qualified reviewer needed |
 | R02 | Registered dietitian | All 24 recipe/snack rows, portions, adequate fueling, exclusions, micronutrient scope, grocery yields and food safety; corrected-version sign-off. | Open — RD/RDN review needed |
@@ -28,6 +36,12 @@ Later changes require their own passing production record. Log assertion totals 
 | P01 | Subscription payments | Deliberate future pricing/account/terms decision and server-authoritative billing acceptance. | Postponed — outside this free-preview completion target |
 
 Machine-readable manual status is in [acceptance.json](acceptance.json). Blank data-entry sheets are in [physical-device-results.csv](physical-device-results.csv). Supporting packets are complete as preparation; their empty sign-off fields remain empty until real evidence exists.
+
+## Hosted signup prerequisite observed during this audit
+
+The hosted `/auth/v1/settings` response reported `disable_signup:false` and `mailer_autoconfirm:false`. The app's `publicSignup:false` is a client UI gate; it does **not** disable direct signup at the Auth service. The earlier zero-user count was only a point-in-time observation and does not prove an invite-only policy. Email autoconfirm is disabled, but real verification/recovery delivery remains untested.
+
+Before calling the pilot invite-only, obtain authenticated Supabase dashboard access, configure and verify the actual server signup policy, preserve confirmation, and complete approved SMTP/redirect and real-account checks. Dashboard access currently awaits the owner's **Continue with ChatGPT** sign-in. No dashboard configuration change or delivered-email acceptance is claimed while access is unavailable.
 
 ## Order of operations
 

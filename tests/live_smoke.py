@@ -1,11 +1,12 @@
 """Verify public hosting using real Chromium and WebKit (iPhone emulation).
 Test data is isolated inside temporary browser contexts; no user accounts or data."""
-import atexit, json, os, time
+import json, os, time
 from pathlib import Path
 from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 from playwright.sync_api import sync_playwright
 URL=os.environ.get('SITE_URL','https://damiensandoval77-lang.github.io/Stride-Summit/').rstrip('/')+'/'
+REPORT_DIR=Path(__file__).resolve().parents[1]/'audit-results'
 # Availability remains observable when a separate release-identity gate fails.
 # A passing smoke test alone never claims the expected commit was published.
 report={'site':URL,'status':'failed','physical_devices':False,
@@ -13,116 +14,131 @@ report={'site':URL,'status':'failed','physical_devices':False,
         'verified_commit':os.environ.get('VERIFIED_RELEASE_SHA') or None,'engines':{}}
 def save_report():
     report['checked_at']=datetime.now(timezone.utc).isoformat()
-    out=Path(__file__).resolve().parents[1]/'audit-results';out.mkdir(exist_ok=True)
-    (out/'live-browser.json').write_text(json.dumps(report,indent=2)+'\n')
-atexit.register(save_report)
+    REPORT_DIR.mkdir(exist_ok=True)
+    (REPORT_DIR/'live-browser.json').write_text(json.dumps(report,indent=2)+'\n')
 def get(path, marker):
     with urlopen(Request(URL+path,headers={'User-Agent':'Stride-Summit-health-check','Cache-Control':'no-cache'}),timeout=20) as r:
         assert r.status==200, r.status
         assert marker in r.read().decode('utf-8'),path
-for attempt in range(8):
+def run_checks():
+    for attempt in range(8):
+        try:
+            get('', 'Stride & Summit')
+            get('app.js','stride-summit-v1')
+            get('style.css','--accent:#38a8ff')
+            break
+        except Exception as e:
+            print(f'Public site check {attempt+1}: {e}',flush=True)
+            if attempt==7:raise
+            time.sleep(15)
+    with sync_playwright() as p:
+        for engine, device in [('chromium','Pixel 7'),('webkit','iPhone 13')]:
+            browser=getattr(p,engine).launch()
+            ctx=browser.new_context(**p.devices[device])
+            page=ctx.new_page()
+            page.set_default_timeout(12000)
+            errors=[]
+            passed=[]
+            report['engines'][engine]={'device':device,'checks':passed}
+            page.on('pageerror',lambda e:(errors.append(str(e)),print('Browser error:',str(e),flush=True)))
+            page.on('dialog',lambda d:d.accept())
+            def check(label, ok):
+                assert ok, f'{engine}: {label}'
+                passed.append(label)
+                print(f'{engine}: {label} PASS',flush=True)
+            def act(action,value=None):
+                selector=f'[data-action="{action}"]'
+                if value is not None:selector+=f'[data-value="{value}"]'
+                page.locator(selector).first.click()
+            def state():
+                return page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1"))')
+            def submit(form):
+                page.locator(f'#{form} button:not([type]):not([data-action]), #{form} button[type=submit]').last.click()
+            def fill(name,value):
+                page.locator(f'[name="{name}"]').first.fill(str(value))
+            response=page.goto(URL,wait_until='networkidle',timeout=45000)
+            check('Public HTTPS loads',response and response.ok)
+            page.locator('nav button').first.wait_for()
+            check('Five tabs',page.locator('nav button').count()==5)
+            check('New user homepage',page.locator('h1').inner_text()=='Ready to move?')
+            check('Black background',page.evaluate('getComputedStyle(document.body).backgroundColor')=='rgb(0, 0, 0)')
+            check('Bright blue accent',page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")=='#38a8ff')
+            act('start','Strength')
+            check('Plan builder is primary',page.locator('#plan').count()==1 and page.locator('#log').count()==0)
+            submit('plan')
+            check('Strength plan generated',len(state()['plans'])==1 and len(state()['plans'][0]['weeks'])==4)
+            act('guided')
+            check('One exercise shown',page.locator('#current-exercise').inner_text()=='Goblet squat' and page.locator('#guided-set').count()==1)
+            check('Technique diagrams available',page.locator('.pose-grid svg').count()==2)
+            page.locator('.demo-photo-grid img').first.scroll_into_view_if_needed();page.wait_for_function("Array.from(document.querySelectorAll('.demo-photo-grid img')).every(x=>x.complete&&x.naturalWidth>0)");check('Published photos decode',page.locator('.demo-photo-grid img').count()==2)
+            act('guideMotion');check('Animation plays',page.locator('.motion-demo animate').count()>0);act('guideMotion')
+            act('exerciseSwap');act('chooseExercise','Bodyweight squat');check('Exercise substitution works',page.locator('#current-exercise').inner_text()=='Bodyweight squat')
+            check('First-session load not invented',page.locator('#guided-set [name=load]').input_value()=='')
+            for n in range(8):
+                fill('load',10 if n>=2 else 0);page.locator('#guided-set [name=rpe]').select_option('7');submit('guided-set')
+                if n==0:
+                    check('Rest timer starts',page.locator('#rest-clock').count()==1);page.reload();act('resumeDraft');check('Draft survives reload',page.get_by_text('1 sets completed',exact=True).count()==1);act('skipRest');check('Rest timer can be skipped',page.locator('#rest-clock').count()==0)
+            check('Session summary before saving',page.get_by_text('Session summary',exact=True).count()==1)
+            act('finishGuided');check('Guided session recorded',state()['logs'][-1]['planSlot']==0 and len(state()['logs'][-1]['sets'])==8)
+            check('Guided strength completion',state()['logs'][-1]['planSlot']==0 and state()['logs'][-1]['sport']=='Strength')
+            check('Next workout automatically advances',page.get_by_text('1/3 prescribed sessions completed this week.',exact=True).count()==1)
+            act('tab','Train');act('sport','Running');submit('plan');act('guided')
+            check('Running targets prescribed',page.locator('#log [name=minutes]').input_value()=='30')
+            act('enduranceToggle');check('Running timer starts',page.locator('[data-action=enduranceToggle]').inner_text()=='Pause timer');check('Guided running block present',page.locator('#endurance-stage').inner_text()=='Warm up');act('enduranceToggle');check('Running timer pauses',page.locator('[data-action=enduranceToggle]').inner_text()=='Resume timer')
+            fill('distance',2);submit('log')
+            check('Running workout completed',state()['logs'][-1]['sport']=='Running' and state()['logs'][-1]['planSlot']==0)
+            act('tab','Train');act('sport','Climbing');submit('plan');act('guided')
+            check('Climbing session prescribed',page.locator('#log [name=minutes]').input_value()=='30')
+            fill('grade','V2');fill('attempts',4);fill('completed',2);submit('log')
+            check('Climbing workout completed',state()['logs'][-1]['sport']=='Climbing' and state()['logs'][-1]['planSlot']==0)
+            act('tab','Fuel');act('generateMenu')
+            check('Seven-day meal program',len(state()['mealPlan'])==7 and len(state()['meals'])==0)
+            check('Published USDA nutrient sources available',page.evaluate('recipes.every(r=>Array.isArray(r.nutritionSource)&&r.nutritionSource.length>0)'))
+            check('No standalone food diary',page.locator('[data-action=meal]').count()==0)
+            key=page.locator('details[open] [data-action=swapMenu]').first.get_attribute('data-value')
+            act('swapMenu',key)
+            check('Plan-compatible swaps available',page.locator('[data-action=chooseSwap]').count()>0)
+            act('chooseSwap')
+            check('No meal completion required',page.locator('[data-action=plannedMeal]').count()==0 and len(state()['meals'])==0)
+            act('weeklyShopping')
+            check('Shopping list generated',len(state()['shopping'])>0)
+            act('tab','Progress')
+            check('Strength history chart',page.get_by_text('estimated 1RM (lb)',exact=False).count()>0)
+            act('exercise','bodyweight squat')
+            check('Bodyweight chart after exercise swap',page.get_by_text('bodyweight reps per set',exact=False).count()>0)
+            act('exercise','dumbbell bench press')
+            check('Weighted chart remains available',page.get_by_text('estimated 1RM (lb)',exact=False).count()>0)
+            act('progressSport','Running')
+            check('Running history chart',page.get_by_text('pace (min/mi',exact=False).count()>0)
+            act('progressSport','Climbing')
+            check('Climbing history chart',page.locator('.metric').filter(has_text='2 sends').count()==1)
+            for tab in ['Train','Fuel','Progress','Profile','Today']:
+                act('tab',tab)
+                check(f'{tab} mobile layout',page.locator('h1').count()==1 and page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+            submit('recovery')
+            page.reload()
+            check('Data persists after reload',len(state()['logs'])==3 and len(state()['plans'])==3 and len(state()['meals'])==0 and page.get_by_text('Recorded',exact=True).count()==1)
+            act('tab','Profile');page.locator('details').filter(has_text='Other data controls').first.evaluate('(e)=>e.open=true');act('reset');act('tab','Today');act('onboard');page.locator('[name=adult]').select_option('yes');fill('bodyWeight',176);submit('onboard')
+            check('Unified onboarding creates training and nutrition',len(state()['plans'])==1 and len(state()['mealPlan'])==7)
+            act('tab','Fuel');check('Protein guidance available',page.get_by_text('General daily protein guide',exact=False).count()==1)
+            act('tab','Profile');check('Hosted account pilot visible',page.locator('#cloud-login').count()==1 and page.locator('#cloud-login select[name=mode] option').count()==1)
+            page.get_by_text('Forgot account password?',exact=True).click()
+            check('Account recovery form available',page.locator('#cloud-recovery [name=email]').is_visible() and page.get_by_role('button',name='Send recovery email',exact=True).is_visible())
+            check('No JavaScript errors',not errors)
+            print(f'{engine} / {device}: {len(passed)} live end-to-end checks PASS',flush=True)
+            ctx.close()
+            browser.close()
+    report['status']='passed'
+
+def main():
     try:
-        get('', 'Stride & Summit')
-        get('app.js','stride-summit-v1')
-        get('style.css','--accent:#38a8ff')
-        break
-    except Exception as e:
-        print(f'Public site check {attempt+1}: {e}',flush=True)
-        if attempt==7:raise
-        time.sleep(15)
-with sync_playwright() as p:
-    for engine, device in [('chromium','Pixel 7'),('webkit','iPhone 13')]:
-        browser=getattr(p,engine).launch()
-        ctx=browser.new_context(**p.devices[device])
-        page=ctx.new_page()
-        page.set_default_timeout(12000)
-        errors=[]
-        passed=[]
-        report['engines'][engine]={'device':device,'checks':passed}
-        page.on('pageerror',lambda e:(errors.append(str(e)),print('Browser error:',str(e),flush=True)))
-        page.on('dialog',lambda d:d.accept())
-        def check(label, ok):
-            assert ok, f'{engine}: {label}'
-            passed.append(label)
-            print(f'{engine}: {label} PASS',flush=True)
-        def act(action,value=None):
-            selector=f'[data-action="{action}"]'
-            if value is not None:selector+=f'[data-value="{value}"]'
-            page.locator(selector).first.click()
-        def state():
-            return page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1"))')
-        def submit(form):
-            page.locator(f'#{form} button:not([type]):not([data-action]), #{form} button[type=submit]').last.click()
-        def fill(name,value):
-            page.locator(f'[name="{name}"]').first.fill(str(value))
-        response=page.goto(URL,wait_until='networkidle',timeout=45000)
-        check('Public HTTPS loads',response and response.ok)
-        page.locator('nav button').first.wait_for()
-        check('Five tabs',page.locator('nav button').count()==5)
-        check('New user homepage',page.locator('h1').inner_text()=='Ready to move?')
-        check('Black background',page.evaluate('getComputedStyle(document.body).backgroundColor')=='rgb(0, 0, 0)')
-        check('Bright blue accent',page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")=='#38a8ff')
-        act('start','Strength')
-        check('Plan builder is primary',page.locator('#plan').count()==1 and page.locator('#log').count()==0)
-        submit('plan')
-        check('Strength plan generated',len(state()['plans'])==1 and len(state()['plans'][0]['weeks'])==4)
-        act('guided')
-        check('One exercise shown',page.locator('#current-exercise').inner_text()=='Goblet squat' and page.locator('#guided-set').count()==1)
-        check('Technique diagrams available',page.locator('.pose-grid svg').count()==2)
-        page.locator('.demo-photo-grid img').first.scroll_into_view_if_needed();page.wait_for_function("Array.from(document.querySelectorAll('.demo-photo-grid img')).every(x=>x.complete&&x.naturalWidth>0)");check('Published photos decode',page.locator('.demo-photo-grid img').count()==2)
-        act('guideMotion');check('Animation plays',page.locator('.motion-demo animate').count()>0);act('guideMotion')
-        act('exerciseSwap');act('chooseExercise','Bodyweight squat');check('Exercise substitution works',page.locator('#current-exercise').inner_text()=='Bodyweight squat')
-        check('First-session load not invented',page.locator('#guided-set [name=load]').input_value()=='')
-        for n in range(8):
-            fill('load',10 if n>=2 else 0);page.locator('#guided-set [name=rpe]').select_option('7');submit('guided-set')
-            if n==0:
-                check('Rest timer starts',page.locator('#rest-clock').count()==1);page.reload();act('resumeDraft');check('Draft survives reload',page.get_by_text('1 sets completed',exact=True).count()==1);act('skipRest');check('Rest timer can be skipped',page.locator('#rest-clock').count()==0)
-        check('Session summary before saving',page.get_by_text('Session summary',exact=True).count()==1)
-        act('finishGuided');check('Guided session recorded',state()['logs'][-1]['planSlot']==0 and len(state()['logs'][-1]['sets'])==8)
-        check('Guided strength completion',state()['logs'][-1]['planSlot']==0 and state()['logs'][-1]['sport']=='Strength')
-        check('Next workout automatically advances',page.get_by_text('1/3 prescribed sessions completed this week.',exact=True).count()==1)
-        act('tab','Train');act('sport','Running');submit('plan');act('guided')
-        check('Running targets prescribed',page.locator('#log [name=minutes]').input_value()=='30')
-        act('enduranceToggle');check('Running timer starts',page.locator('[data-action=enduranceToggle]').inner_text()=='Pause timer');check('Guided running block present',page.locator('#endurance-stage').inner_text()=='Warm up');act('enduranceToggle');check('Running timer pauses',page.locator('[data-action=enduranceToggle]').inner_text()=='Resume timer')
-        fill('distance',2);submit('log')
-        check('Running workout completed',state()['logs'][-1]['sport']=='Running' and state()['logs'][-1]['planSlot']==0)
-        act('tab','Train');act('sport','Climbing');submit('plan');act('guided')
-        check('Climbing session prescribed',page.locator('#log [name=minutes]').input_value()=='30')
-        fill('grade','V2');fill('attempts',4);fill('completed',2);submit('log')
-        check('Climbing workout completed',state()['logs'][-1]['sport']=='Climbing' and state()['logs'][-1]['planSlot']==0)
-        act('tab','Fuel');act('generateMenu')
-        check('Seven-day meal program',len(state()['mealPlan'])==7 and len(state()['meals'])==0)
-        check('Published USDA nutrient sources available',page.evaluate('recipes.every(r=>Array.isArray(r.nutritionSource)&&r.nutritionSource.length>0)'))
-        check('No standalone food diary',page.locator('[data-action=meal]').count()==0)
-        key=page.locator('details[open] [data-action=swapMenu]').first.get_attribute('data-value')
-        act('swapMenu',key)
-        check('Plan-compatible swaps available',page.locator('[data-action=chooseSwap]').count()>0)
-        act('chooseSwap')
-        check('No meal completion required',page.locator('[data-action=plannedMeal]').count()==0 and len(state()['meals'])==0)
-        act('weeklyShopping')
-        check('Shopping list generated',len(state()['shopping'])>0)
-        act('tab','Progress')
-        check('Strength history chart',page.get_by_text('estimated 1RM (lb)',exact=False).count()>0)
-        act('exercise','bodyweight squat')
-        check('Bodyweight chart after exercise swap',page.get_by_text('bodyweight reps per set',exact=False).count()>0)
-        act('exercise','dumbbell bench press')
-        check('Weighted chart remains available',page.get_by_text('estimated 1RM (lb)',exact=False).count()>0)
-        act('progressSport','Running')
-        check('Running history chart',page.get_by_text('pace (min/mi',exact=False).count()>0)
-        act('progressSport','Climbing')
-        check('Climbing history chart',page.locator('.metric').filter(has_text='2 sends').count()==1)
-        for tab in ['Train','Fuel','Progress','Profile','Today']:
-            act('tab',tab)
-            check(f'{tab} mobile layout',page.locator('h1').count()==1 and page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
-        submit('recovery')
-        page.reload()
-        check('Data persists after reload',len(state()['logs'])==3 and len(state()['plans'])==3 and len(state()['meals'])==0 and page.get_by_text('Recorded',exact=True).count()==1)
-        act('tab','Profile');page.locator('details').filter(has_text='Other data controls').first.evaluate('(e)=>e.open=true');act('reset');act('tab','Today');act('onboard');page.locator('[name=adult]').select_option('yes');fill('bodyWeight',176);submit('onboard')
-        check('Unified onboarding creates training and nutrition',len(state()['plans'])==1 and len(state()['mealPlan'])==7)
-        act('tab','Fuel');check('Protein guidance available',page.get_by_text('General daily protein guide',exact=False).count()==1)
-        act('tab','Profile');check('Hosted account pilot visible',page.locator('#cloud-login').count()==1 and page.locator('#cloud-login select[name=mode] option').count()==1)
-        check('No JavaScript errors',not errors)
-        print(f'{engine} / {device}: {len(passed)} live end-to-end checks PASS',flush=True)
-        ctx.close()
-        browser.close()
-report['status']='passed'
+        run_checks()
+    except BaseException as exc:
+        report["error"]=str(exc)
+        raise
+    finally:
+        # Write before interpreter shutdown; failures must fail the CI step.
+        save_report()
+
+if __name__=="__main__":
+    main()

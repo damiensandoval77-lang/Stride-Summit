@@ -11,6 +11,7 @@
 | Launch jurisdictions and audience | Adult educational preview; commercial markets not approved |
 | Dedicated app origin | Open; current GitHub Pages path shares an origin with other repositories under the same owner |
 | Auth mail provider / sender / domain | Owner configuration and actual delivery evidence needed |
+| Server signup policy / dashboard access | Observed `disable_signup:false`; configure the intended invite-only policy after the owner completes Continue with ChatGPT sign-in |
 | Supabase region, contracts, backups and log retention | Verify provider configuration; do not publish assumed settings |
 | Account and incident administrators | Owner to name; least access needed; MFA for administrators |
 | Retention schedule and deletion response commitments | Owner/counsel to approve; do not promise unimplemented deadlines |
@@ -50,9 +51,15 @@ Encrypted snapshots protect their content in files/cloud storage if the key rema
 
 ## Account engineering status
 
-The candidate implements neutral recovery responses, verified recovery/invite callbacks with immediate URL-token removal, password confirmation, current-password reauthentication, in-memory token refresh and explicit expired/offline states. An authenticated server endpoint for account deletion and global session revocation has been deployed; its anonymous/preflight checks do not prove an actual account deletion. The UI requires typed `DELETE` and the current password. Local records and downloaded exports remain separate. `publicSignup` stays false.
+The candidate implements neutral recovery responses, verified recovery/invite callbacks with immediate URL-token removal, password confirmation, current-password reauthentication, in-memory token refresh and explicit expired/offline states. An authenticated server endpoint for account deletion and global session revocation has been deployed; its anonymous/preflight checks do not prove an actual account deletion. The UI requires typed `DELETE` and the current password. Local records and downloaded exports remain separate. Client `publicSignup` stays false, which hides the UI action but is not a server registration restriction.
 
 `tests/hosted_accounts.py` can exercise two dedicated test accounts provided privately; it does not provision accounts or send email, and refuses fixtures that already contain a cloud snapshot. Do not store test credentials in this public repository. Successful synthetic client/server tests are distinct from real mail delivery and the hosted two-account acceptance record.
+
+### Observed auth configuration and remaining prerequisite
+
+On December 13, 2026, the hosted `/auth/v1/settings` response reported `disable_signup:false` and `mailer_autoconfirm:false`. The service therefore does not advertise a disabled-signup policy; hiding registration in the app with `publicSignup:false` does not enforce an invite-only backend. Email autoconfirm is disabled, which does not prove that verification/recovery mail is configured or delivered. An earlier project inspection found zero users; that is a historical count, not evidence of a signup restriction.
+
+Dashboard administration is currently unavailable until the owner completes **Continue with ChatGPT** sign-in. After authenticated access, configure the actual server-side signup policy appropriate to the intended invite-only pilot, retain email confirmation, verify the approved production Site URL/exact redirects and mail provider, and record sanitized settings plus behavior. Do not weaken confirmation or create bypass identities to make acceptance pass. Do not state the service is invite-only or that a setting was changed based solely on the client flag or this draft.
 
 ## Hosted identity acceptance
 
@@ -60,7 +67,7 @@ Use two owner-controlled legitimate test inboxes and synthetic data. Sending tes
 
 | ID | Test | Required evidence |
 | --- | --- | --- |
-| A01 | Configure production Site URL, exact allowed redirects, approved sender/SMTP and public-signup policy. | Sanitized settings record and verified deployed callback URL. No secrets. |
+| A01 | After authenticated dashboard access, configure production Site URL, exact allowed redirects, approved sender/SMTP and the actual server signup policy for an invite-only pilot. | Sanitized server settings and verified deployed callback; show that uninvited public registration is restricted by the service, not merely hidden in UI. Keep confirmation enabled. No secrets. |
 | A02 | Invite or register Account A and Account B through the approved flow; receive and complete verification. | Timestamped delivered messages and completed sign-in, with recipient identifiers redacted. |
 | A03 | Wrong credentials, invalid/expired/reused invite or recovery link; offline and rate-limit errors. | Clear failure, no unintended account/session or data replacement. |
 | A04 | Request recovery for an existing and unknown address. | Neutral user-facing outcome; only owned inboxes used; no account enumeration in UI. |
