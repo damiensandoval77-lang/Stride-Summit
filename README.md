@@ -20,7 +20,7 @@ A mobile web application for educational strength, running, climbing and meal pl
 
 ## Simple navigation
 
-The bottom navigation is **Today · My Plan · Meals · Progress · Profile**. Today prioritizes an unfinished workout or the next session, with an expandable recovery check-in and a meals link. My Plan contains a compact week, current programs, the expandable full calendar and training tools. Meals keeps daily choices visible while preferences, snacks and shopping open on demand. Profile groups backups, accounts, app settings and reference material; active account recovery and stale shopping warnings remain visible. Saved workouts, plans and backup formats are unchanged.
+The bottom navigation is **Today · My Plan · Meals · Progress · Profile**. Today shows a daily motivational quote, one entry into My Plan (or a saved-workout resume control), and an expandable recovery check-in. The bundled quotes rotate by local calendar day, work offline, and include links to their original sources; **Another quote** changes the selection without changing workout data. My Plan owns the coordinated week, current programs, expandable calendar and training tools. Program details show week/session prescriptions without a second generic schedule. Meals keeps daily choices visible while preferences, snacks and shopping open on demand. Profile groups backups, accounts, app settings and reference material; active account recovery and stale shopping warnings remain visible.
 
 ## Install and update
 

@@ -131,7 +131,7 @@ try:
                 act(page,'tab','Today')
                 # Use actual forms for a saved workout and a separate unfinished
                 # strength session; the test never seeds or restores app storage.
-                act(page,'start','Strength');act(page,'section','log')
+                act(page,'tab','Train');act(page,'start','Strength');act(page,'section','log')
                 page.locator('#log [name=exercise]').first.fill('Bench press')
                 page.locator('#log [name=load]').first.fill('10');submit(page,'log')
                 act(page,'section','plan');submit(page,'plan');act(page,'guided')

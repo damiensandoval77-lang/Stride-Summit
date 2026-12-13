@@ -23,3 +23,13 @@ def open_panel(page, panel_id):
     if panel.get_attribute('open') is None:
         panel.locator(':scope > summary').click()
     return panel
+
+
+def quote_snapshot(page):
+    """Read the displayed attribution; do not follow its external source link."""
+    return {
+        'id': page.locator('#daily-motivation').get_attribute('data-quote-id'),
+        'text': page.locator('#daily-quote').inner_text().strip().removeprefix('“').removesuffix('”'),
+        'author': page.locator('#quote-source').inner_text().strip().removeprefix('— '),
+        'source': page.locator('#quote-source').get_attribute('href'),
+    }

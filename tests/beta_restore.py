@@ -165,7 +165,7 @@ try:
         ios=MobileProfile(p,'webkit','iPhone 13',Path(temp)/'iphone');profiles.append(ios)
         returned=MobileProfile(p,'chromium','Pixel 7',Path(temp)/'android-return');profiles.append(returned)
         try:
-            page=source.open();act(page,'start','Strength');submit(page,'plan');act(page,'guided');do_set(page)
+            page=source.open();act(page,'tab','Train');act(page,'start','Strength');submit(page,'plan');act(page,'guided');do_set(page)
             assert_offline(source.context,page);page=source.restart_offline();act(page,'resumeDraft')
             assert page.get_by_text('1 sets completed',exact=True).count()==1
             finish(page);assert len(state(page)['logs'])==1 and len(state(page)['logs'][0]['sets'])==8

@@ -93,3 +93,27 @@ nav button{min-width:0;line-height:1.25;white-space:normal}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* A quiet home screen: one quote, one next action, and recovery. */
+.daily-motivation{margin:18px 0 16px;padding:22px 20px;border:1px solid #21446a;border-radius:20px;background:linear-gradient(145deg,#102239,#0c111a 75%);min-width:0}
+.daily-motivation>.eyebrow{margin-bottom:12px}
+.quote-copy{margin:0 0 20px;padding:0;border:0;color:var(--ink);font-size:clamp(24px,5.8vw,32px);font-weight:700;line-height:1.35;letter-spacing:-.5px;overflow-wrap:anywhere;text-wrap:pretty}
+.quote-copy>p{margin:0;color:inherit;font:inherit;letter-spacing:inherit}
+.quote-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;padding-top:10px;border-top:1px solid #21446a}
+.quote-footer>*{min-width:0}
+.quote-footer a{display:inline-flex;align-items:center;flex:1 1 140px;min-height:44px;padding:8px 0;font-size:14px;font-weight:650;line-height:1.4;color:var(--blue);text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
+.quote-footer cite{font-style:normal}
+.quote-next{flex:0 1 auto;min-height:44px;padding:10px 12px;border:1px solid #34465f;border-radius:11px;background:#131e2c;color:var(--ink);font-size:13px;font-weight:650;line-height:1.4}
+.quote-next:hover{background:#1b2b40;border-color:var(--accent)}
+.today-action{margin:16px 0;min-width:0}
+.today-action>.btn,.today-action>.secondary{width:100%;margin:0}
+.today-action>.card{margin:0 0 10px;padding:16px}
+.today-action>.card:last-child{margin-bottom:0}
+.today-action h2{font-size:18px;line-height:1.3;margin-bottom:12px}
+.today-action p{font-size:13px}
+.calendar-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:375px){
+  .daily-motivation{padding:20px 18px}
+  .quote-copy{font-size:24px}
+  .quote-footer{gap:8px}
+}

@@ -12,11 +12,14 @@ with sync_playwright() as p:
     page=ctx.new_page();page.goto(f'http://127.0.0.1:{server.server_port}/')
     page.evaluate("async()=>{await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready}")
     page.wait_for_function('!!navigator.serviceWorker.controller')
+    page.locator('nav [data-action=tab][data-value=Train]').click()
     reveal(page.locator('[data-action=start][data-value=Strength]')).click()
     page.locator('#plan button').last.click()
     ctx.set_offline(True)
     page.reload(wait_until='domcontentloaded')
-    assert page.get_by_text('YOUR NEXT WORKOUT',exact=True).is_visible()
+    assert page.locator('#daily-quote').is_visible() and page.locator('#quote-source').get_attribute('href').startswith('https://')
+    page.locator('#today-action [data-action=planOverview]').click()
+    assert page.locator('#my-plan-overview .plan-summary').count()==1
     assert page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1")).plans.length')==1
     page.locator('[data-action=guided]').first.click()
     page.locator('.demo-photo-grid img').first.scroll_into_view_if_needed()
