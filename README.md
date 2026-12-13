@@ -70,3 +70,5 @@ The latest plan per sport participates in one calendar. Completed sessions retai
 
 ## Practical fueling and guided endurance
 Running and climbing sessions now have timed warm-up, work, recovery and cool-down blocks with concrete cues. Timers preserve their target at start, and users confirm real results. Meal swaps can be sorted by estimated preparation time, budget-friendly ingredients or pantry matches; times assume cooked staples and cost tiers are not live prices. Two-night prep repeats a selected dinner on the next day. Grocery lists aggregate pinned USDA edible ingredient weights, not raw purchase weights; packaging, yields and actual prices vary. No food logging. Dietitian and physical-device review remain required.
+
+Rescheduling now keeps every other pending appointment on its previous day. Onboarding begins with Strength selected consistently. A stale-window guard checks the profile, strength draft and endurance timer before writes, and prompts reload when another window has changed data. This reduces accidental overwrites but is not an atomic multi-device synchronization mechanism.
