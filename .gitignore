@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+/today.png
+/train.png
+/progress.png
+stride-summit-data.json

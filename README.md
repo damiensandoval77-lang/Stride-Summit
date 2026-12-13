@@ -1,0 +1,20 @@
+# Stride & Summit — standalone MVP
+
+Dependency-free static mobile web application. Open `index.html` in a desktop browser, or serve the directory with `python -m http.server 8000` and visit `http://localhost:8000`. For mobile use, serve over HTTPS. This is a fresh implementation, not a migration; it has no account service, backend, paid APIs, analytics, or AI calls.
+
+## Implemented
+- Five-tab mobile layout, daily recovery check-in and weekly training totals.
+- Strength multi-set logging (lb/kg and estimated 1RM trends), indoor/outdoor running (pace, incline, elevation) and indoor/outdoor bouldering/roped climbing (grade, attempts and completions).
+- Adjustable 2–12-week conservative training templates with recovery weeks; not personalized coaching, medical advice or a complete race-preparation program.
+- Six illustrative recipes, diet/exclusion filtering, serving scaling, daily nutrition logs, seven-day meal suggestions, meal swaps and shopping lists. Nutrition is approximate and recipes are not a full diet prescription or allergy-safe guarantee.
+- Sport-specific trends, weight log and browser-local compressed photo journal with side-by-side latest photos.
+- Optional Journey levels and milestone badges, capped daily rewards, data export and deletion, labeled sample demo, research references.
+
+## Storage and privacy
+Data is browser-local, not encrypted by the app; clearing browser data removes it. Export includes personal information/photos, so keep exports private. No prior app data imported. No cloud accounts, backup/import or device sync yet. Use a dedicated origin for deployment.
+
+## Verify
+`node --check app.js` then `pip install playwright && python -m playwright install chromium && REQUIRE_REAL_BROWSER=1 python tests/browser_test.py`. CI uses the real HTTP browser path and fails if it cannot load. The repository test requires a real HTTP browser session; it does not fall back to simulated storage.
+
+## GitHub
+This dedicated repository contains the static application and browser checks. The included workflow runs syntax checks and browser tests. Deploy as a static site on a supported host. GitHub Pages can serve the site if enabled and supported for the repository visibility/account. Do not publish user data or exports. Production deployment and phone/browser acceptance testing remain required.
