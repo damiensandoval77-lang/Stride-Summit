@@ -145,6 +145,86 @@
         "sha": "246d573c231b0b8a80fd1fd72cfd857e3c36a30b",
         "local": "assets/exercises/Wide-Grip_Lat_Pulldown/1.jpg"
       }
+    ],
+    "Reverse lunge": [
+      {
+        "path": "images/flat/bodyweight-reverse-lunge-start.webp",
+        "sha": "13583651f837a08fbfa4fd25b20d65da24121309",
+        "local": "assets/repdb/bodyweight-reverse-lunge-start.webp",
+        "repository": "RepDB/exercise-dataset",
+        "source": "240f80216db18050f19d9cd8402ca126476d2b96"
+      },
+      {
+        "path": "images/flat/bodyweight-reverse-lunge-peak.webp",
+        "sha": "9b1170933b645d93760a38440d760ab701f9a5c6",
+        "local": "assets/repdb/bodyweight-reverse-lunge-peak.webp",
+        "repository": "RepDB/exercise-dataset",
+        "source": "240f80216db18050f19d9cd8402ca126476d2b96"
+      }
+    ],
+    "Dumbbell Romanian deadlift": [
+      {
+        "path": "images/flat/dumbbell-romanian-deadlift-start.webp",
+        "sha": "fac3401199b53d3c12be484a20a5468653896aa1",
+        "local": "assets/repdb/dumbbell-romanian-deadlift-start.webp",
+        "repository": "RepDB/exercise-dataset",
+        "source": "240f80216db18050f19d9cd8402ca126476d2b96"
+      },
+      {
+        "path": "images/flat/dumbbell-romanian-deadlift-peak.webp",
+        "sha": "471fca5d949192b1cc4f790c7ff7e4d437638a89",
+        "local": "assets/repdb/dumbbell-romanian-deadlift-peak.webp",
+        "repository": "RepDB/exercise-dataset",
+        "source": "240f80216db18050f19d9cd8402ca126476d2b96"
+      }
+    ],
+    "Hip hinge": [
+      {
+        "path": "images/flat/bodyweight-good-morning-start.webp",
+        "sha": "0009bf30c7db0b7593f365a44f8bc69721c71e67",
+        "local": "assets/repdb/bodyweight-good-morning-start.webp",
+        "repository": "RepDB/exercise-dataset",
+        "source": "240f80216db18050f19d9cd8402ca126476d2b96"
+      },
+      {
+        "path": "images/flat/bodyweight-good-morning-peak.webp",
+        "sha": "3c62a4ca615f2a98181912d9dbad64b3734b28f2",
+        "local": "assets/repdb/bodyweight-good-morning-peak.webp",
+        "repository": "RepDB/exercise-dataset",
+        "source": "240f80216db18050f19d9cd8402ca126476d2b96"
+      }
+    ],
+    "Hip thrust": [
+      {
+        "path": "images/flat/hip-thrust-start.webp",
+        "sha": "96c3b0e398b697d87087005581bfce68302e0059",
+        "local": "assets/repdb/hip-thrust-start.webp",
+        "repository": "RepDB/exercise-dataset",
+        "source": "240f80216db18050f19d9cd8402ca126476d2b96"
+      },
+      {
+        "path": "images/flat/hip-thrust-peak.webp",
+        "sha": "3db90d9e47fb7eb13262dee737516c1914eb2302",
+        "local": "assets/repdb/hip-thrust-peak.webp",
+        "repository": "RepDB/exercise-dataset",
+        "source": "240f80216db18050f19d9cd8402ca126476d2b96"
+      }
+    ],
+    "Bird dog": [
+      {
+        "path": "images/flat/bird-dog-start.webp",
+        "sha": "5fa16588102b7444ddc507cbcdf9a667dacd2122",
+        "local": "assets/repdb/bird-dog-start.webp",
+        "repository": "RepDB/exercise-dataset",
+        "source": "240f80216db18050f19d9cd8402ca126476d2b96"
+      },
+      {
+        "path": "images/flat/bird-dog-peak.webp",
+        "sha": "08ec0933143cb36cae568d128301ccb894aba248",
+        "local": "assets/repdb/bird-dog-peak.webp",
+        "repository": "RepDB/exercise-dataset",
+        "source": "240f80216db18050f19d9cd8402ca126476d2b96"
+      }
     ]
   }
 }

@@ -20,3 +20,5 @@
 .demo-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.demo-photo-grid figure{margin:0;min-width:0}.demo-photo-grid img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#f1f3f6;border-radius:8px}.demo-photo-grid figcaption{font-size:12px;color:var(--muted);margin-top:3px}@media(prefers-reduced-motion:reduce){.motion-demo{display:none}}
 
 #endurance-clock{font-variant-numeric:tabular-nums}#fuel-weight{margin-top:14px}.demo-photo-grid a{overflow-wrap:anywhere}
+
+.prone-guide svg{width:100%;height:auto;display:block}.prone-guide figcaption{color:var(--muted)}

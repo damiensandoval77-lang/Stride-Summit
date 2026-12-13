@@ -9,9 +9,11 @@ assets={x['local']:x for pair in manifest['exercises'].values() for x in pair}
 def get(x):
     dest=root/x['local']
     def valid(data):
-        return data[:2]==b'\xff\xd8' and hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==x['sha']
+        return (data[:2]==b'\xff\xd8' if x['local'].endswith('.jpg') else data[:4]==b'RIFF' and data[8:12]==b'WEBP') and hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==x['sha']
     if dest.exists() and valid(dest.read_bytes()):return
-    url='https://raw.githubusercontent.com/yuhonas/free-exercise-db/'+manifest['source']+'/'+x['path']
+    repo=x.get('repository','yuhonas/free-exercise-db')
+    if repo not in ('yuhonas/free-exercise-db','RepDB/exercise-dataset'):raise ValueError('Unapproved asset source')
+    url='https://raw.githubusercontent.com/'+repo+'/'+x.get('source',manifest['source'])+'/'+x['path']
     for i in range(3):
         try:
             with urlopen(Request(url,headers={'User-Agent':'Stride-Summit-asset-build'}),timeout=30) as r:data=r.read(2_000_000)
@@ -25,4 +27,4 @@ shell=['index.html','style.css','app.js','cloud-config.js','manifest.webmanifest
 version=hashlib.sha256(b''.join((root/p).read_bytes() for p in shell)).hexdigest()[:16]
 worker=(root/'scripts/service-worker.template.js').read_text().replace('__CACHE_VERSION__',version).replace('__SHELL_ASSETS__',json.dumps(shell))
 (root/'sw.js').write_text(worker)
-print(f'Asset integrity: {len(assets)} JPEGs verified; {len(manifest["exercises"])} exercise mappings; offline shell {version}')
+print(f'Asset integrity: {len(assets)} image files verified; {len(manifest["exercises"])} exercise mappings; offline shell {version}')
