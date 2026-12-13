@@ -29,3 +29,6 @@ Today opens the plan builder for new users. A generated program provides exercis
 
 ## Black & electric-blue release
 Pure black background, neutral graphite surfaces and #38a8ff accents throughout. New users can start strength, running or climbing plans directly from Today. Strength load suggestions may advance by up to 2.5% after two comparable low-effort sessions; always optional, never automatic actual-performance logging. The nutrition tab starts with a weekly menu (12 illustrative recipes), breakfast/lunch/dinner, swaps and explicit one-tap meal completion. The menus are estimated meal ideas, not calorie prescriptions. Public smoke tests exercise the new palette and guided flow in Chromium and WebKit.
+
+## Plan-only nutrition
+Removed the standalone food diary and intake totals. The weekly plan provides optional completion and undo, diet-filtered swaps ordered by similarity of estimated energy and macros, adjustable portions and a shopping list. Existing meal history is preserved in exports. No calorie targets, restrictions on eating outside the app, missed-meal penalties or claims of nutritional completeness. Sports nutrition position statement: https://pubmed.ncbi.nlm.nih.gov/26920240/; flexible vs rigid diet trial: https://pubmed.ncbi.nlm.nih.gov/34187492/. Similarity scoring is an app heuristic, not a validated clinical algorithm.
