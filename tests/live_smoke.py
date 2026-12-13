@@ -104,7 +104,7 @@ with sync_playwright() as p:
         submit('recovery')
         page.reload()
         check('Data persists after reload',len(state()['logs'])==3 and len(state()['plans'])==3 and len(state()['meals'])==0 and page.get_by_text('Recorded',exact=True).count()==1)
-        act('tab','Profile');act('reset');act('tab','Today');act('onboard');page.locator('[name=adult]').select_option('yes');fill('bodyWeight',176);submit('onboard')
+        act('tab','Profile');page.locator('details').filter(has_text='Other data controls').first.evaluate('(e)=>e.open=true');act('reset');act('tab','Today');act('onboard');page.locator('[name=adult]').select_option('yes');fill('bodyWeight',176);submit('onboard')
         check('Unified onboarding creates training and nutrition',len(state()['plans'])==1 and len(state()['mealPlan'])==7)
         act('tab','Fuel');check('Protein guidance available',page.get_by_text('General daily protein guide',exact=False).count()==1)
         act('tab','Profile');check('Hosted account pilot visible',page.locator('#cloud-login').count()==1 and page.locator('#cloud-login select[name=mode] option').count()==1)
