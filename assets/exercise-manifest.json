@@ -1,0 +1,150 @@
+{
+  "source": "c1909770434fa72c855a81faf0b5a65d6372da56",
+  "license": "Unlicense (upstream declared public domain; individual model/image rights not independently cleared)",
+  "exercises": {
+    "Goblet squat": [
+      {
+        "path": "exercises/Goblet_Squat/0.jpg",
+        "sha": "ac8710fb817b650ee1093cccbf7f28b76cb5d80c",
+        "local": "assets/exercises/Goblet_Squat/0.jpg"
+      },
+      {
+        "path": "exercises/Goblet_Squat/1.jpg",
+        "sha": "7c310cb6b6490f03fc6527db72b69a119cac621a",
+        "local": "assets/exercises/Goblet_Squat/1.jpg"
+      }
+    ],
+    "Bodyweight squat": [
+      {
+        "path": "exercises/Bodyweight_Squat/0.jpg",
+        "sha": "19ad86b6a346e1e1b9a31d39b98c120bd05b43b3",
+        "local": "assets/exercises/Bodyweight_Squat/0.jpg"
+      },
+      {
+        "path": "exercises/Bodyweight_Squat/1.jpg",
+        "sha": "cc3e57e1d7d3b7043ba6b4c0058ce3ec1f1f986f",
+        "local": "assets/exercises/Bodyweight_Squat/1.jpg"
+      }
+    ],
+    "Leg press": [
+      {
+        "path": "exercises/Leg_Press/0.jpg",
+        "sha": "14ae77c48fa89f82d2771e828e6804ec86c2aeb3",
+        "local": "assets/exercises/Leg_Press/0.jpg"
+      },
+      {
+        "path": "exercises/Leg_Press/1.jpg",
+        "sha": "d08f6de4cafbfe760490d18e295ef14cf5497941",
+        "local": "assets/exercises/Leg_Press/1.jpg"
+      }
+    ],
+    "Dumbbell bench press": [
+      {
+        "path": "exercises/Dumbbell_Bench_Press/0.jpg",
+        "sha": "0bfa9b9d36e0e8e19e18a00b2fba79a28ddcf170",
+        "local": "assets/exercises/Dumbbell_Bench_Press/0.jpg"
+      },
+      {
+        "path": "exercises/Dumbbell_Bench_Press/1.jpg",
+        "sha": "82acccb8087c0ad688787433cb2c145fa5e00008",
+        "local": "assets/exercises/Dumbbell_Bench_Press/1.jpg"
+      }
+    ],
+    "Push-up variation": [
+      {
+        "path": "exercises/Pushups/0.jpg",
+        "sha": "c14d9239f6fae36347e7dd98cd0e33a05cd649ee",
+        "local": "assets/exercises/Pushups/0.jpg"
+      },
+      {
+        "path": "exercises/Pushups/1.jpg",
+        "sha": "7f486a987af7176be698a18f55ce3c01495f6b9b",
+        "local": "assets/exercises/Pushups/1.jpg"
+      }
+    ],
+    "Incline push-up": [
+      {
+        "path": "exercises/Incline_Push-Up/0.jpg",
+        "sha": "3d5e2e37676013edb96d34535b65d5e684eb7368",
+        "local": "assets/exercises/Incline_Push-Up/0.jpg"
+      },
+      {
+        "path": "exercises/Incline_Push-Up/1.jpg",
+        "sha": "dc4668963e992165815f010adf5e010e750b83fd",
+        "local": "assets/exercises/Incline_Push-Up/1.jpg"
+      }
+    ],
+    "Seated cable row": [
+      {
+        "path": "exercises/Seated_Cable_Rows/0.jpg",
+        "sha": "9ff5efa95822d8a2e296b95745e478ddf58ea7bb",
+        "local": "assets/exercises/Seated_Cable_Rows/0.jpg"
+      },
+      {
+        "path": "exercises/Seated_Cable_Rows/1.jpg",
+        "sha": "ec94cdb0133e281e7b73d184e1368af5dfef19f8",
+        "local": "assets/exercises/Seated_Cable_Rows/1.jpg"
+      }
+    ],
+    "Light cable row": [
+      {
+        "path": "exercises/Seated_Cable_Rows/0.jpg",
+        "sha": "9ff5efa95822d8a2e296b95745e478ddf58ea7bb",
+        "local": "assets/exercises/Seated_Cable_Rows/0.jpg"
+      },
+      {
+        "path": "exercises/Seated_Cable_Rows/1.jpg",
+        "sha": "ec94cdb0133e281e7b73d184e1368af5dfef19f8",
+        "local": "assets/exercises/Seated_Cable_Rows/1.jpg"
+      }
+    ],
+    "Glute bridge": [
+      {
+        "path": "exercises/Butt_Lift_Bridge/0.jpg",
+        "sha": "24c0a6861e3ff7bfa979aa5897ed28610fa6c1b1",
+        "local": "assets/exercises/Butt_Lift_Bridge/0.jpg"
+      },
+      {
+        "path": "exercises/Butt_Lift_Bridge/1.jpg",
+        "sha": "78070607a0d9b01238cfe3f5379621d61a1941a4",
+        "local": "assets/exercises/Butt_Lift_Bridge/1.jpg"
+      }
+    ],
+    "Dead bug": [
+      {
+        "path": "exercises/Dead_Bug/0.jpg",
+        "sha": "7394c06f0c5d1ce95e0b17c76fd860be7d650cf9",
+        "local": "assets/exercises/Dead_Bug/0.jpg"
+      },
+      {
+        "path": "exercises/Dead_Bug/1.jpg",
+        "sha": "378267444da26264a8c92cc1276ff8d158df4934",
+        "local": "assets/exercises/Dead_Bug/1.jpg"
+      }
+    ],
+    "Dumbbell overhead press": [
+      {
+        "path": "exercises/Dumbbell_Shoulder_Press/0.jpg",
+        "sha": "36260bd7238dfe8874a057d28090552f40b80706",
+        "local": "assets/exercises/Dumbbell_Shoulder_Press/0.jpg"
+      },
+      {
+        "path": "exercises/Dumbbell_Shoulder_Press/1.jpg",
+        "sha": "9086d50653388cc231dc85772372a11396d669d5",
+        "local": "assets/exercises/Dumbbell_Shoulder_Press/1.jpg"
+      }
+    ],
+    "Lat pulldown": [
+      {
+        "path": "exercises/Wide-Grip_Lat_Pulldown/0.jpg",
+        "sha": "0773613246869682a946d4642c2ee43ae53f688e",
+        "local": "assets/exercises/Wide-Grip_Lat_Pulldown/0.jpg"
+      },
+      {
+        "path": "exercises/Wide-Grip_Lat_Pulldown/1.jpg",
+        "sha": "246d573c231b0b8a80fd1fd72cfd857e3c36a30b",
+        "local": "assets/exercises/Wide-Grip_Lat_Pulldown/1.jpg"
+      }
+    ]
+  }
+}

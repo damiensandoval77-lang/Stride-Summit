@@ -1,0 +1,28 @@
+"""Download pinned demonstration photographs and generate a versioned offline shell."""
+from pathlib import Path
+from urllib.request import urlopen, Request
+from concurrent.futures import ThreadPoolExecutor
+import hashlib,json,time
+root=Path(__file__).resolve().parents[1]
+manifest=json.loads((root/'assets/exercise-manifest.json').read_text())
+assets={x['local']:x for pair in manifest['exercises'].values() for x in pair}
+def get(x):
+    dest=root/x['local']
+    def valid(data):
+        return data[:2]==b'\xff\xd8' and hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==x['sha']
+    if dest.exists() and valid(dest.read_bytes()):return
+    url='https://raw.githubusercontent.com/yuhonas/free-exercise-db/'+manifest['source']+'/'+x['path']
+    for i in range(3):
+        try:
+            with urlopen(Request(url,headers={'User-Agent':'Stride-Summit-asset-build'}),timeout=30) as r:data=r.read(2_000_000)
+            if not valid(data):raise ValueError('Asset digest mismatch: '+x['path'])
+            dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data);return
+        except Exception:
+            if i==2:raise
+            time.sleep(2)
+with ThreadPoolExecutor(max_workers=6) as pool:list(pool.map(get,assets.values()))
+shell=['index.html','style.css','app.js','cloud-config.js','manifest.webmanifest','icon.svg']+sorted(assets)
+version=hashlib.sha256(b''.join((root/p).read_bytes() for p in shell)).hexdigest()[:16]
+worker=(root/'scripts/service-worker.template.js').read_text().replace('__CACHE_VERSION__',version).replace('__SHELL_ASSETS__',json.dumps(shell))
+(root/'sw.js').write_text(worker)
+print(f'Asset integrity: {len(assets)} JPEGs verified; {len(manifest["exercises"])} exercise mappings; offline shell {version}')
