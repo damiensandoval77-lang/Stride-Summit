@@ -1,6 +1,6 @@
 """Verify public hosting using real Chromium and WebKit (iPhone emulation).
 Test data is isolated inside temporary browser contexts; no user accounts or data."""
-import json, os, time
+import json, os, re, time
 from pathlib import Path
 from datetime import datetime, timezone
 from urllib.request import Request, urlopen
@@ -124,6 +124,38 @@ def run_checks():
             act('tab','Profile');check('Hosted account pilot visible',page.locator('#cloud-login').count()==1 and page.locator('#cloud-login select[name=mode] option').count()==1)
             page.get_by_text('Forgot account password?',exact=True).click()
             check('Account recovery form available',page.locator('#cloud-recovery [name=email]').is_visible() and page.get_by_role('button',name='Send recovery email',exact=True).is_visible())
+            panel=page.locator('#pwa-panel')
+            panel.wait_for()
+            version=page.evaluate('window.STRIDE_APP_VERSION')
+            version_node=panel.locator('[data-pwa-version]')
+            verified=os.environ.get('VERIFIED_RELEASE_SHA')
+            check('Install controls and running release version visible',
+                  isinstance(version,str) and re.fullmatch(r'[0-9a-f]{40}',version)
+                  and version_node.get_attribute('data-pwa-version-full')==version
+                  and version_node.inner_text()==version[:8]
+                  and (not verified or version==verified)
+                  and panel.get_by_role('button',name='Check for updates',exact=True).is_visible())
+            panel.locator('[data-pwa-offline][data-pwa-ready="true"]').wait_for(timeout=60000)
+            check('Offline shell verified in this browser','saved and verified' in panel.locator('[data-pwa-offline]').inner_text())
+            panel.get_by_role('button',name='Check for updates',exact=True).click()
+            panel.locator('[data-pwa-status][data-pwa-update-state="checked"]').wait_for(timeout=60000)
+            check('Visible update check completes',
+                  'No update is waiting' in panel.locator('[data-pwa-status]').inner_text()
+                  and panel.locator('[data-pwa-version]').get_attribute('data-pwa-version-full')==version)
+            help=panel.locator('details[data-pwa-install-help]')
+            help.locator('summary').click()
+            check('Device installation guidance visible',help.get_by_text('Add to Home Screen',exact=False).is_visible()
+                  and help.get_by_text('Open as Web App',exact=False).is_visible())
+            icon=page.evaluate("""async()=>{
+                const link=document.querySelector('link[rel="apple-touch-icon"]');
+                if(!link)return null;
+                const url=new URL(link.href),picture=new Image();picture.src=url.href;
+                await picture.decode();
+                return {sameOrigin:url.origin===location.origin,width:picture.naturalWidth,height:picture.naturalHeight};
+            }""")
+            check('Apple Home Screen icon decodes',icon and icon['sameOrigin'] and icon['width']>=180 and icon['height']>=180)
+            check('Browser connection status explicit','Browser connection: online.' in panel.locator('[data-pwa-network]').inner_text()
+                  and 'does not guarantee server availability' in panel.locator('[data-pwa-network]').inner_text())
             check('No JavaScript errors',not errors)
             print(f'{engine} / {device}: {len(passed)} live end-to-end checks PASS',flush=True)
             ctx.close()

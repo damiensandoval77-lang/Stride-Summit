@@ -10,8 +10,10 @@ from urllib.request import Request, urlopen
 import hashlib, json, os, re, subprocess, time
 
 ROOT=Path(__file__).resolve().parents[1]
-CORE={'index.html','style.css','app.js','cloud-config.js','nutrition-data.js',
-      'manifest.webmanifest','icon.svg','sw.js','stride-and-summit.html'}
+CORE={'index.html','style.css','app.js','pwa.js','app-version.js','cloud-config.js','nutrition-data.js',
+      'manifest.webmanifest','icon.svg','sw.js','stride-and-summit.html',
+      'assets/icons/apple-touch-icon.png','assets/icons/icon-192.png',
+      'assets/icons/icon-512.png','assets/icons/icon-maskable-512.png'}
 
 def expected_files():
     manifest=json.loads((ROOT/'assets/exercise-manifest.json').read_text())
@@ -43,9 +45,12 @@ def verify_manifest(manifest,sha):
         raise AssertionError('Invalid release file digest')
     # Compare tracked entry points with the checked-out source as well as the
     # deployed bytes. A copied/stale manifest cannot merely assert a new commit.
-    for path in CORE-{'nutrition-data.js','sw.js'}:
+    for path in CORE-{'nutrition-data.js','sw.js','app-version.js'}:
         if hashlib.sha256((ROOT/path).read_bytes()).hexdigest()!=files[path]:
             raise AssertionError(f'Published manifest differs from checked-out source: {path}')
+    version_bytes=('window.STRIDE_APP_VERSION='+json.dumps(sha)+';\n').encode()
+    if hashlib.sha256(version_bytes).hexdigest()!=files['app-version.js']:
+        raise AssertionError('Running app version does not match the expected release')
     return files
 
 def verify_public_release(url,attempts=8):

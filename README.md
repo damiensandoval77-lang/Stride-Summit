@@ -18,6 +18,17 @@ A mobile web application for educational strength, running, climbing and meal pl
 | Cloud pilot | A separate Supabase project for optional account access and explicit encrypted snapshot transfer. Account creation is hidden in the app; the Auth service signup policy is a separate acceptance requirement. This is not automatic merging or continuous device synchronization. |
 | Accessibility | Skip link, navigation/focus behavior, touch target checks and automated axe checks. Physical VoiceOver/TalkBack testing remains a separate gate. |
 
+## Install and update
+
+Open the [public Stride & Summit app](https://damiensandoval77-lang.github.io/Stride-Summit/) while online. **Profile → Install & offline access** provides installation guidance and offline readiness. Let the app finish initializing and wait for its offline files to be reported as verified before relying on it without a connection.
+
+- **iPhone:** In Safari, choose **Share → Add to Home Screen**, enable **Open as Web App** if shown, then choose **Add**.
+- **Android:** Use the browser's **Install** or **Install app** action when offered; the exact menu label depends on the browser.
+
+Updates do not force a running workout to reload. If a notice says an update is waiting, finish or save your workout, close **all** Stride & Summit windows and tabs, including the installed app, then reopen while online. An open window may continue running its saved version until that restart; check offline readiness again before disconnecting.
+
+Use the release evidence below to confirm which revision is verified live; repository changes alone do not establish deployment. Physical iPhone and Android installation, offline use and encrypted-backup transfer tests remain outstanding. Browser emulation does not satisfy those acceptance requirements.
+
 ## Release requirements
 
 Automated test success does not close physical-device, professional-review or commercial-policy gates. The acceptance register uses evidence and statuses instead of estimated maturity percentages.

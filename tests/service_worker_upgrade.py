@@ -35,6 +35,7 @@ base={name:(ROOT/name).read_bytes() for name in release['files'] if name not in 
 def fixture(label,template):
     files=dict(base)
     files['app.js']+=('\nwindow.STRIDE_UPGRADE_FIXTURE='+json.dumps(label)+';\n').encode()
+    files['app-version.js']=('window.STRIDE_APP_VERSION = '+json.dumps(('1' if label=='old' else '2')*40)+';\n').encode()
     files['index.html']=files['index.html'].replace(b'<html lang="en">',('<html lang="en" data-upgrade-shell="'+label+'">').encode())
     version,worker=build_offline_worker(files,template)
     return {'files':{**files,'sw.js':worker.encode()},'version':version}
@@ -106,15 +107,27 @@ try:
             try:
                 context=open_profile(p,engine,device,profile)
                 page=attach(context.pages[0] if context.pages else context.new_page(),errors)
-                page.goto(URL,wait_until='load')
-                page.wait_for_function("window.STRIDE_UPGRADE_FIXTURE==='old'")
+                # Prime HTTP cache before entering the app, whose production
+                # installer now also runs on secure localhost. No worker can
+                # intercept either request made from this outside-scope page.
+                page.goto(ORIGIN+'/observer.html',wait_until='load')
+                assert page.evaluate('async app=>!(await navigator.serviceWorker.getRegistration(app))',URL)
+                text=page.evaluate("async url=>await (await fetch(url,{cache:'force-cache'})).text()",URL+'app.js')
                 before=sum(r['resource']=='app.js' for r in server.requests)
-                text=page.evaluate("async()=>await (await fetch('./app.js',{cache:'force-cache'})).text()")
+                text=page.evaluate("async url=>await (await fetch(url,{cache:'force-cache'})).text()",URL+'app.js')
                 after=sum(r['resource']=='app.js' for r in server.requests)
                 assert before>=1 and before==after and 'STRIDE_UPGRADE_FIXTURE="old"' in text,'Browser HTTP cache was not successfully primed'
                 passed(label+': old app bytes are in the real browser HTTP cache with fresh max-age')
-                page.evaluate("async()=>{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready}")
-                page.wait_for_function('!!navigator.serviceWorker.controller')
+                page.goto(URL,wait_until='load')
+                page.wait_for_function("window.STRIDE_UPGRADE_FIXTURE==='old'")
+                page.wait_for_function('!!navigator.serviceWorker.controller',timeout=60000)
+                act(page,'tab','Profile')
+                page.locator('[data-pwa-offline]').filter(has_text='Offline readiness could not be verified.').wait_for()
+                assert page.locator('[data-pwa-offline]').get_attribute('data-pwa-ready')=='unknown'
+                assert '1111111' in page.locator('[data-pwa-version]').inner_text()
+                assert page.locator('[data-pwa-version]').get_attribute('data-pwa-version-full')=='1'*40
+                passed(label+': legacy worker without status support does not claim offline readiness or a newer running version')
+                act(page,'tab','Today')
                 # Use actual forms for a saved workout and a separate unfinished
                 # strength session; the test never seeds or restores app storage.
                 act(page,'start','Strength');act(page,'section','log')
@@ -131,11 +144,20 @@ try:
                 old_cache='stride-shell-'+fixtures['old']['version'];new_cache='stride-shell-'+fixtures['new']['version']
                 before=sum(r['resource']=='app.js' for r in server.requests)
                 server.release='new'
-                # Request the browser's normal update check, never skipWaiting.
-                page.evaluate("async()=>{window.upgradeRegistration=await navigator.serviceWorker.getRegistration();await window.upgradeRegistration.update()}")
+                # Exercise the visible product control. The test only retains a
+                # registration reference for observation; it never updates or
+                # activates a worker through evaluate().
+                act(page,'tab','Profile')
+                page.evaluate("async()=>{window.upgradeRegistration=await navigator.serviceWorker.getRegistration()}")
+                page.locator('[data-pwa-action="check-update"]').click()
                 # wait_for_function polls a synchronous value. An async
                 # predicate returns a truthy Promise before installation ends.
                 page.wait_for_function("window.upgradeRegistration.waiting&&window.upgradeRegistration.waiting.state==='installed'",timeout=60000)
+                page.locator('[data-pwa-status][data-pwa-update-state="waiting"]').wait_for()
+                assert 'Finish and save your workout' in page.locator('[data-pwa-status]').inner_text()
+                assert '1111111' in page.locator('[data-pwa-version]').inner_text()
+                assert page.locator('[data-pwa-version]').get_attribute('data-pwa-version-full')=='1'*40
+                assert page.evaluate('window.STRIDE_APP_VERSION')=='1'*40
                 after=sum(r['resource']=='app.js' for r in server.requests)
                 assert after>before and any(r['resource']=='app.js' and r['release']=='new' for r in server.requests),'New worker reused cached app bytes instead of requesting the new release'
                 cached=page.evaluate("""async name=>{
@@ -153,9 +175,12 @@ try:
                 assert page.evaluate('window.STRIDE_UPGRADE_FIXTURE')=='old'
                 assert old_cache in page.evaluate('caches.keys()') and new_cache in page.evaluate('caches.keys()')
                 assert stored(page)==expected
-                passed(label+': waiting worker fetches current bytes while old workout and cache remain untouched')
+                passed(label+': visible update check announces waiting release while current version, workout and cache remain untouched')
                 page.reload(wait_until='load')
                 page.wait_for_function("window.STRIDE_UPGRADE_FIXTURE==='old'")
+                act(page,'tab','Profile')
+                page.locator('[data-pwa-status][data-pwa-update-state="waiting"]').wait_for()
+                assert '1111111' in page.locator('[data-pwa-version]').inner_text()
                 assert stored(page)==expected
                 assert page.evaluate("async()=>!!(await navigator.serviceWorker.getRegistration()).waiting")
                 passed(label+': ordinary reload keeps the existing worker until app tabs close')
@@ -168,10 +193,16 @@ try:
                 page=attach(context.new_page(),errors);page.goto(URL,wait_until='load')
                 page.wait_for_function("window.STRIDE_UPGRADE_FIXTURE==='new'")
                 assert page.locator('html').get_attribute('data-upgrade-shell')=='new'
+                act(page,'tab','Profile')
+                page.locator('[data-pwa-offline][data-pwa-ready="true"]').wait_for()
+                assert 'Offline files are saved and verified' in page.locator('[data-pwa-offline]').inner_text()
+                assert '2222222' in page.locator('[data-pwa-version]').inner_text()
+                assert page.locator('[data-pwa-version]').get_attribute('data-pwa-version-full')=='2'*40
+                assert page.evaluate('window.STRIDE_APP_VERSION')=='2'*40
                 assert stored(page)==expected
                 caches=page.evaluate('caches.keys()')
                 assert new_cache in caches and old_cache not in caches
-                passed(label+': closing and reopening the app activates the new shell without losing saved data')
+                passed(label+': closing and reopening activates the verified new shell and running version without losing saved data')
                 context.close();context=None
                 # A genuine new browser process reuses its on-disk profile. No
                 # storage_state import or cache reconstruction is performed.

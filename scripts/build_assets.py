@@ -35,12 +35,17 @@ def build_offline_worker(files,template):
     return version,worker
 
 def main():
-    with ThreadPoolExecutor(max_workers=6) as pool:list(pool.map(get,assets.values()))
-    shell=['index.html','style.css','app.js','cloud-config.js','nutrition-data.js','manifest.webmanifest','icon.svg']+sorted(assets)
-    version,worker=build_offline_worker({path:(root/path).read_bytes() for path in shell},(root/'scripts/service-worker.template.js').read_text())
-    (root/'sw.js').write_text(worker)
     commit=os.environ.get('GITHUB_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
     if not re.fullmatch(r'[0-9a-f]{40}',commit):raise ValueError('A full source commit is required for release identity')
+    # Cache the running version with the app. A network release manifest may
+    # describe a waiting update, so it must not label the version already open.
+    (root/'app-version.js').write_text('window.STRIDE_APP_VERSION='+json.dumps(commit)+';\n')
+    with ThreadPoolExecutor(max_workers=6) as pool:list(pool.map(get,assets.values()))
+    icons=['assets/icons/apple-touch-icon.png','assets/icons/icon-192.png',
+           'assets/icons/icon-512.png','assets/icons/icon-maskable-512.png']
+    shell=['index.html','style.css','app.js','pwa.js','app-version.js','cloud-config.js','nutrition-data.js','manifest.webmanifest','icon.svg']+icons+sorted(assets)
+    version,worker=build_offline_worker({path:(root/path).read_bytes() for path in shell},(root/'scripts/service-worker.template.js').read_text())
+    (root/'sw.js').write_text(worker)
     release_files=shell+['sw.js','stride-and-summit.html']
     release={'schema':1,'commit':commit,'offline_shell':version,
              'files':{path:hashlib.sha256((root/path).read_bytes()).hexdigest() for path in sorted(release_files)}}
