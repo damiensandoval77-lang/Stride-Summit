@@ -22,3 +22,6 @@
 #endurance-clock{font-variant-numeric:tabular-nums}#fuel-weight{margin-top:14px}.demo-photo-grid a{overflow-wrap:anywhere}
 
 .prone-guide svg{width:100%;height:auto;display:block}.prone-guide figcaption{color:var(--muted)}
+
+/* Keyboard access and comfortable touch targets. */
+html{scroll-padding-bottom:108px}summary{min-height:44px;padding-block:10px;line-height:24px}summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.skip-link{position:fixed;left:12px;top:12px;z-index:100;background:var(--accent);color:#030d1c;padding:12px 16px;border-radius:10px;font-weight:800;transform:translateY(-200%)}.skip-link:focus{transform:translateY(0)}h1:focus{outline:none}main:focus{outline:none}.technique a{min-height:24px}nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

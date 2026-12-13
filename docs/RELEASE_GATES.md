@@ -17,3 +17,5 @@ The current release is a free, local-first preview. Do not declare commercially 
 
 ## Hosted project progress
 Separate project `jclbqbanojfexayqxupy` created and healthy, RLS policies applied, hosted database transaction tests passed and test fixtures rolled back, no security advisor findings. Public registration disabled in app pilot. Auth health and anonymous REST checks added. Actual confirmed-account sign-in, email delivery, password recovery, authenticated API round trips and two-device testing are still required. Configure the production Site URL and allowed redirect URLs and approved SMTP before opening public signup.
+
+Accessibility engineering: automated axe WCAG A/AA checks, skip-to-content, keyboard focus and mobile touch target tests. Still verify VoiceOver and TalkBack, browser zoom, keyboard navigation and contrast manually on physical devices before claiming conformance.
