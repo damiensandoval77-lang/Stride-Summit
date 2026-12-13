@@ -9,10 +9,10 @@ passed=[]
 with sync_playwright() as p:
     browser=p.chromium.launch(args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':393,'height':852},device_scale_factor=1,accept_downloads=True)
-    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    errors=[];page.on('pageerror',lambda e:(errors.append(str(e)),print('Browser error:',str(e),flush=True)))
     page.on('dialog',lambda d:d.accept())
     def check(name,condition):
-        assert condition,name
+        assert condition,(name,errors)
         passed.append(name)
     def act(a,v=None):
         q=f'[data-action="{a}"]'+(f'[data-value="{v}"]' if v is not None else '')
@@ -91,8 +91,8 @@ with sync_playwright() as p:
     act('finishGuided');check('Guided session recorded',state()['logs'][-1]['planSlot']==0 and len(state()['logs'][-1]['sets'])==8)
     check('Today advances to next workout',page.get_by_text('1/3 prescribed sessions completed this week.',exact=True).count()==1)
     act('guided');check('Next session changes exercise selection',page.locator('#current-exercise').inner_text()=='Leg press')
-    act('section','plan');act('sport','Running');submit('plan');act('guided');check('Running duration prescribed',page.locator('[name=minutes]').input_value()=='30');fill('distance',2);submit('log');check('Running plan progress saved',state()['logs'][-1]['sport']=='Running' and state()['logs'][-1]['planSlot']==0)
-    act('tab','Train');act('section','plan');act('sport','Climbing');submit('plan');act('guided');check('Climbing duration prescribed',page.locator('[name=minutes]').input_value()=='30');fill('grade','V2');fill('attempts',4);fill('completed',2);submit('log');check('Climbing plan progress saved',state()['logs'][-1]['sport']=='Climbing' and state()['logs'][-1]['planSlot']==0)
+    act('section','plan');act('sport','Running');submit('plan');act('guided');check('Running duration prescribed',page.locator('[name=minutes]').input_value()=='30');fill('distance',2);submit('log');check('Running plan progress saved',state()['logs'][-1]['sport']=='Running' and state()['logs'][-1]['planSlot']==0);check('Running save returns to Today',page.locator('h1').inner_text()=='Ready to move?' and not errors)
+    act('tab','Train');act('section','plan');act('sport','Climbing');submit('plan');act('guided');check('Climbing duration prescribed',page.locator('[name=minutes]').input_value()=='30');fill('grade','V2');fill('attempts',4);fill('completed',2);submit('log');check('Climbing plan progress saved',state()['logs'][-1]['sport']=='Climbing' and state()['logs'][-1]['planSlot']==0);check('Climbing save returns to Today',page.locator('h1').inner_text()=='Ready to move?' and not errors)
     page.reload();check('Guided progress survives reload',page.get_by_text('1/3 prescribed sessions completed this week.',exact=True).count()==1)
     act('tab','Progress');act('progressSport','Strength');check('Weighted chart selected by default',page.get_by_text('estimated 1RM (lb)',exact=False).count()>0)
     act('exercise','bodyweight squat');check('Bodyweight reps chart',page.get_by_text('bodyweight reps per set',exact=False).count()>0);check('Session rep volume shown',page.get_by_text('total reps per session',exact=False).count()>0)

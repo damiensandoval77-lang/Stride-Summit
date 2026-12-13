@@ -26,7 +26,7 @@ with sync_playwright() as p:
         page.set_default_timeout(12000)
         errors=[]
         passed=[]
-        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.on('pageerror',lambda e:(errors.append(str(e)),print('Browser error:',str(e),flush=True)))
         page.on('dialog',lambda d:d.accept())
         def check(label, ok):
             assert ok, f'{engine}: {label}'
