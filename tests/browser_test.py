@@ -84,6 +84,8 @@ with sync_playwright() as p:
     act('section','plan');act('sport','Running');submit('plan');act('guided');check('Running duration prescribed',page.locator('[name=minutes]').input_value()=='30');fill('distance',2);submit('log');check('Running plan progress saved',state()['logs'][-1]['sport']=='Running' and state()['logs'][-1]['planSlot']==0)
     act('tab','Train');act('section','plan');act('sport','Climbing');submit('plan');act('guided');check('Climbing duration prescribed',page.locator('[name=minutes]').input_value()=='30');fill('grade','V2');fill('attempts',4);fill('completed',2);submit('log');check('Climbing plan progress saved',state()['logs'][-1]['sport']=='Climbing' and state()['logs'][-1]['planSlot']==0)
     page.reload();check('Guided progress survives reload',page.get_by_text('1/3 prescribed sessions completed this week.',exact=True).count()==1)
+    act('tab','Progress');act('progressSport','Strength');check('Weighted chart selected by default',page.get_by_text('estimated 1RM (lb)',exact=False).count()>0)
+    act('exercise','bodyweight squat');check('Bodyweight reps chart',page.get_by_text('bodyweight reps per set',exact=False).count()>0);check('Session rep volume shown',page.get_by_text('total reps per session',exact=False).count()>0)
     check('Guided flows have no JS errors',not errors)
     check('Black theme',page.evaluate("getComputedStyle(document.body).backgroundColor")=='rgb(0, 0, 0)')
     check('Electric blue accent',page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').strip()")=='#38a8ff' if False else page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")=='#38a8ff')

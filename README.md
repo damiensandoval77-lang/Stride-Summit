@@ -35,3 +35,6 @@ Removed the standalone food diary and intake totals. The weekly plan provides op
 
 ## Guided exercise mode
 Strength workouts show one movement and set at a time, with original simplified start/end illustrations and opt-in animated schematics, muscle group labels, technique cues, exercise alternatives and an automatically started, skippable rest timer. Only confirmed performed sets are stored. Partial sessions can be saved without marking the planned workout complete. Active unsaved draft is in memory (not durable on reload). The exercise library also links to NASM, NHS and REI resources; illustrations are not anatomical diagrams or professional technique assessment. Running and climbing have beginner guidance; rope safety requires in-person instruction.
+
+### Progress audit repair
+Weighted exercises default to a comparable 1RM trend when available; bodyweight movements show best set reps instead. Session rep totals remain available even when a strength estimate is inappropriate. Rest timers stop their interval at expiry even while another tab is open.
