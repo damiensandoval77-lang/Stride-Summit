@@ -24,6 +24,30 @@ with sync_playwright() as p:
     def fill(n,v):reveal(page.locator(f'[name="{n}"]').first).fill(str(v))
     def submit(id):reveal(page.locator(f'#{id} button[type="submit"], #{id} button:not([type]):not([data-action])').last).click();wait_local_writes(page)
     def state():return page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1"))')
+    def capture_main_views():
+        # Reuse the real workouts, plans and menu created above. Navigation and
+        # viewport changes must leave every saved browser key unchanged.
+        before=page.evaluate('Object.fromEntries(Object.entries(localStorage))')
+        assert len(state()['plans'])==3 and len(state()['logs'])==3 and len(state()['mealPlan'])==7
+        output=ROOT/'audit-results'/'visuals';output.mkdir(parents=True,exist_ok=True)
+        evidence={'status':'failed','source_commit':page.evaluate('window.STRIDE_APP_VERSION'),
+                  'browser':'chromium','physical_devices':False,'screenshots':[]}
+        try:
+            for size,viewport in [('phone',{'width':393,'height':852}),('desktop',{'width':1440,'height':1000})]:
+                page.set_viewport_size(viewport)
+                for name,slug in [('Today','today'),('Train','my-plan'),('Fuel','meals'),('Progress','progress'),('Profile','profile')]:
+                    act('tab',name)
+                    page.locator('#toast').wait_for(state='hidden')
+                    page.evaluate("async()=>{await document.fonts.ready;await Promise.all(Array.from(document.images).filter(image=>image.getClientRects().length).map(image=>image.decode()));window.scrollTo(0,0)}")
+                    check(f'{slug} visual layout fits {size}',page.locator('h1').count()==1 and page.locator('h1').is_visible() and page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+                    filename=f'{size}-{slug}.png'
+                    page.screenshot(path=str(output/filename),full_page=True,animations='disabled')
+                    evidence['screenshots'].append({'file':filename,'view':slug,'viewport':dict(viewport),'full_page':True})
+            check('Visual review navigation preserves all saved data',page.evaluate('Object.fromEntries(Object.entries(localStorage))')==before)
+            evidence['status']='passed'
+        finally:
+            (output/'visual-review.json').write_text(json.dumps(evidence,indent=2)+'\n')
+            page.set_viewport_size({'width':393,'height':852})
     page.goto(url)
     check('Today loads',page.locator('h1').inner_text()=='Ready to move?')
     check('Five tabs',page.locator('nav button').count()==5)
@@ -133,6 +157,7 @@ with sync_playwright() as p:
     check('No meal completion UI',page.locator('[data-action=plannedMeal]').count()==0)
     page.reload();check('No consumption recorded on reload',len(state()['meals'])==0)
     check('New flow has no JS errors',not errors)
+    capture_main_views()
     act('tab','Profile');act('reset');act('tab','Train');act('onboard');page.locator('[name=adult]').select_option('yes');fill('bodyWeight',176);submit('onboard');check('Unified onboarding generates both programs',len(state()['plans'])==1 and len(state()['mealPlan'])==7);check('Optional weight saved',79<state()['profile']['nutritionWeight']<81);act('tab','Fuel');open_panel(page,'nutrition-guidance');check('Evidence-based protein range visible',page.get_by_text('General daily protein guide',exact=False).count()==1)
     act('tab','Today');reveal(page.locator('[name=energy]')).select_option('Low');submit('recovery');act('planOverview');act('guided');check('Low recovery adapts strength sets',page.get_by_text('Low recovery: choose rest or a lighter session.',exact=False).count()>=1 and 'SET 1 OF 1' in page.locator('#current-exercise').locator('..').inner_text());check('No JS errors after onboarding',not errors)
     act('tab','Profile');act('reset');act('tab','Train');act('start','Running');submit('plan');act('guided');act('enduranceToggle');check('Endurance timer starts',page.locator('[data-action=enduranceToggle]').inner_text()=='Pause timer');check('Guided running blocks visible',page.locator('#endurance-stage').inner_text()=='Warm up' and page.locator('#endurance-cue').count()==1)
