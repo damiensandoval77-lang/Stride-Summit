@@ -40,6 +40,8 @@ with sync_playwright() as p:
                     page.locator('#toast').wait_for(state='hidden')
                     page.evaluate("async()=>{await document.fonts.ready;await Promise.all(Array.from(document.images).filter(image=>image.getClientRects().length).map(image=>image.decode()));window.scrollTo(0,0)}")
                     check(f'{slug} visual layout fits {size}',page.locator('h1').count()==1 and page.locator('h1').is_visible() and page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+                    if name=='Train':
+                        check(f'Weekly calendar labels remain one line on {size}',page.locator('.week-grid .day span').evaluate_all("labels=>labels.length===7&&labels.every(label=>{const height=label.getBoundingClientRect().height,lineHeight=parseFloat(getComputedStyle(label).lineHeight);return height>0&&Number.isFinite(lineHeight)&&height<=lineHeight+1})"))
                     filename=f'{size}-{slug}.png'
                     page.screenshot(path=str(output/filename),full_page=True,animations='disabled')
                     evidence['screenshots'].append({'file':filename,'view':slug,'viewport':dict(viewport),'full_page':True})

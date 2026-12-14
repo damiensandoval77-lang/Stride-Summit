@@ -50,7 +50,7 @@ nav .ico svg{display:block;width:22px;height:22px}
 .photo{width:100%;aspect-ratio:3/4;object-fit:contain;background:#111;border-radius:14px}
 .chart{display:flex;align-items:end;gap:8px;height:140px;padding-top:18px}
 .chart>div{flex:1;min-width:0;text-align:center}
-.chart i{display:block;background:linear-gradient(0deg,#2879be,var(--accent));border-radius:6px 6px 0 0;margin:auto;width:70%;min-height:2px}
+.chart i{display:block;background:linear-gradient(0deg,#2879be,var(--accent));border-radius:6px 6px 0 0;margin:auto;width:70%;max-width:48px;min-height:2px}
 .chart span{font-size:12px;color:var(--muted)}
 a{color:var(--blue);text-underline-offset:3px}
 #toast{position:fixed;bottom:calc(94px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:min(90%,640px);background:#c4e4ff;color:#030d1c;padding:12px 18px;border:1px solid #8bc9ff;border-radius:14px;font-weight:650;display:none;z-index:20;box-shadow:0 6px 28px #0008;overflow-wrap:anywhere}
