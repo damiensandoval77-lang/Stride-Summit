@@ -51,7 +51,10 @@ class Handler(BaseHTTPRequestHandler):
         if mode.get('kind')=='hold':
             mode['started'].set()
             if not mode['release'].wait(timeout=15):self.send_error(503);return
-        if mode.get('kind')=='wrong':data=data[:-1]+bytes([data[-1]^255])
+        if mode.get('kind')=='wrong' or mode.get('wrong'):data=data[:-1]+bytes([data[-1]^255])
+        self.server.responses.append({'resource':resource,'release':self.server.release,'mode':mode.get('kind','normal'),
+                                      'cut':bool(mode.get('cut')),'wrong':bool(mode.get('wrong') or mode.get('kind')=='wrong'),
+                                      'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
         try:
             self.send_response(200)
             self.send_header('Content-Type',mimetypes.guess_type(resource)[0] or 'application/octet-stream')
@@ -66,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
-server.release='old';server.modes={};server.requests=[]
+server.release='old';server.modes={};server.requests=[];server.responses=[]
 threading.Thread(target=server.serve_forever,daemon=True).start()
 ORIGIN=f'http://127.0.0.1:{server.server_port}'
 URL=ORIGIN+'/stress/'
@@ -85,13 +88,26 @@ def ready(page,value):page.locator(f'[data-pwa-offline][data-pwa-ready="{value}"
 def updated(page,value):page.locator(f'[data-pwa-status][data-pwa-update-state="{value}"]').wait_for(timeout=60000)
 def check_updates(page):page.locator('[data-pwa-action="check-update"]').click()
 def stored(page):return page.evaluate('Object.fromEntries(Object.entries(localStorage))')
-def hold(resource,cut=False):
-    gate={'kind':'hold','started':threading.Event(),'release':threading.Event(),'cut':cut}
+def hold(resource,cut=False,wrong=False):
+    gate={'kind':'hold','started':threading.Event(),'release':threading.Event(),'cut':cut,'wrong':wrong}
     server.modes[resource]=gate;return gate
 def release_gates():
     for mode in server.modes.values():
         if mode.get('kind')=='hold':mode['release'].set()
 def count(resource):return sum(name==resource for _,name in server.requests)
+def capture_install(page):
+    page.evaluate("""async()=>{
+        const registration=await navigator.serviceWorker.getRegistration();
+        window.coldStressWorker=registration?.installing;
+        if(!window.coldStressWorker||window.coldStressWorker.state!=='installing')
+            throw Error('Expected the held HTTP response to belong to an installing worker');
+    }""")
+def failed_install(page):
+    # The failed UI alone can still describe an earlier registration. Observe
+    # THIS worker reaching its terminal state before starting the next attempt.
+    page.wait_for_function('window.coldStressWorker?.state==="redundant"',timeout=60000)
+    page.locator('[data-pwa-status][data-pwa-update-state="failed"], [data-pwa-status][data-pwa-update-state="error"]').wait_for()
+    assert not page.evaluate('!!navigator.serviceWorker.controller')
 def damage(page,corrupt=None,missing=()):
     page.evaluate("""async ({name,corrupt,missing})=>{
         const cache=await caches.open(name);
@@ -125,27 +141,32 @@ try:
                 current.on('pageerror',lambda error:errors.append(str(error)))
                 return current
             try:
-                server.release='old';server.modes={};server.requests=[]
+                server.release='old';server.modes={};server.requests=[];server.responses=[]
+                result['stage']='interrupted-cold-install'
                 gate=hold(assets[0],cut=True)
                 context=browser.new_context(**p.devices[device]);page=opened()
                 page.goto(URL,wait_until='domcontentloaded');profile(page)
                 assert gate['started'].wait(timeout=10),'Cold installer did not request its pinned asset'
+                capture_install(page)
                 context.set_offline(True);gate['release'].set()
-                page.locator('[data-pwa-status][data-pwa-update-state="failed"], [data-pwa-status][data-pwa-update-state="error"]').wait_for()
-                assert not page.evaluate('!!navigator.serviceWorker.controller')
+                failed_install(page)
                 assert page.locator('[data-pwa-offline]').get_attribute('data-pwa-ready')!='true'
                 passed(label+': interrupted cold install never activates or claims readiness')
 
-                context.set_offline(False);server.modes={assets[0]:{'kind':'wrong'}}
+                result['stage']='wrong-byte-cold-install'
+                context.set_offline(False);server.modes={};gate=hold(assets[0],wrong=True)
                 page.reload(wait_until='domcontentloaded');profile(page)
-                page.locator('[data-pwa-status][data-pwa-update-state="failed"], [data-pwa-status][data-pwa-update-state="error"]').wait_for()
-                assert not page.evaluate('!!navigator.serviceWorker.controller')
+                assert gate['started'].wait(timeout=10),'A distinct wrong-byte installation was not requested'
+                capture_install(page);gate['release'].set();failed_install(page)
+                assert any(row['resource']==assets[0] and row['wrong'] for row in server.responses),'Wrong-byte response was not actually served'
                 assert page.locator('[data-pwa-offline]').get_attribute('data-pwa-ready')!='true'
                 passed(label+': same-length wrong bytes cannot complete an initial install')
 
+                result['stage']='healthy-cold-install-retry'
                 server.modes={};page.reload(wait_until='domcontentloaded');profile(page);ready(page,'true')
                 assert shell(page)['ready'] is True
                 passed(label+': ordinary reopen recovers interrupted installation with pinned bytes')
+                result['stage']='repair-connectivity-and-update-stress'
                 # Preserve a genuinely saved preference and separate unsaved fields
                 # while the following cases manipulate only static worker files.
                 page.locator('#profile [name=name]').fill('Synthetic offline stress')
@@ -287,10 +308,23 @@ try:
                 assert stored(page)==expected and page.evaluate('window.STRIDE_APP_VERSION')=='2'*40
                 assert not errors,errors
                 passed(label+': promoted release reloads offline with saved data and no JavaScript errors')
-                result.update(status='passed',checks=len(report['checks'])-start_count,connectivity_cycles=6)
+                result.update(status='passed',stage='complete',checks=len(report['checks'])-start_count,connectivity_cycles=6)
             except BaseException as error:
-                result['error']=str(error);OUT.mkdir(exist_ok=True)
+                result['error']=str(error);result['error_type']=type(error).__name__
+                result['fixture_responses']=server.responses[-80:];OUT.mkdir(exist_ok=True)
                 if page and not page.is_closed():
+                    try:
+                        result['browser_state']=page.evaluate("""async()=>{
+                            const state=worker=>worker?{state:worker.state,script:worker.scriptURL}:null;
+                            const registrations=await navigator.serviceWorker.getRegistrations();
+                            return {online:navigator.onLine,controller:state(navigator.serviceWorker.controller),
+                                captured_failed_worker:state(window.coldStressWorker),cache_names:await caches.keys(),
+                                status:document.querySelector('[data-pwa-status]')?.textContent,
+                                update_state:document.querySelector('[data-pwa-status]')?.dataset.pwaUpdateState,
+                                readiness:document.querySelector('[data-pwa-offline]')?.dataset.pwaReady,
+                                registrations:registrations.map(r=>({scope:r.scope,active:state(r.active),waiting:state(r.waiting),installing:state(r.installing)}))};
+                        }""")
+                    except Exception as diagnostic_error:result['diagnostic_error']=str(diagnostic_error)
                     try:page.screenshot(path=str(OUT/f'pwa-stress-{engine}-failure.png'),full_page=True)
                     except Exception:pass
                 raise

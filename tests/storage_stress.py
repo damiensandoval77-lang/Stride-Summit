@@ -165,8 +165,8 @@ async def feedback(page):
     return await page.evaluate("pattern => new RegExp(pattern,'i').test(__storageStress.notices.join(' ')+' '+(document.querySelector('#app h1')?.textContent||''))", FEEDBACK)
 
 
-async def wait_feedback(page):
-    await page.wait_for_function("pattern => new RegExp(pattern,'i').test(__storageStress.notices.join(' ')+' '+(document.querySelector('#app h1')?.textContent||''))", arg=FEEDBACK)
+async def wait_feedback(page, *, polling="raf"):
+    await page.wait_for_function("pattern => new RegExp(pattern,'i').test(__storageStress.notices.join(' ')+' '+(document.querySelector('#app h1')?.textContent||''))", arg=FEEDBACK, polling=polling)
 
 
 async def wait_saved(page, expression):
@@ -248,6 +248,29 @@ class Harness:
             assert commit == EXPECTED_SHA, f"Expected {EXPECTED_SHA}, got {commit}"
         return page
 
+    async def race_diagnostics(self, pages):
+        """Keep evidence when a browser waiter fails; never replace assertions."""
+        windows = []
+        for page in pages:
+            try:
+                windows.append(await asyncio.wait_for(page.evaluate("""() => ({
+                  visibility:document.visibilityState,
+                  heading:document.querySelector('#app h1')?.textContent || '',
+                  toast:document.querySelector('#toast')?.textContent || '',
+                  notices:__storageStress.notices,
+                  native_writes:__storageStress.writes,
+                  lock_gate:__storageStress.lockGate || null,
+                  storage_conflict:storageConflict,
+                  mutation_version:localMutationVersion,
+                  transaction_active:localTransaction !== null,
+                  guided,
+                  live_timer:enduranceTimer,
+                  durable_timer:JSON.parse(localStorage.getItem('stride-endurance-timer-v1') || 'null')
+                })"""), timeout=2))
+            except Exception as error:
+                windows.append({"diagnostic_error":type(error).__name__+": "+(str(error) or repr(error))})
+        return windows
+
     async def race(self, first, first_action, contenders, key, observe=None):
         use_lock_gate = self.label == "webkit"
         barrier = None
@@ -306,10 +329,17 @@ class Harness:
             assert not await first.evaluate("__storageStress.lockGate.timedOut"), "WebKit lock barrier timed out"
         else:
             assert not barrier.errors, barrier.errors
-        self.record["race_stage"] = "waiting-for-durable-result-and-conflict-feedback"
-        await first.wait_for_function("__storageStress.writes.length>0")
-        for page, _, _ in contenders:
-            await wait_feedback(page)
+        # These pages intentionally contend while another tab is foregrounded.
+        # WebKit may suspend background animation frames, so poll the unchanged
+        # predicates on a bounded interval rather than depending on repainting.
+        try:
+            self.record["race_stage"] = "waiting-for-first-durable-write"
+            await first.wait_for_function("__storageStress.writes.length>0", polling=100)
+            for index, (page, _, _) in enumerate(contenders, start=1):
+                self.record["race_stage"] = f"waiting-for-contender-{index}-conflict-feedback"
+                await wait_feedback(page, polling=100)
+        finally:
+            self.record["race_final_windows"] = await self.race_diagnostics(pages)
         self.record["race_stage"] = "complete"
         return traces, observed
 

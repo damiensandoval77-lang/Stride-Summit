@@ -31,6 +31,8 @@ jobs:
         run: node tests/cloud_transport_test.mjs
       - name: Stress cloud concurrency and interrupted responses
         run: node tests/cloud_stress.mjs
+      - name: Verify offline install lifecycle ordering
+        run: node tests/pwa_state_test.mjs
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium webkit
         id: browser_engines

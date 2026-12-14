@@ -17,7 +17,7 @@
   };
   const seenRegistrations = new WeakSet();
   const seenWorkers = new WeakSet();
-  let installPrompt = null, probePromise = null, probeSequence = 0, lastProbe = 0, updateInFlight = false;
+  let installPrompt = null, probePromise = null, probeSequence = 0, lastProbe = 0, updateInFlight = false, latestInstaller = null;
   const standaloneMedia = window.matchMedia?.('(display-mode: standalone)');
   const minimalMedia = window.matchMedia?.('(display-mode: minimal-ui)');
   const isStandalone = () => navigator.standalone === true || !!standaloneMedia?.matches || !!minimalMedia?.matches;
@@ -166,9 +166,15 @@
   }
 
   function watchWorker(worker) {
-    if (!worker || seenWorkers.has(worker)) return;
+    if (!worker) return;
+    if (worker === state.registration?.installing || (!state.registration?.installing && worker === state.registration?.waiting)) latestInstaller = worker;
+    if (seenWorkers.has(worker)) return;
     seenWorkers.add(worker);
     const changed = () => {
+      // A failed older attempt can dispatch its terminal event after a newer
+      // installer has been observed. Retain the latest installer's identity when
+      // the browser removes a failed installer but keeps an older active worker.
+      if (latestInstaller && worker !== latestInstaller) return;
       if (worker.state === 'installing') { state.setup = 'registered'; state.update = 'installing'; }
       if (worker.state === 'installed') state.update = hasWaiting() ? 'waiting' : 'installing';
       if (worker.state === 'activated') { state.update = 'idle'; probeShell(true); }

@@ -68,6 +68,7 @@ python3 tests/browser_test.py
 python3 tests/cloud_browser.py
 node tests/cloud_transport_test.mjs
 node tests/cloud_stress.mjs
+node tests/pwa_state_test.mjs
 python3 tests/storage_stress.py
 python3 tests/volume_stress.py
 python3 tests/pwa_stress.py
