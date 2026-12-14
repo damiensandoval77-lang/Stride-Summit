@@ -17,7 +17,7 @@
   };
   const seenRegistrations = new WeakSet();
   const seenWorkers = new WeakSet();
-  let installPrompt = null, probePromise = null, probeSequence = 0, lastProbe = 0;
+  let installPrompt = null, probePromise = null, probeSequence = 0, lastProbe = 0, updateInFlight = false;
   const standaloneMedia = window.matchMedia?.('(display-mode: standalone)');
   const minimalMedia = window.matchMedia?.('(display-mode: minimal-ui)');
   const isStandalone = () => navigator.standalone === true || !!standaloneMedia?.matches || !!minimalMedia?.matches;
@@ -35,7 +35,7 @@
       failed: 'Offline setup failed. Finish and save any workout, then reopen while online to retry.',
       waiting: waitingText,
       checking: 'Checking for updates…',
-      repairing: 'Repairing missing offline files for this version… Keep the app open.',
+      repairing: 'Repairing offline files for this version… Keep the app open.',
       'repair-error': 'Offline files could not be repaired for this version. Stay online and try again. If an update is ready, save your workout before closing and reopening the app.',
       installing: state.registration?.active ? 'Downloading an update. Keep the app open until it is ready.' : 'Saving the app for offline use. Keep this page open.',
       checked: 'Update check finished. No update is waiting.',
@@ -65,7 +65,7 @@
       offline: offlineMessages[state.cache] || offlineMessages.unknown,
       ready: state.cache === 'ready' ? 'true' : ['pending','activating','incomplete','unavailable'].includes(state.cache) ? 'false' : 'unknown',
       network: state.online ? 'Browser connection: online. This does not guarantee server availability.' : 'Browser connection: offline. Cloud sync and update checks need a connection.',
-      canCheck: !!state.registration && !['checking','repairing'].includes(state.update),
+      canCheck: !!state.registration && !updateInFlight,
       canInstall: !!installPrompt && !isStandalone() && state.install !== 'prompting',
       installText,
     };
@@ -148,7 +148,7 @@
   }
 
   function probeShell(force = false) {
-    if (!state.registration || (probePromise && !force) || (!force && Date.now() - lastProbe < 2000)) return;
+    if (!state.registration || updateInFlight || (probePromise && !force) || (!force && Date.now() - lastProbe < 2000)) return;
     const active = state.registration.active;
     if (!active) { state.cache = state.setup === 'failed' ? 'unavailable' : 'pending'; paint(); return; }
     const sequence = ++probeSequence;
@@ -199,9 +199,14 @@
   }
 
   async function checkForUpdates() {
-    if (!state.registration || ['checking','repairing'].includes(state.update)) return;
+    if (!state.registration || updateInFlight) return;
     state.online = navigator.onLine !== false;
     if (!state.online) { state.update = 'offline'; paint(); probeShell(true); return; }
+    // A reply from an earlier health probe must not replace the explicit
+    // check's newer observation while a repair is still in progress.
+    updateInFlight = true;
+    probeSequence++;
+    probePromise = null;
     state.update = 'checking';
     paint();
     try {
@@ -229,6 +234,7 @@
         }
       }
     } catch { state.update = navigator.onLine === false ? 'offline' : 'error'; }
+    finally { updateInFlight = false; }
     paint();
     probeShell(true);
   }

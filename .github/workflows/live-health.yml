@@ -8,7 +8,7 @@ permissions:
 jobs:
   live:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     env:
       EXPECTED_RELEASE_SHA: ${{ github.sha }}
     steps:
@@ -29,6 +29,16 @@ jobs:
       - name: Check live audit regressions independently
         if: ${{ !cancelled() }}
         run: python tests/audit_regressions.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
+      - name: Stress live local storage and concurrent windows independently
+        if: ${{ !cancelled() }}
+        run: python tests/storage_stress.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
+      - name: Stress live large histories independently
+        if: ${{ !cancelled() }}
+        run: python tests/volume_stress.py
         env:
           SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
       - name: Check live offline and encrypted transfer independently

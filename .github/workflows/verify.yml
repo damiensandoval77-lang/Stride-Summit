@@ -29,17 +29,25 @@ jobs:
       - run: python scripts/build_assets.py
       - name: Verify cloud request deadlines through response bodies
         run: node tests/cloud_transport_test.mjs
+      - name: Stress cloud concurrency and interrupted responses
+        run: node tests/cloud_stress.mjs
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium webkit
       - run: python tests/browser_test.py
       - run: python tests/cloud_browser.py
       - name: Verify independent audit regressions
         run: python tests/audit_regressions.py
+      - name: Stress simultaneous local writes and failed saves
+        run: python tests/storage_stress.py
+      - name: Stress large histories and encrypted backup boundaries
+        run: python tests/volume_stress.py
       - run: python tests/offline_browser.py
       - name: Verify cached app upgrades without losing workouts
         run: python tests/service_worker_upgrade.py
       - name: Verify install guidance and offline readiness
         run: python tests/pwa_browser.py
+      - name: Stress offline integrity and update recovery
+        run: python tests/pwa_stress.py
       - run: python tests/beta_restore.py --local
       - run: python tests/program_matrix.py
       - run: python tests/hosted_api.py
@@ -115,7 +123,7 @@ jobs:
   live:
     needs: deploy
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     env:
       EXPECTED_RELEASE_SHA: ${{ github.sha }}
     steps:
@@ -136,6 +144,16 @@ jobs:
       - name: Check live audit regressions independently
         if: ${{ !cancelled() }}
         run: python tests/audit_regressions.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
+      - name: Stress live local storage and concurrent windows independently
+        if: ${{ !cancelled() }}
+        run: python tests/storage_stress.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
+      - name: Stress live large histories independently
+        if: ${{ !cancelled() }}
+        run: python tests/volume_stress.py
         env:
           SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
       - name: Check live offline and encrypted transfer independently

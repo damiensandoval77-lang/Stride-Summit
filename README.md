@@ -67,6 +67,10 @@ python3 -m playwright install chromium webkit
 python3 tests/browser_test.py
 python3 tests/cloud_browser.py
 node tests/cloud_transport_test.mjs
+node tests/cloud_stress.mjs
+python3 tests/storage_stress.py
+python3 tests/volume_stress.py
+python3 tests/pwa_stress.py
 python3 tests/audit_regressions.py
 python3 tests/offline_browser.py
 python3 tests/beta_restore.py --local
@@ -76,13 +80,13 @@ npm install --prefix .audit --no-save --ignore-scripts axe-core@4.10.3
 python3 tests/accessibility.py
 ```
 
-Post-deployment checks run `tests/live_smoke.py`, `tests/audit_regressions.py` and `tests/beta_restore.py` against HTTPS production. The production-health workflow repeats production checks every six hours. Retain the production run, release identity and results together.
+Post-deployment checks run `tests/live_smoke.py`, `tests/audit_regressions.py`, `tests/storage_stress.py`, `tests/volume_stress.py` and `tests/beta_restore.py` against HTTPS production. The production-health workflow repeats production checks every six hours. Retain the production run, release identity and results together.
 
 `tests/cloud_browser.py` uses a controlled synthetic service to exercise client behavior. `tests/security_rls.sql` tests database policies with test roles. `tests/hosted_api.py` checks the configured public service within its stated scope. These do not establish real email delivery, confirmed-account recovery, two authenticated account isolation or physical-device transfer.
 
 ## Data and backup behavior
 
-Local profile, plans, completed logs, recovery check-ins, food preferences, groceries, optional measurements and compressed photos use browser `localStorage`. Strength drafts and endurance timers have separate local keys. **The app does not encrypt local browser storage.** An unlocked shared browser profile can expose that information. A stale-window guard prevents known old tabs from silently overwriting newer local data; it is not an atomic synchronization system.
+Local profile, plans, completed logs, recovery check-ins, food preferences, groceries, optional measurements and compressed photos use browser `localStorage`. Strength drafts and endurance timers have separate local keys. **The app does not encrypt local browser storage.** An unlocked shared browser profile can expose that information. Updated windows use a short exclusive Web Lock around local mutations, then recheck saved state before writing. Stale windows must reload; histories are not automatically merged. Failed writes roll back the attempted change and preserve entered form values. This cooperative lock does not make separate localStorage keys a crash-atomic database transaction.
 
 Encrypted snapshots use Web Crypto AES-256-GCM with a random 96-bit IV and PBKDF2-SHA-256 with 600,000 iterations and a random 128-bit salt. Backup passphrases are 12–256 characters, are not saved by the app and cannot be recovered by it. Account password recovery does not recover a backup passphrase. Decryption and schema validation must succeed before replacement is offered.
 

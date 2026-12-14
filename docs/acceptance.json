@@ -226,6 +226,8 @@
       "release-identity.json",
       "live-browser.json",
       "audit-regressions.json",
+      "storage-stress.json",
+      "volume-stress.json",
       "offline-backup-production.json"
     ],
     "acceptance_rules": [
