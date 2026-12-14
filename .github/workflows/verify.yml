@@ -44,6 +44,15 @@ jobs:
       - name: Verify independent audit regressions
         if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
         run: python tests/audit_regressions.py
+      - name: Exercise interrupted workouts and history details
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
+        run: python tests/training_edges.py
+      - name: Check measurement corrections and chart ranges
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
+        run: python tests/progress_edges.py
+      - name: Keep recipe details usable during meal changes
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
+        run: python tests/meal_detail_edges.py
       - name: Stress simultaneous local writes and failed saves
         if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
         run: python tests/storage_stress.py
@@ -162,6 +171,21 @@ jobs:
       - name: Check live audit regressions independently
         if: ${{ !cancelled() }}
         run: python tests/audit_regressions.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
+      - name: Check live interrupted-workout and history details
+        if: ${{ !cancelled() }}
+        run: python tests/training_edges.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
+      - name: Check live measurement correction and chart ranges
+        if: ${{ !cancelled() }}
+        run: python tests/progress_edges.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
+      - name: Check live recipe disclosure and input continuity
+        if: ${{ !cancelled() }}
+        run: python tests/meal_detail_edges.py
         env:
           SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
       - name: Stress live local storage and concurrent windows independently

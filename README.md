@@ -12,7 +12,7 @@ A mobile web application for educational strength, running, climbing and meal pl
 | Strength | One movement and set at a time, 18 guides, equipment-aware substitutions, optional suggested loads, skippable rest timer, partial-session saving and a durable on-device draft. Actual performance is entered by the user. |
 | Running and climbing | Guided warm-up/work/recovery/cool-down blocks, optional timer, pause/resume, on-device recovery and explicit confirmation of actual results. Beginner limits and recovery adjustments are product rules awaiting independent review. |
 | Meals | Forty-four meal ideas and twelve optional snacks, dietary preferences, ingredient exclusions, swaps, pantry/preparation/budget sorting, two-night preparation, adjustable portions and grocery quantities. Favorites, pinned meal slots and guidance tied to the actual training calendar. No food diary or calorie target. |
-| Progress | Sport-specific comparisons, history, weekly recap, optional measurements and an on-device photo journal. Incomparable results do not become invented improvement percentages. |
+| Progress | Sport-specific comparisons, history, weekly recap, optional measurements with individual correction/removal and an on-device photo journal. Incomparable results do not become invented improvement percentages. |
 | Backup | Encrypted JSON export and validated restore, including saved workouts, plans, preferences, meals and photos. Plain JSON remains available with a privacy warning. |
 | Offline | Versioned app shell and locally served movement assets. Training and draft recovery can work after a successful online load; cloud operations need a connection. |
 | Cloud pilot | A separate Supabase project for optional account access and explicit encrypted snapshot transfer. Account creation is hidden in the app; the Auth service signup policy is a separate acceptance requirement. This is not automatic merging or continuous device synchronization. |
@@ -37,6 +37,7 @@ Use the release evidence below to confirm which revision is verified live; repos
 
 Automated test success does not close physical-device, professional-review or commercial-policy gates. The acceptance register uses evidence and statuses instead of estimated maturity percentages.
 
+- [Whole-app detail and stress audit](docs/WHOLE_APP_AUDIT_2026-12-14.md)
 - [Release gates and evidence register](docs/RELEASE_GATES.md)
 - [Physical-phone and transfer test script](docs/BETA_TEST.md)
 - [Invite-only beta procedure and feedback form](docs/INVITE_BETA.md)
@@ -76,6 +77,9 @@ python3 tests/storage_stress.py
 python3 tests/volume_stress.py
 python3 tests/pwa_stress.py
 python3 tests/audit_regressions.py
+python3 tests/training_edges.py
+python3 tests/progress_edges.py
+python3 tests/meal_detail_edges.py
 python3 tests/offline_browser.py
 python3 tests/beta_restore.py --local
 python3 tests/program_matrix.py
@@ -84,7 +88,7 @@ npm install --prefix .audit --no-save --ignore-scripts axe-core@4.10.3
 python3 tests/accessibility.py
 ```
 
-Post-deployment checks run `tests/live_smoke.py`, `tests/audit_regressions.py`, `tests/storage_stress.py`, `tests/volume_stress.py` and `tests/beta_restore.py` against HTTPS production. The production-health workflow repeats production checks every six hours. Retain the production run, release identity and results together.
+Post-deployment checks run `tests/live_smoke.py`, `tests/audit_regressions.py`, `tests/training_edges.py`, `tests/progress_edges.py`, `tests/meal_detail_edges.py`, `tests/storage_stress.py`, `tests/volume_stress.py` and `tests/beta_restore.py` against HTTPS production. The production-health workflow repeats production checks every six hours. Retain the production run, release identity and results together.
 
 `tests/cloud_browser.py` uses a controlled synthetic service to exercise client behavior. `tests/security_rls.sql` tests database policies with test roles. `tests/hosted_api.py` checks the configured public service within its stated scope. These do not establish real email delivery, confirmed-account recovery, two authenticated account isolation or physical-device transfer.
 

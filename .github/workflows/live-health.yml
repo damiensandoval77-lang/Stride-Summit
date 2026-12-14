@@ -31,6 +31,21 @@ jobs:
         run: python tests/audit_regressions.py
         env:
           SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
+      - name: Check live interrupted-workout and history details
+        if: ${{ !cancelled() }}
+        run: python tests/training_edges.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
+      - name: Check live measurement correction and chart ranges
+        if: ${{ !cancelled() }}
+        run: python tests/progress_edges.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
+      - name: Check live recipe disclosure and input continuity
+        if: ${{ !cancelled() }}
+        run: python tests/meal_detail_edges.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
       - name: Stress live local storage and concurrent windows independently
         if: ${{ !cancelled() }}
         run: python tests/storage_stress.py
