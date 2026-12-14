@@ -715,7 +715,8 @@ def main():
                         def dismiss_dialog(dialog, target=case_report):
                             target["dialogs"].append(dialog.message)
                             meal_confirmation = case.__name__.startswith("meal_") and dialog.message.startswith((
-                                "Replace this weekly menu?", "Replace your shopping list with the current weekly menu?",
+                                "Replace this weekly menu?", "Regenerate the unpinned meals?",
+                                "Replace your shopping list with the current weekly menu?",
                                 "Remove this item?", "Use this dinner tomorrow too?", "Replace all local data with this backup?"))
                             if meal_confirmation:
                                 dialog.accept()
