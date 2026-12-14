@@ -343,16 +343,19 @@ class Harness:
             await first.evaluate("gate=>__storageStress.gate=gate", {"key": key, "url": barrier.url, "used": False})
         tasks = [asyncio.create_task(first_action())]
         observed = None
+        primary_error = None
         try:
             self.record["race_stage"] = "waiting-for-first-writer-barrier"
             if use_lock_gate:
-                await first.wait_for_function("__storageStress.lockGate.entered", timeout=6000)
+                # This is a lock-state observation, not a rendering condition.
+                # A background WebKit page may not deliver animation frames.
+                await first.wait_for_function("__storageStress.lockGate.entered", polling=100, timeout=6000)
             else:
                 await asyncio.wait_for(barrier.entered.wait(), timeout=6)
             self.record["race_stage"] = "dispatching-competing-actions"
             for page, action, signal in contenders:
                 tasks.append(asyncio.create_task(action()))
-                await page.wait_for_function("signal => (__storageStress[signal.group][signal.name]||0)>=1", arg=signal, timeout=4000)
+                await page.wait_for_function("signal => (__storageStress[signal.group][signal.name]||0)>=1", arg=signal, polling=100, timeout=4000)
             if use_lock_gate:
                 self.record["race_stage"] = "waiting-for-native-lock-queue"
                 queue = await first.evaluate("""async expected => {
@@ -374,12 +377,23 @@ class Harness:
             self.record["contender_native_writes_before_release"] = traces
             if observe:
                 observed = await observe()
-        finally:
+        except BaseException as error:
+            primary_error = error
+            self.record["race_primary_error"] = type(error).__name__ + ": " + (str(error) or repr(error))
             if use_lock_gate:
-                await first.evaluate("()=>__storageStress.releaseLockGate?.()")
-            else:
-                barrier.release.set()
-            await asyncio.wait_for(asyncio.gather(*tasks), timeout=12)
+                self.record["race_windows_before_release"] = await self.race_diagnostics(pages)
+            raise
+        finally:
+            try:
+                if use_lock_gate:
+                    await first.evaluate("()=>__storageStress.releaseLockGate?.()")
+                else:
+                    barrier.release.set()
+                await asyncio.wait_for(asyncio.gather(*tasks), timeout=12)
+            except BaseException as error:
+                if primary_error is None:
+                    raise
+                self.record["race_cleanup_error"] = type(error).__name__ + ": " + (str(error) or repr(error))
         if use_lock_gate:
             assert not await first.evaluate("__storageStress.lockGate.timedOut"), "WebKit lock barrier timed out"
         else:
@@ -718,6 +732,9 @@ async def run(url, report):
                     except Exception as error:
                         record["error_type"] = type(error).__name__
                         record["error"] = str(error) or repr(error)
+                        # Include early barrier/cleanup failures as well as the
+                        # post-release waiters; diagnostics never replace checks.
+                        record["failure_windows"] = await harness.race_diagnostics(context.pages)
                         failures.append(engine+": "+case.__name__+": "+record["error_type"]+": "+record["error"])
                         print("FAIL "+failures[-1],flush=True)
                     finally:
