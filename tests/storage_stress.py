@@ -3,7 +3,9 @@
 No accounts, remote writes, traffic generation, or real user data. At most three
 windows contend over synthetic browser-local records. SITE_URL selects the live
 app; otherwise an isolated local HTTP fixture is used. Service workers are
-blocked here so the intercepted write barrier never becomes a network request.
+blocked here so Chromium's intercepted write barrier never becomes a network
+request. WebKit uses an asynchronous gate after acquisition of the real app
+Web Lock, keeping its renderer responsive while competing windows queue saves.
 This suite does not establish power-loss atomicity across localStorage keys.
 """
 
@@ -77,6 +79,42 @@ PROBE = r"""(() => {
     }).observe(toast, {childList:true,subtree:true,characterData:true});
   });
 })();"""
+
+
+# WebKit's synchronous XHR interception can stall its automation process before
+# a route event reaches Playwright. This gate instead holds the browser's real
+# acquired lock; it does not substitute a mock lock, alter Storage semantics, or
+# serialize the competing UI actions in Python. All native writes remain traced
+# by PROBE. The test also requires the other windows to appear in the native
+# lock manager's pending queue before releasing this holder.
+LOCK_BARRIER = r"""() => {
+  const manager = navigator.locks;
+  if (typeof manager?.request !== 'function' || typeof manager?.query !== 'function')
+    throw Error('Real Web Locks are required for WebKit contention testing');
+  const request = manager.request.bind(manager);
+  const state = window.__storageStress;
+  const gate = state.lockGate = {used:false,entered:false,released:false,timedOut:false};
+  manager.request = function(name, options, callback) {
+    if (name !== 'stride-summit-local-write-v1' || gate.used)
+      return request(name, options, callback);
+    gate.used = true;
+    return request(name, options, async lock => {
+      gate.entered = true;
+      await new Promise((resolve, reject) => {
+        const deadline = setTimeout(() => {
+          gate.timedOut = true;
+          reject(Error('WebKit acquired-lock barrier was not released'));
+        }, 8000);
+        state.releaseLockGate = () => {
+          clearTimeout(deadline);
+          gate.released = true;
+          resolve();
+        };
+      });
+      return callback(lock);
+    });
+  };
+}"""
 
 
 async def reveal(locator):
@@ -211,30 +249,68 @@ class Harness:
         return page
 
     async def race(self, first, first_action, contenders, key, observe=None):
-        barrier = Barrier(self.context, self.url)
-        await self.context.route("**/__stride_storage_stress_barrier__*", barrier.route)
+        use_lock_gate = self.label == "webkit"
+        barrier = None
+        self.record["barrier_mechanism"] = ("native-web-lock-acquired-before-mutation" if use_lock_gate
+                                            else "native-storage-write-synchronous-xhr")
+        self.record["race_stage"] = "arming"
         pages = [first] + [page for page, _, _ in contenders]
         for page in pages:
             await page.evaluate("()=>{__storageStress.writes=[];__storageStress.notices=[];__storageStress.submits={};__storageStress.actions={}}")
-        await first.evaluate("gate=>__storageStress.gate=gate", {"key": key, "url": barrier.url, "used": False})
+        if use_lock_gate:
+            await first.evaluate(LOCK_BARRIER)
+        else:
+            barrier = Barrier(self.context, self.url)
+            await self.context.route("**/__stride_storage_stress_barrier__*", barrier.route)
+            await first.evaluate("gate=>__storageStress.gate=gate", {"key": key, "url": barrier.url, "used": False})
         tasks = [asyncio.create_task(first_action())]
         observed = None
         try:
-            await asyncio.wait_for(barrier.entered.wait(), timeout=6)
+            self.record["race_stage"] = "waiting-for-first-writer-barrier"
+            if use_lock_gate:
+                await first.wait_for_function("__storageStress.lockGate.entered", timeout=6000)
+            else:
+                await asyncio.wait_for(barrier.entered.wait(), timeout=6)
+            self.record["race_stage"] = "dispatching-competing-actions"
             for page, action, signal in contenders:
                 tasks.append(asyncio.create_task(action()))
                 await page.wait_for_function("signal => (__storageStress[signal.group][signal.name]||0)>=1", arg=signal, timeout=4000)
+            if use_lock_gate:
+                self.record["race_stage"] = "waiting-for-native-lock-queue"
+                queue = await first.evaluate("""async expected => {
+                  const app = entry => entry.name === 'stride-summit-local-write-v1';
+                  const deadline = performance.now() + 3000;
+                  let queue;
+                  do {
+                    const locks = await navigator.locks.query();
+                    queue = {held:locks.held.filter(app).length,pending:locks.pending.filter(app).length};
+                    if (queue.held === 1 && queue.pending === expected) return queue;
+                  } while (performance.now() < deadline);
+                  return queue;
+                }""", len(contenders))
+                self.record["native_lock_queue_before_release"] = queue
+                assert queue == {"held":1,"pending":len(contenders)}, "Competing UI actions did not overlap in the native lock queue"
+                assert not await first.evaluate("__storageStress.writes"), "The first writer escaped its acquired-lock barrier"
+            self.record["race_stage"] = "inspecting-writes-before-release"
             traces = [await page.evaluate("__storageStress.writes.slice()") for page, _, _ in contenders]
             self.record["contender_native_writes_before_release"] = traces
             if observe:
                 observed = await observe()
         finally:
-            barrier.release.set()
+            if use_lock_gate:
+                await first.evaluate("()=>__storageStress.releaseLockGate?.()")
+            else:
+                barrier.release.set()
             await asyncio.wait_for(asyncio.gather(*tasks), timeout=12)
-        assert not barrier.errors, barrier.errors
+        if use_lock_gate:
+            assert not await first.evaluate("__storageStress.lockGate.timedOut"), "WebKit lock barrier timed out"
+        else:
+            assert not barrier.errors, barrier.errors
+        self.record["race_stage"] = "waiting-for-durable-result-and-conflict-feedback"
         await first.wait_for_function("__storageStress.writes.length>0")
         for page, _, _ in contenders:
             await wait_feedback(page)
+        self.record["race_stage"] = "complete"
         return traces, observed
 
 
@@ -475,8 +551,9 @@ async def run(url, report):
                         assert not record["page_errors"], record["page_errors"]
                         record["status"] = "passed"
                     except Exception as error:
-                        record["error"] = str(error)
-                        failures.append(engine+": "+case.__name__+": "+str(error))
+                        record["error_type"] = type(error).__name__
+                        record["error"] = str(error) or repr(error)
+                        failures.append(engine+": "+case.__name__+": "+record["error_type"]+": "+record["error"])
                         print("FAIL "+failures[-1],flush=True)
                     finally:
                         await context.close()

@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
-from ui_helpers import reveal
+from ui_helpers import reveal, wait_local_writes
 import hashlib, json, mimetypes, os, socket, sys, threading
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -150,8 +150,10 @@ try:
                 # while the following cases manipulate only static worker files.
                 page.locator('#profile [name=name]').fill('Synthetic offline stress')
                 page.locator('#profile button[type=submit],#profile button:not([type]):not([data-action])').last.click()
+                wait_local_writes(page)
                 reveal(page.locator('#pwa-panel'));ready(page,'true')
                 expected=stored(page)
+                assert json.loads(expected.get('stride-summit-v1','{}')).get('profile',{}).get('name')=='Synthetic offline stress','The initial profile fixture was not durably saved'
                 page.locator('#profile [name=name]').fill('Unsaved first tab')
                 second=opened();second.goto(URL,wait_until='domcontentloaded');profile(second);ready(second,'true')
                 second.locator('#profile [name=name]').fill('Unsaved second tab')
@@ -173,7 +175,8 @@ try:
                 gate['release'].set();updated(page,'checked');updated(second,'checked');ready(page,'true');ready(second,'true')
                 assert all(count(name)-before[name]==1 for name in assets),'Concurrent tabs duplicated a repair download'
                 assert all(digest(page,fixtures['old']['cache'],name)==hashlib.sha256(original[name]).hexdigest() for name in assets)
-                assert stored(page)==expected
+                actual=stored(page)
+                assert actual==expected,{'changed_storage_keys':sorted(key for key in set(actual)|set(expected) if actual.get(key)!=expected.get(key))}
                 assert page.locator('#profile [name=name]').input_value()=='Unsaved first tab'
                 assert second.locator('#profile [name=name]').input_value()=='Unsaved second tab'
                 passed(label+': two concurrent tabs share one exact repair and preserve saved and unsaved data')
