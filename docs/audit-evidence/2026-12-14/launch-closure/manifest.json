@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "source_main_commit": "6388267be5a3f92960531054f14f284b49d2e85e",
+  "dedicated_application_commit": "40d856b4fbfde6e815c98e16b4845e51cb57de39",
+  "physical_devices": false,
+  "professional_approval": false,
+  "files": {
+    "docs/audit-evidence/2026-12-14/launch-closure/capacity/artifact-verification.json": {
+      "bytes": 754,
+      "sha256": "c874fa8e11a0cbd2ec230b1021140f49a8ed51821b4ec6c02f5fed919a477232"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/capacity/bounded-capacity-evidence.zip": {
+      "bytes": 16711,
+      "sha256": "93e441756c18bfef79b2ddac46b08ff0041498ed6c0aa44b6aa45c866f93d4e2"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/capacity/summary.json": {
+      "bytes": 3575,
+      "sha256": "87879a13abc245f373192f488bfb10018b6ae8c3b2d2ac49e10134d3a0904d03"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/dedicated/dedicated-origin-evidence.zip": {
+      "bytes": 9477,
+      "sha256": "9bc8068b9fa1f8f8f541be3b6b401c52e0e55ba202171d64e60db30917d50d41"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/dedicated/dedicated-release-identity.json": {
+      "bytes": 359,
+      "sha256": "bd98517ab0fac16c978e33ae86fc72a8d97de6d6a28f30225050a60733b5381d"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/dedicated/live-browser.json": {
+      "bytes": 6657,
+      "sha256": "e8b18636657b6463b0f13cc68ffc0b4200996b8bbf979eb6beaf1f471fce259e"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/dedicated/meal-detail-edges.json": {
+      "bytes": 5974,
+      "sha256": "e7e00e071cad1e3a9b2dfb0480f7fddb8816eca84bbbcd6051ce56b1d44d5878"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/dedicated/migration-source-identity.json": {
+      "bytes": 355,
+      "sha256": "a8ab898ba4247de33232182ac38f0bdfde79d460818f1b294c65e042a529fefe"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/dedicated/offline-backup-production.json": {
+      "bytes": 3338,
+      "sha256": "675f13f004c35675fb8c7194da7cfda19b25742e35f548d091a3d40e63b886cf"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/dedicated/origin-transfer-source-identity.json": {
+      "bytes": 355,
+      "sha256": "525b8628c6d6eaa38f35f2f3c28316c7e05c476db5d5c57a88044554e73f3be8"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/dedicated/origin-transfer.json": {
+      "bytes": 3748,
+      "sha256": "bc7dd707337fa6cb5fe00f15e5923747ec3dadbf90239f72addb5ebe2d872c05"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/dedicated/progress-edges.json": {
+      "bytes": 8368,
+      "sha256": "ea4d47624dfd77a75b38ce5f00fb13af13ce6dc4702e542dbbd1fcafbf96c8a3"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/dedicated/release-identity.json": {
+      "bytes": 355,
+      "sha256": "525b8628c6d6eaa38f35f2f3c28316c7e05c476db5d5c57a88044554e73f3be8"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/dedicated/training-edges.json": {
+      "bytes": 17126,
+      "sha256": "b16b890b4ee0a80830e27bb9f0de7dbc27952ff9fee9cd8860b125e88d4697c1"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/artifact-metadata.json": {
+      "bytes": 2391,
+      "sha256": "5709b76a741541ed2cac7a84af4068374ed8b719b201350ad18cb51b3caf6a70"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/audit-regressions.json": {
+      "bytes": 45141,
+      "sha256": "cf346ab41ad95cb0e1668f55af8e422659a015745ebda5aabebe8200a4e2a49f"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/live-browser.json": {
+      "bytes": 6653,
+      "sha256": "15f0f82283583995de7d739e26067e1bd65255c9a25236e8ceb807578822d0f0"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/meal-detail-edges.json": {
+      "bytes": 5970,
+      "sha256": "6d0365949f28fb6211a2acdc54728a12980754577b3e73af9fce1d14959b461a"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/offline-backup-production.json": {
+      "bytes": 3322,
+      "sha256": "a3ea17155aeca8973b2f637676bdb3620581df883f8a2e2b19d3083cd35e32c2"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/production-verification-summary.json": {
+      "bytes": 2289,
+      "sha256": "769f965a385f6e90397d30ac29f565d15a70df4b0f15e60cda9bdd639bc20afe"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/production.zip": {
+      "bytes": 17667,
+      "sha256": "7a1a31bd60d755efba4a6c551a702e6b5536d31593be9193579b35ad0041f41b"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/progress-edges.json": {
+      "bytes": 8364,
+      "sha256": "9139d6532bf6326577ecb7ea02ac2435f4f7c427e1090efe1cddf9c4c397422e"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/release-identity.json": {
+      "bytes": 355,
+      "sha256": "ad3bd6f9332743a741967b10e6693eb0061d2627463e2ec0d165513c148f421f"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/storage-stress.json": {
+      "bytes": 66704,
+      "sha256": "8c308b1f16fce336966d8d27a6d7d50f7d7d3d62a284c6675922ad6084320891"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/training-edges.json": {
+      "bytes": 17122,
+      "sha256": "10ac120dcf1612487ca5867dccd4e932bfd6b18563b3dff4d04025318799bc80"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/volume-stress.json": {
+      "bytes": 5424,
+      "sha256": "5fcc116476b904796d08af88f3b0a75eebe75724ae78a9f5b284c8104dea42fb"
+    },
+    "docs/audit-evidence/2026-12-14/launch-closure/legacy-production/workflow-jobs.json": {
+      "bytes": 13424,
+      "sha256": "39cb47e990d124da840044e2f94192b88e261093abc307521bf8371658c3b53d"
+    },
+    "docs/review-packets/stride-summit-review-40d856b4-dedicated.zip": {
+      "bytes": 206186,
+      "sha256": "56393a5dcb87ba021ace92279efeff110e61ece0917561bd672f7cd0e0519fe2"
+    }
+  }
+}

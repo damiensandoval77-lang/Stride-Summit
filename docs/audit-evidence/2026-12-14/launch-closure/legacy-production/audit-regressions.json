@@ -1,0 +1,751 @@
+{
+  "site": "https://damiensandoval77-lang.github.io/Stride-Summit/",
+  "mode": "production",
+  "status": "passed",
+  "physical_devices": false,
+  "synthetic_data_only": true,
+  "expected_commit": "6388267be5a3f92960531054f14f284b49d2e85e",
+  "clock_anchor": "2026-12-09T12:00:00Z",
+  "engines": {
+    "chromium": {
+      "device": "Pixel 7",
+      "status": "passed",
+      "cases": {
+        "calendar_order": {
+          "status": "passed",
+          "checks": [
+            "Default three-session calendar keeps remaining workouts on Wednesday and Friday",
+            "Start next follows the first pending calendar workout",
+            "Moving Wednesday to Sunday leaves Friday next and preserves the other date",
+            "Start next follows calendar chronology after a user move"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "calendar_prescribed_duration": {
+          "status": "passed",
+          "checks": [
+            "A beginner's 60-minute availability produces varied, bounded calendar sessions",
+            "The guided beginner duration matches the calendar's actual first prescription"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "marathon_guided_variety": {
+          "status": "passed",
+          "checks": [
+            "The marathon option states its foundation scope before generation",
+            "The saved marathon program shows foundation scope and does not claim race readiness",
+            "All three distinct beginner run sessions have spaced calendar dates",
+            "Calendar Start opens the exact easy prescription",
+            "The easy workout exposes its actual timed phases",
+            "Calendar Start opens the exact skill prescription",
+            "The skill workout exposes its actual timed phases",
+            "Calendar Start opens the exact long prescription",
+            "The long workout exposes its actual timed phases",
+            "The marathon week contains easy, rhythm and longer sessions with different executed work",
+            "Inspecting all marathon sessions leaves the saved program and completion history unchanged"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "running_input_preservation": {
+          "status": "passed",
+          "checks": [
+            "Actual running values survive timer start",
+            "Actual running values survive timer pause",
+            "Actual running values survive timer resume",
+            "Saved running record contains the user's actual values, not prescription defaults"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "strength_input_preservation": {
+          "status": "passed",
+          "checks": [
+            "Typed strength values survive starting movement animation",
+            "Typed strength values survive opening exercise choices",
+            "Typed strength values survive closing exercise choices",
+            "Typed strength values survive stopping movement animation",
+            "Completed set retains the entered reps, load, unit, and effort",
+            "A new exercise does not inherit unsubmitted load and effort from the prior exercise"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "strength_delete_protection": {
+          "status": "passed",
+          "checks": [
+            "Attempted plan deletion keeps the plan and exact performed-set draft",
+            "Active strength deletion returns to the resumable workout instead of orphaning sets",
+            "The protected draft remains recoverable after reload"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "timer_mutation_protection": {
+          "status": "passed",
+          "checks": [
+            "Active timer blocks advance without losing the plan, week, or timer",
+            "Blocked advance returns to the active timed workout",
+            "Active timer blocks deletePlan without losing the plan, week, or timer",
+            "Blocked deletePlan returns to the active timed workout"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "set_keyboard_focus": {
+          "status": "passed",
+          "checks": [
+            "Completing a set focuses the visible new rest or exercise heading",
+            "The next Tab continues workout controls instead of restarting at Back to My Plan"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "backup_calendar_dates": {
+          "status": "passed",
+          "checks": [
+            "Backup calendar validation: checks 2026-02-30",
+            "Backup calendar validation: checks 2026-02-29",
+            "Backup calendar validation: checks 2024-02-29",
+            "Backup calendar validation: measurements 2026-02-30",
+            "Backup calendar validation: measurements 2026-02-29",
+            "Backup calendar validation: measurements 2024-02-29"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_rotation_and_goal": {
+          "status": "passed",
+          "checks": [
+            "A generated meal week has seven different daily menus and 21 visible recipe cards",
+            "Meal navigation and reload preserve the exact saved menu and rotation",
+            "A visible recipe swap saves only the chosen meal",
+            "Changing fuel preference preserves custom meals and explains regeneration is needed",
+            "The pending fuel preference and exact custom menu survive reload",
+            "Explicit regeneration applies the selected goal and clears its pending notice",
+            "Regenerate really offers another weekly menu without fabricating meal consumption",
+            "The endurance preference also preserves the current menu until requested",
+            "Explicit endurance regeneration records the chosen preference"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Replace this weekly menu? Your meal history stays saved.",
+            "Replace this weekly menu? Your meal history stays saved.",
+            "Replace this weekly menu? Your meal history stays saved."
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_grocery_changes": {
+          "status": "passed",
+          "checks": [
+            "Deleting already-owned groceries and marking the remaining row keeps the list current",
+            "A recipe change flags a trimmed grocery list even when its sole retained row still matches",
+            "Refreshing groceries replaces stale requirements and records the new source",
+            "Changing recipe servings updates the meal amount and warns that groceries need refresh",
+            "Invalid visible recipe servings cannot change saved data: 0",
+            "Invalid visible recipe servings cannot change saved data: 9",
+            "Two-night prep explains four total recipe servings while preserving two per night",
+            "Refreshing after two-night prep includes the resulting menu without a stale warning"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Replace your shopping list with the current weekly menu? This updates all quantities and clears collected-item checkmarks.",
+            "Use this dinner tomorrow too? Cook 4 recipe servings in total, 2 for each night. Refrigerate within 2 hours (1 hour above 90\u00b0F / 32\u00b0C); if reheating, heat leftovers to 165\u00b0F / 74\u00b0C.",
+            "Replace your shopping list with the current weekly menu? This updates all quantities and clears collected-item checkmarks."
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_legacy_restore_and_exclusions": {
+          "status": "passed",
+          "checks": [
+            "A legacy menu and grocery backup restores without changing its saved records",
+            "Legacy meals stay visible with honest regeneration and grocery-refresh notices",
+            "Changing diet or exclusions clears the old menu and shopping requirements",
+            "The dairy-free vegan week retains soy-milk oats while excluding dairy recipes",
+            "Plural and compound ingredient exclusions apply to the menu and optional snacks"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Replace all local data with this backup? Export current data first if needed."
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_favorites_and_pins": {
+          "status": "passed",
+          "checks": [
+            "The expanded recipe library exposes all 44 meals through a visible disclosure",
+            "Saving a library favorite keeps keyboard focus on that exact recipe control",
+            "Removing the last visible favorite moves focus to the active Favorites filter",
+            "Saving favorites creates an accessible shortlist without changing the menu",
+            "The Favorites swap mode shows only saved compatible breakfast alternatives",
+            "Pin controls save the exact day and meal slot with a pressed state",
+            "Explicit regeneration keeps pinned slots while offering different unpinned meals",
+            "An explicit swap updates the pinned recipe in the same slot",
+            "The replaced pinned recipe survives another regeneration",
+            "Two-night preparation explains and preserves a different pinned dinner",
+            "Unpinning explicitly allows the next dinner to use the two-night recipe",
+            "Menu customizations, favorites, pins and grocery requirements survive reload exactly",
+            "A diet change clears incompatible menus and pins while retaining filtered favorites",
+            "Ingredient exclusions also filter saved favorites without deleting the user's shortlist"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Regenerate the unpinned meals? Pinned meals stay in place. Your meal history stays saved.",
+            "Regenerate the unpinned meals? Pinned meals stay in place. Your meal history stays saved.",
+            "Use this dinner tomorrow too? Cook 2 recipe servings in total, 1 for each night. Refrigerate within 2 hours (1 hour above 90\u00b0F / 32\u00b0C); if reheating, heat leftovers to 165\u00b0F / 74\u00b0C.",
+            "Use this dinner tomorrow too? Cook 2 recipe servings in total, 1 for each night. Refrigerate within 2 hours (1 hour above 90\u00b0F / 32\u00b0C); if reheating, heat leftovers to 165\u00b0F / 74\u00b0C."
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_training_day_context": {
+          "status": "passed",
+          "checks": [
+            "Every meal day has its own accessible training context",
+            "The meal day shows its actual scheduled run role: 0",
+            "The meal day shows its actual scheduled run role: 1",
+            "The meal day shows its actual scheduled run role: 2",
+            "A genuine rest day's meal guidance does not borrow the next scheduled run",
+            "Training-day guidance exposes HTTPS sources and optional preparation and recovery advice",
+            "Moving a workout updates the correct two meal-day panels without replacing meals",
+            "The saved calendar move and its exact meal-day guidance survive reload"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_keyboard_controls": {
+          "status": "passed",
+          "checks": [
+            "A space-separated ingredient search finds the saved recipe's hyphenated whole-wheat ingredient",
+            "Enter submits a recipe search without losing the focused input or changing saved meals",
+            "Tab after a recipe search continues to its submit control",
+            "Clearing a search retains Favorites, dietary preferences, saved records and input focus",
+            "A keyboard meal choice returns focus to the same slot's Swap control and changes only that meal",
+            "Tab after a meal choice continues with that day's next control",
+            "Enter ranks pantry choices while retaining the entered text, input focus and saved records",
+            "Repeating a pantry word does not inflate the displayed match count",
+            "Tab after pantry ranking continues to its submit control"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        }
+      }
+    },
+    "webkit": {
+      "device": "iPhone 13",
+      "status": "passed",
+      "cases": {
+        "calendar_order": {
+          "status": "passed",
+          "checks": [
+            "Default three-session calendar keeps remaining workouts on Wednesday and Friday",
+            "Start next follows the first pending calendar workout",
+            "Moving Wednesday to Sunday leaves Friday next and preserves the other date",
+            "Start next follows calendar chronology after a user move"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "calendar_prescribed_duration": {
+          "status": "passed",
+          "checks": [
+            "A beginner's 60-minute availability produces varied, bounded calendar sessions",
+            "The guided beginner duration matches the calendar's actual first prescription"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "marathon_guided_variety": {
+          "status": "passed",
+          "checks": [
+            "The marathon option states its foundation scope before generation",
+            "The saved marathon program shows foundation scope and does not claim race readiness",
+            "All three distinct beginner run sessions have spaced calendar dates",
+            "Calendar Start opens the exact easy prescription",
+            "The easy workout exposes its actual timed phases",
+            "Calendar Start opens the exact skill prescription",
+            "The skill workout exposes its actual timed phases",
+            "Calendar Start opens the exact long prescription",
+            "The long workout exposes its actual timed phases",
+            "The marathon week contains easy, rhythm and longer sessions with different executed work",
+            "Inspecting all marathon sessions leaves the saved program and completion history unchanged"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "running_input_preservation": {
+          "status": "passed",
+          "checks": [
+            "Actual running values survive timer start",
+            "Actual running values survive timer pause",
+            "Actual running values survive timer resume",
+            "Saved running record contains the user's actual values, not prescription defaults"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "strength_input_preservation": {
+          "status": "passed",
+          "checks": [
+            "Typed strength values survive starting movement animation",
+            "Typed strength values survive opening exercise choices",
+            "Typed strength values survive closing exercise choices",
+            "Typed strength values survive stopping movement animation",
+            "Completed set retains the entered reps, load, unit, and effort",
+            "A new exercise does not inherit unsubmitted load and effort from the prior exercise"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "strength_delete_protection": {
+          "status": "passed",
+          "checks": [
+            "Attempted plan deletion keeps the plan and exact performed-set draft",
+            "Active strength deletion returns to the resumable workout instead of orphaning sets",
+            "The protected draft remains recoverable after reload"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "timer_mutation_protection": {
+          "status": "passed",
+          "checks": [
+            "Active timer blocks advance without losing the plan, week, or timer",
+            "Blocked advance returns to the active timed workout",
+            "Active timer blocks deletePlan without losing the plan, week, or timer",
+            "Blocked deletePlan returns to the active timed workout"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "set_keyboard_focus": {
+          "status": "passed",
+          "checks": [
+            "Completing a set focuses the visible new rest or exercise heading",
+            "The next Tab continues workout controls instead of restarting at Back to My Plan"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "backup_calendar_dates": {
+          "status": "passed",
+          "checks": [
+            "Backup calendar validation: checks 2026-02-30",
+            "Backup calendar validation: checks 2026-02-29",
+            "Backup calendar validation: checks 2024-02-29",
+            "Backup calendar validation: measurements 2026-02-30",
+            "Backup calendar validation: measurements 2026-02-29",
+            "Backup calendar validation: measurements 2024-02-29"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_rotation_and_goal": {
+          "status": "passed",
+          "checks": [
+            "A generated meal week has seven different daily menus and 21 visible recipe cards",
+            "Meal navigation and reload preserve the exact saved menu and rotation",
+            "A visible recipe swap saves only the chosen meal",
+            "Changing fuel preference preserves custom meals and explains regeneration is needed",
+            "The pending fuel preference and exact custom menu survive reload",
+            "Explicit regeneration applies the selected goal and clears its pending notice",
+            "Regenerate really offers another weekly menu without fabricating meal consumption",
+            "The endurance preference also preserves the current menu until requested",
+            "Explicit endurance regeneration records the chosen preference"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Replace this weekly menu? Your meal history stays saved.",
+            "Replace this weekly menu? Your meal history stays saved.",
+            "Replace this weekly menu? Your meal history stays saved."
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_grocery_changes": {
+          "status": "passed",
+          "checks": [
+            "Deleting already-owned groceries and marking the remaining row keeps the list current",
+            "A recipe change flags a trimmed grocery list even when its sole retained row still matches",
+            "Refreshing groceries replaces stale requirements and records the new source",
+            "Changing recipe servings updates the meal amount and warns that groceries need refresh",
+            "Invalid visible recipe servings cannot change saved data: 0",
+            "Invalid visible recipe servings cannot change saved data: 9",
+            "Two-night prep explains four total recipe servings while preserving two per night",
+            "Refreshing after two-night prep includes the resulting menu without a stale warning"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Remove this item?",
+            "Replace your shopping list with the current weekly menu? This updates all quantities and clears collected-item checkmarks.",
+            "Use this dinner tomorrow too? Cook 4 recipe servings in total, 2 for each night. Refrigerate within 2 hours (1 hour above 90\u00b0F / 32\u00b0C); if reheating, heat leftovers to 165\u00b0F / 74\u00b0C.",
+            "Replace your shopping list with the current weekly menu? This updates all quantities and clears collected-item checkmarks."
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_legacy_restore_and_exclusions": {
+          "status": "passed",
+          "checks": [
+            "A legacy menu and grocery backup restores without changing its saved records",
+            "Legacy meals stay visible with honest regeneration and grocery-refresh notices",
+            "Changing diet or exclusions clears the old menu and shopping requirements",
+            "The dairy-free vegan week retains soy-milk oats while excluding dairy recipes",
+            "Plural and compound ingredient exclusions apply to the menu and optional snacks"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Replace all local data with this backup? Export current data first if needed."
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_favorites_and_pins": {
+          "status": "passed",
+          "checks": [
+            "The expanded recipe library exposes all 44 meals through a visible disclosure",
+            "Saving a library favorite keeps keyboard focus on that exact recipe control",
+            "Removing the last visible favorite moves focus to the active Favorites filter",
+            "Saving favorites creates an accessible shortlist without changing the menu",
+            "The Favorites swap mode shows only saved compatible breakfast alternatives",
+            "Pin controls save the exact day and meal slot with a pressed state",
+            "Explicit regeneration keeps pinned slots while offering different unpinned meals",
+            "An explicit swap updates the pinned recipe in the same slot",
+            "The replaced pinned recipe survives another regeneration",
+            "Two-night preparation explains and preserves a different pinned dinner",
+            "Unpinning explicitly allows the next dinner to use the two-night recipe",
+            "Menu customizations, favorites, pins and grocery requirements survive reload exactly",
+            "A diet change clears incompatible menus and pins while retaining filtered favorites",
+            "Ingredient exclusions also filter saved favorites without deleting the user's shortlist"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Regenerate the unpinned meals? Pinned meals stay in place. Your meal history stays saved.",
+            "Regenerate the unpinned meals? Pinned meals stay in place. Your meal history stays saved.",
+            "Use this dinner tomorrow too? Cook 2 recipe servings in total, 1 for each night. Refrigerate within 2 hours (1 hour above 90\u00b0F / 32\u00b0C); if reheating, heat leftovers to 165\u00b0F / 74\u00b0C.",
+            "Use this dinner tomorrow too? Cook 2 recipe servings in total, 1 for each night. Refrigerate within 2 hours (1 hour above 90\u00b0F / 32\u00b0C); if reheating, heat leftovers to 165\u00b0F / 74\u00b0C."
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_training_day_context": {
+          "status": "passed",
+          "checks": [
+            "Every meal day has its own accessible training context",
+            "The meal day shows its actual scheduled run role: 0",
+            "The meal day shows its actual scheduled run role: 1",
+            "The meal day shows its actual scheduled run role: 2",
+            "A genuine rest day's meal guidance does not borrow the next scheduled run",
+            "Training-day guidance exposes HTTPS sources and optional preparation and recovery advice",
+            "Moving a workout updates the correct two meal-day panels without replacing meals",
+            "The saved calendar move and its exact meal-day guidance survive reload"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "meal_keyboard_controls": {
+          "status": "passed",
+          "checks": [
+            "A space-separated ingredient search finds the saved recipe's hyphenated whole-wheat ingredient",
+            "Enter submits a recipe search without losing the focused input or changing saved meals",
+            "Tab after a recipe search continues to its submit control",
+            "Clearing a search retains Favorites, dietary preferences, saved records and input focus",
+            "A keyboard meal choice returns focus to the same slot's Swap control and changes only that meal",
+            "Tab after a meal choice continues with that day's next control",
+            "Enter ranks pantry choices while retaining the entered text, input focus and saved records",
+            "Repeating a pantry word does not inflate the displayed match count",
+            "Tab after pantry ranking continues to its submit control"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        }
+      }
+    }
+  },
+  "checks": [
+    "chromium: Default three-session calendar keeps remaining workouts on Wednesday and Friday",
+    "chromium: Start next follows the first pending calendar workout",
+    "chromium: Moving Wednesday to Sunday leaves Friday next and preserves the other date",
+    "chromium: Start next follows calendar chronology after a user move",
+    "chromium: A beginner's 60-minute availability produces varied, bounded calendar sessions",
+    "chromium: The guided beginner duration matches the calendar's actual first prescription",
+    "chromium: The marathon option states its foundation scope before generation",
+    "chromium: The saved marathon program shows foundation scope and does not claim race readiness",
+    "chromium: All three distinct beginner run sessions have spaced calendar dates",
+    "chromium: Calendar Start opens the exact easy prescription",
+    "chromium: The easy workout exposes its actual timed phases",
+    "chromium: Calendar Start opens the exact skill prescription",
+    "chromium: The skill workout exposes its actual timed phases",
+    "chromium: Calendar Start opens the exact long prescription",
+    "chromium: The long workout exposes its actual timed phases",
+    "chromium: The marathon week contains easy, rhythm and longer sessions with different executed work",
+    "chromium: Inspecting all marathon sessions leaves the saved program and completion history unchanged",
+    "chromium: Actual running values survive timer start",
+    "chromium: Actual running values survive timer pause",
+    "chromium: Actual running values survive timer resume",
+    "chromium: Saved running record contains the user's actual values, not prescription defaults",
+    "chromium: Typed strength values survive starting movement animation",
+    "chromium: Typed strength values survive opening exercise choices",
+    "chromium: Typed strength values survive closing exercise choices",
+    "chromium: Typed strength values survive stopping movement animation",
+    "chromium: Completed set retains the entered reps, load, unit, and effort",
+    "chromium: A new exercise does not inherit unsubmitted load and effort from the prior exercise",
+    "chromium: Attempted plan deletion keeps the plan and exact performed-set draft",
+    "chromium: Active strength deletion returns to the resumable workout instead of orphaning sets",
+    "chromium: The protected draft remains recoverable after reload",
+    "chromium: Active timer blocks advance without losing the plan, week, or timer",
+    "chromium: Blocked advance returns to the active timed workout",
+    "chromium: Active timer blocks deletePlan without losing the plan, week, or timer",
+    "chromium: Blocked deletePlan returns to the active timed workout",
+    "chromium: Completing a set focuses the visible new rest or exercise heading",
+    "chromium: The next Tab continues workout controls instead of restarting at Back to My Plan",
+    "chromium: Backup calendar validation: checks 2026-02-30",
+    "chromium: Backup calendar validation: checks 2026-02-29",
+    "chromium: Backup calendar validation: checks 2024-02-29",
+    "chromium: Backup calendar validation: measurements 2026-02-30",
+    "chromium: Backup calendar validation: measurements 2026-02-29",
+    "chromium: Backup calendar validation: measurements 2024-02-29",
+    "chromium: A generated meal week has seven different daily menus and 21 visible recipe cards",
+    "chromium: Meal navigation and reload preserve the exact saved menu and rotation",
+    "chromium: A visible recipe swap saves only the chosen meal",
+    "chromium: Changing fuel preference preserves custom meals and explains regeneration is needed",
+    "chromium: The pending fuel preference and exact custom menu survive reload",
+    "chromium: Explicit regeneration applies the selected goal and clears its pending notice",
+    "chromium: Regenerate really offers another weekly menu without fabricating meal consumption",
+    "chromium: The endurance preference also preserves the current menu until requested",
+    "chromium: Explicit endurance regeneration records the chosen preference",
+    "chromium: Deleting already-owned groceries and marking the remaining row keeps the list current",
+    "chromium: A recipe change flags a trimmed grocery list even when its sole retained row still matches",
+    "chromium: Refreshing groceries replaces stale requirements and records the new source",
+    "chromium: Changing recipe servings updates the meal amount and warns that groceries need refresh",
+    "chromium: Invalid visible recipe servings cannot change saved data: 0",
+    "chromium: Invalid visible recipe servings cannot change saved data: 9",
+    "chromium: Two-night prep explains four total recipe servings while preserving two per night",
+    "chromium: Refreshing after two-night prep includes the resulting menu without a stale warning",
+    "chromium: A legacy menu and grocery backup restores without changing its saved records",
+    "chromium: Legacy meals stay visible with honest regeneration and grocery-refresh notices",
+    "chromium: Changing diet or exclusions clears the old menu and shopping requirements",
+    "chromium: The dairy-free vegan week retains soy-milk oats while excluding dairy recipes",
+    "chromium: Plural and compound ingredient exclusions apply to the menu and optional snacks",
+    "chromium: The expanded recipe library exposes all 44 meals through a visible disclosure",
+    "chromium: Saving a library favorite keeps keyboard focus on that exact recipe control",
+    "chromium: Removing the last visible favorite moves focus to the active Favorites filter",
+    "chromium: Saving favorites creates an accessible shortlist without changing the menu",
+    "chromium: The Favorites swap mode shows only saved compatible breakfast alternatives",
+    "chromium: Pin controls save the exact day and meal slot with a pressed state",
+    "chromium: Explicit regeneration keeps pinned slots while offering different unpinned meals",
+    "chromium: An explicit swap updates the pinned recipe in the same slot",
+    "chromium: The replaced pinned recipe survives another regeneration",
+    "chromium: Two-night preparation explains and preserves a different pinned dinner",
+    "chromium: Unpinning explicitly allows the next dinner to use the two-night recipe",
+    "chromium: Menu customizations, favorites, pins and grocery requirements survive reload exactly",
+    "chromium: A diet change clears incompatible menus and pins while retaining filtered favorites",
+    "chromium: Ingredient exclusions also filter saved favorites without deleting the user's shortlist",
+    "chromium: Every meal day has its own accessible training context",
+    "chromium: The meal day shows its actual scheduled run role: 0",
+    "chromium: The meal day shows its actual scheduled run role: 1",
+    "chromium: The meal day shows its actual scheduled run role: 2",
+    "chromium: A genuine rest day's meal guidance does not borrow the next scheduled run",
+    "chromium: Training-day guidance exposes HTTPS sources and optional preparation and recovery advice",
+    "chromium: Moving a workout updates the correct two meal-day panels without replacing meals",
+    "chromium: The saved calendar move and its exact meal-day guidance survive reload",
+    "chromium: A space-separated ingredient search finds the saved recipe's hyphenated whole-wheat ingredient",
+    "chromium: Enter submits a recipe search without losing the focused input or changing saved meals",
+    "chromium: Tab after a recipe search continues to its submit control",
+    "chromium: Clearing a search retains Favorites, dietary preferences, saved records and input focus",
+    "chromium: A keyboard meal choice returns focus to the same slot's Swap control and changes only that meal",
+    "chromium: Tab after a meal choice continues with that day's next control",
+    "chromium: Enter ranks pantry choices while retaining the entered text, input focus and saved records",
+    "chromium: Repeating a pantry word does not inflate the displayed match count",
+    "chromium: Tab after pantry ranking continues to its submit control",
+    "webkit: Default three-session calendar keeps remaining workouts on Wednesday and Friday",
+    "webkit: Start next follows the first pending calendar workout",
+    "webkit: Moving Wednesday to Sunday leaves Friday next and preserves the other date",
+    "webkit: Start next follows calendar chronology after a user move",
+    "webkit: A beginner's 60-minute availability produces varied, bounded calendar sessions",
+    "webkit: The guided beginner duration matches the calendar's actual first prescription",
+    "webkit: The marathon option states its foundation scope before generation",
+    "webkit: The saved marathon program shows foundation scope and does not claim race readiness",
+    "webkit: All three distinct beginner run sessions have spaced calendar dates",
+    "webkit: Calendar Start opens the exact easy prescription",
+    "webkit: The easy workout exposes its actual timed phases",
+    "webkit: Calendar Start opens the exact skill prescription",
+    "webkit: The skill workout exposes its actual timed phases",
+    "webkit: Calendar Start opens the exact long prescription",
+    "webkit: The long workout exposes its actual timed phases",
+    "webkit: The marathon week contains easy, rhythm and longer sessions with different executed work",
+    "webkit: Inspecting all marathon sessions leaves the saved program and completion history unchanged",
+    "webkit: Actual running values survive timer start",
+    "webkit: Actual running values survive timer pause",
+    "webkit: Actual running values survive timer resume",
+    "webkit: Saved running record contains the user's actual values, not prescription defaults",
+    "webkit: Typed strength values survive starting movement animation",
+    "webkit: Typed strength values survive opening exercise choices",
+    "webkit: Typed strength values survive closing exercise choices",
+    "webkit: Typed strength values survive stopping movement animation",
+    "webkit: Completed set retains the entered reps, load, unit, and effort",
+    "webkit: A new exercise does not inherit unsubmitted load and effort from the prior exercise",
+    "webkit: Attempted plan deletion keeps the plan and exact performed-set draft",
+    "webkit: Active strength deletion returns to the resumable workout instead of orphaning sets",
+    "webkit: The protected draft remains recoverable after reload",
+    "webkit: Active timer blocks advance without losing the plan, week, or timer",
+    "webkit: Blocked advance returns to the active timed workout",
+    "webkit: Active timer blocks deletePlan without losing the plan, week, or timer",
+    "webkit: Blocked deletePlan returns to the active timed workout",
+    "webkit: Completing a set focuses the visible new rest or exercise heading",
+    "webkit: The next Tab continues workout controls instead of restarting at Back to My Plan",
+    "webkit: Backup calendar validation: checks 2026-02-30",
+    "webkit: Backup calendar validation: checks 2026-02-29",
+    "webkit: Backup calendar validation: checks 2024-02-29",
+    "webkit: Backup calendar validation: measurements 2026-02-30",
+    "webkit: Backup calendar validation: measurements 2026-02-29",
+    "webkit: Backup calendar validation: measurements 2024-02-29",
+    "webkit: A generated meal week has seven different daily menus and 21 visible recipe cards",
+    "webkit: Meal navigation and reload preserve the exact saved menu and rotation",
+    "webkit: A visible recipe swap saves only the chosen meal",
+    "webkit: Changing fuel preference preserves custom meals and explains regeneration is needed",
+    "webkit: The pending fuel preference and exact custom menu survive reload",
+    "webkit: Explicit regeneration applies the selected goal and clears its pending notice",
+    "webkit: Regenerate really offers another weekly menu without fabricating meal consumption",
+    "webkit: The endurance preference also preserves the current menu until requested",
+    "webkit: Explicit endurance regeneration records the chosen preference",
+    "webkit: Deleting already-owned groceries and marking the remaining row keeps the list current",
+    "webkit: A recipe change flags a trimmed grocery list even when its sole retained row still matches",
+    "webkit: Refreshing groceries replaces stale requirements and records the new source",
+    "webkit: Changing recipe servings updates the meal amount and warns that groceries need refresh",
+    "webkit: Invalid visible recipe servings cannot change saved data: 0",
+    "webkit: Invalid visible recipe servings cannot change saved data: 9",
+    "webkit: Two-night prep explains four total recipe servings while preserving two per night",
+    "webkit: Refreshing after two-night prep includes the resulting menu without a stale warning",
+    "webkit: A legacy menu and grocery backup restores without changing its saved records",
+    "webkit: Legacy meals stay visible with honest regeneration and grocery-refresh notices",
+    "webkit: Changing diet or exclusions clears the old menu and shopping requirements",
+    "webkit: The dairy-free vegan week retains soy-milk oats while excluding dairy recipes",
+    "webkit: Plural and compound ingredient exclusions apply to the menu and optional snacks",
+    "webkit: The expanded recipe library exposes all 44 meals through a visible disclosure",
+    "webkit: Saving a library favorite keeps keyboard focus on that exact recipe control",
+    "webkit: Removing the last visible favorite moves focus to the active Favorites filter",
+    "webkit: Saving favorites creates an accessible shortlist without changing the menu",
+    "webkit: The Favorites swap mode shows only saved compatible breakfast alternatives",
+    "webkit: Pin controls save the exact day and meal slot with a pressed state",
+    "webkit: Explicit regeneration keeps pinned slots while offering different unpinned meals",
+    "webkit: An explicit swap updates the pinned recipe in the same slot",
+    "webkit: The replaced pinned recipe survives another regeneration",
+    "webkit: Two-night preparation explains and preserves a different pinned dinner",
+    "webkit: Unpinning explicitly allows the next dinner to use the two-night recipe",
+    "webkit: Menu customizations, favorites, pins and grocery requirements survive reload exactly",
+    "webkit: A diet change clears incompatible menus and pins while retaining filtered favorites",
+    "webkit: Ingredient exclusions also filter saved favorites without deleting the user's shortlist",
+    "webkit: Every meal day has its own accessible training context",
+    "webkit: The meal day shows its actual scheduled run role: 0",
+    "webkit: The meal day shows its actual scheduled run role: 1",
+    "webkit: The meal day shows its actual scheduled run role: 2",
+    "webkit: A genuine rest day's meal guidance does not borrow the next scheduled run",
+    "webkit: Training-day guidance exposes HTTPS sources and optional preparation and recovery advice",
+    "webkit: Moving a workout updates the correct two meal-day panels without replacing meals",
+    "webkit: The saved calendar move and its exact meal-day guidance survive reload",
+    "webkit: A space-separated ingredient search finds the saved recipe's hyphenated whole-wheat ingredient",
+    "webkit: Enter submits a recipe search without losing the focused input or changing saved meals",
+    "webkit: Tab after a recipe search continues to its submit control",
+    "webkit: Clearing a search retains Favorites, dietary preferences, saved records and input focus",
+    "webkit: A keyboard meal choice returns focus to the same slot's Swap control and changes only that meal",
+    "webkit: Tab after a meal choice continues with that day's next control",
+    "webkit: Enter ranks pantry choices while retaining the entered text, input focus and saved records",
+    "webkit: Repeating a pantry word does not inflate the displayed match count",
+    "webkit: Tab after pantry ranking continues to its submit control"
+  ],
+  "checked_at": "2026-12-14T10:15:58.719481+00:00",
+  "assertions_passed": 190
+}

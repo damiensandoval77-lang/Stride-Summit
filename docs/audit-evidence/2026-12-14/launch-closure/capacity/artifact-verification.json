@@ -1,0 +1,15 @@
+{
+  "workflow_run_id": 49261200230,
+  "workflow_head_sha": "6388267be5a3f92960531054f14f284b49d2e85e",
+  "job_id": 151555335809,
+  "artifact_id": 16739005298,
+  "artifact_name": "bounded-capacity-evidence",
+  "zip_bytes": 16711,
+  "zip_sha256": "93e441756c18bfef79b2ddac46b08ff0041498ed6c0aa44b6aa45c866f93d4e2",
+  "metadata_and_job_log_digest_match": true,
+  "report_sha256": "4c337fa1b81a66591f5f698465bd5db7ee4ea521df235e4a12461fbcc4b18906",
+  "source_harness_sha256": "7ac6fd90b53cb183f55d41ff948150d9f381567ee4122c937dbb8269c9890b5d",
+  "verified_at": "2026-12-14T10:10:25.238907+00:00",
+  "sample_counts_bytes_and_percentiles_independently_recomputed": true,
+  "job_log_sha256": "3c8dfd61f687f0042c22ff8562ea4def7ddb5647fe386bbd2c31e26fba7d9535"
+}

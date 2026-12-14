@@ -31,7 +31,7 @@ Example from the repository root, after retrieving the selected release and its 
 ```bash
 python scripts/build_review_packet.py \
   --commit 40d856b4fbfde6e815c98e16b4845e51cb57de39 \
-  --site-url https://damiensandoval77-lang.github.io/Stride-Summit/ \
+  --site-url https://stride-summit-verified.modernferret3.chatgpt.site/ \
   --output /tmp/stride-summit-review-40d856b4.zip
 ```
 

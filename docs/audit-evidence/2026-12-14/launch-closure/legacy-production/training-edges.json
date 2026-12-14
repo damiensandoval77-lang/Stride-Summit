@@ -1,0 +1,277 @@
+{
+  "site": "https://damiensandoval77-lang.github.io/Stride-Summit/",
+  "mode": "production",
+  "status": "passed",
+  "physical_devices": false,
+  "synthetic_data_only": true,
+  "expected_commit": "6388267be5a3f92960531054f14f284b49d2e85e",
+  "clock_anchor": "2026-12-09T12:00:00Z",
+  "engines": {
+    "chromium": {
+      "device": "Pixel 7",
+      "status": "passed",
+      "cases": {
+        "skipped_strength_restart": {
+          "status": "passed",
+          "checks": [
+            "Skipping every strength movement offers a way to restart without false completion",
+            "A fully skipped workout remains recoverable after reloading the page",
+            "Cancelling restart retains the exact skipped workout and saved history",
+            "A failed restart save restores the skipped draft and leaves the action available",
+            "Restart preserves the prescription and chosen exercises while resetting only empty progress",
+            "The restarted workout survives another reload with its new session identity",
+            "Completing a restarted workout saves exactly one session for the original plan slot"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Skip the remaining sets of this exercise?",
+            "Skip the remaining sets of this exercise?",
+            "Skip the remaining sets of this exercise?",
+            "Skip the remaining sets of this exercise?",
+            "Restart this skipped workout? No sets have been recorded.",
+            "Restart this skipped workout? No sets have been recorded.",
+            "Restart this skipped workout? No sets have been recorded."
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "backdated_history": {
+          "status": "passed",
+          "checks": [
+            "Backfilled history sorts by performed date with latest entries first on the same date",
+            "Viewing chronologically sorted history does not reorder or modify saved records",
+            "Cancelling deletion from sorted history keeps the original saved records",
+            "Deletion from sorted history removes the selected record, not its former array position"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Remove this item?",
+            "Remove this item?"
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "onboarding_weight_units": {
+          "status": "passed",
+          "checks": [
+            "Onboarding accepts the supported kg range and an omitted optional weight",
+            "Onboarding accepts the supported lb range and an omitted optional weight",
+            "A failed onboarding save preserves kilogram inputs and their matching native bounds",
+            "Retrying the valid lower kilogram boundary creates the program with the exact weight",
+            "The supported upper pound boundary saves its correctly converted kilogram value"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "background_running_limit": {
+          "status": "passed",
+          "checks": [
+            "Running timer stops and persists at 24 hours while another screen is open",
+            "Automatic background timer stopping does not discard another screen's unsaved form",
+            "The capped timer remains recoverable after a reload without restarting its clock",
+            "Running at the timer limit offers save/reset guidance instead of an ineffective resume button",
+            "Using the capped timer enters only a valid running-duration value",
+            "Running saves only the confirmed actual duration and clears the finished timer"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "background_running_after_plan_navigation": {
+          "status": "passed",
+          "checks": [
+            "Returning to My Plan leaves the timer running without an active guided screen",
+            "Running timer stops and persists at 24 hours while another screen is open",
+            "Automatic background timer stopping does not discard another screen's unsaved form",
+            "The capped timer remains recoverable after a reload without restarting its clock",
+            "Running at the timer limit offers save/reset guidance instead of an ineffective resume button",
+            "Using the capped timer enters only a valid running-duration value",
+            "Running saves only the confirmed actual duration and clears the finished timer"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "foreground_climbing_limit": {
+          "status": "passed",
+          "checks": [
+            "Climbing timer stops and persists at 24 hours on the workout screen",
+            "Automatic foreground timer stopping retains actual workout results already typed",
+            "Climbing at the timer limit offers save/reset guidance instead of an ineffective resume button",
+            "Climbing saves only the confirmed actual duration and clears the finished timer"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        }
+      }
+    },
+    "webkit": {
+      "device": "iPhone 13",
+      "status": "passed",
+      "cases": {
+        "skipped_strength_restart": {
+          "status": "passed",
+          "checks": [
+            "Skipping every strength movement offers a way to restart without false completion",
+            "A fully skipped workout remains recoverable after reloading the page",
+            "Cancelling restart retains the exact skipped workout and saved history",
+            "A failed restart save restores the skipped draft and leaves the action available",
+            "Restart preserves the prescription and chosen exercises while resetting only empty progress",
+            "The restarted workout survives another reload with its new session identity",
+            "Completing a restarted workout saves exactly one session for the original plan slot"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Skip the remaining sets of this exercise?",
+            "Skip the remaining sets of this exercise?",
+            "Skip the remaining sets of this exercise?",
+            "Skip the remaining sets of this exercise?",
+            "Restart this skipped workout? No sets have been recorded.",
+            "Restart this skipped workout? No sets have been recorded.",
+            "Restart this skipped workout? No sets have been recorded."
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "backdated_history": {
+          "status": "passed",
+          "checks": [
+            "Backfilled history sorts by performed date with latest entries first on the same date",
+            "Viewing chronologically sorted history does not reorder or modify saved records",
+            "Cancelling deletion from sorted history keeps the original saved records",
+            "Deletion from sorted history removes the selected record, not its former array position"
+          ],
+          "page_errors": [],
+          "dialogs": [
+            "Remove this item?",
+            "Remove this item?"
+          ],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "onboarding_weight_units": {
+          "status": "passed",
+          "checks": [
+            "Onboarding accepts the supported kg range and an omitted optional weight",
+            "Onboarding accepts the supported lb range and an omitted optional weight",
+            "A failed onboarding save preserves kilogram inputs and their matching native bounds",
+            "Retrying the valid lower kilogram boundary creates the program with the exact weight",
+            "The supported upper pound boundary saves its correctly converted kilogram value"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "background_running_limit": {
+          "status": "passed",
+          "checks": [
+            "Running timer stops and persists at 24 hours while another screen is open",
+            "Automatic background timer stopping does not discard another screen's unsaved form",
+            "The capped timer remains recoverable after a reload without restarting its clock",
+            "Running at the timer limit offers save/reset guidance instead of an ineffective resume button",
+            "Using the capped timer enters only a valid running-duration value",
+            "Running saves only the confirmed actual duration and clears the finished timer"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "background_running_after_plan_navigation": {
+          "status": "passed",
+          "checks": [
+            "Returning to My Plan leaves the timer running without an active guided screen",
+            "Running timer stops and persists at 24 hours while another screen is open",
+            "Automatic background timer stopping does not discard another screen's unsaved form",
+            "The capped timer remains recoverable after a reload without restarting its clock",
+            "Running at the timer limit offers save/reset guidance instead of an ineffective resume button",
+            "Using the capped timer enters only a valid running-duration value",
+            "Running saves only the confirmed actual duration and clears the finished timer"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        },
+        "foreground_climbing_limit": {
+          "status": "passed",
+          "checks": [
+            "Climbing timer stops and persists at 24 hours on the workout screen",
+            "Automatic foreground timer stopping retains actual workout results already typed",
+            "Climbing at the timer limit offers save/reset guidance instead of an ineffective resume button",
+            "Climbing saves only the confirmed actual duration and clears the finished timer"
+          ],
+          "page_errors": [],
+          "dialogs": [],
+          "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e"
+        }
+      }
+    }
+  },
+  "checks": [
+    "chromium: Skipping every strength movement offers a way to restart without false completion",
+    "chromium: A fully skipped workout remains recoverable after reloading the page",
+    "chromium: Cancelling restart retains the exact skipped workout and saved history",
+    "chromium: A failed restart save restores the skipped draft and leaves the action available",
+    "chromium: Restart preserves the prescription and chosen exercises while resetting only empty progress",
+    "chromium: The restarted workout survives another reload with its new session identity",
+    "chromium: Completing a restarted workout saves exactly one session for the original plan slot",
+    "chromium: Backfilled history sorts by performed date with latest entries first on the same date",
+    "chromium: Viewing chronologically sorted history does not reorder or modify saved records",
+    "chromium: Cancelling deletion from sorted history keeps the original saved records",
+    "chromium: Deletion from sorted history removes the selected record, not its former array position",
+    "chromium: Onboarding accepts the supported kg range and an omitted optional weight",
+    "chromium: Onboarding accepts the supported lb range and an omitted optional weight",
+    "chromium: A failed onboarding save preserves kilogram inputs and their matching native bounds",
+    "chromium: Retrying the valid lower kilogram boundary creates the program with the exact weight",
+    "chromium: The supported upper pound boundary saves its correctly converted kilogram value",
+    "chromium: Running timer stops and persists at 24 hours while another screen is open",
+    "chromium: Automatic background timer stopping does not discard another screen's unsaved form",
+    "chromium: The capped timer remains recoverable after a reload without restarting its clock",
+    "chromium: Running at the timer limit offers save/reset guidance instead of an ineffective resume button",
+    "chromium: Using the capped timer enters only a valid running-duration value",
+    "chromium: Running saves only the confirmed actual duration and clears the finished timer",
+    "chromium: Returning to My Plan leaves the timer running without an active guided screen",
+    "chromium: Running timer stops and persists at 24 hours while another screen is open",
+    "chromium: Automatic background timer stopping does not discard another screen's unsaved form",
+    "chromium: The capped timer remains recoverable after a reload without restarting its clock",
+    "chromium: Running at the timer limit offers save/reset guidance instead of an ineffective resume button",
+    "chromium: Using the capped timer enters only a valid running-duration value",
+    "chromium: Running saves only the confirmed actual duration and clears the finished timer",
+    "chromium: Climbing timer stops and persists at 24 hours on the workout screen",
+    "chromium: Automatic foreground timer stopping retains actual workout results already typed",
+    "chromium: Climbing at the timer limit offers save/reset guidance instead of an ineffective resume button",
+    "chromium: Climbing saves only the confirmed actual duration and clears the finished timer",
+    "webkit: Skipping every strength movement offers a way to restart without false completion",
+    "webkit: A fully skipped workout remains recoverable after reloading the page",
+    "webkit: Cancelling restart retains the exact skipped workout and saved history",
+    "webkit: A failed restart save restores the skipped draft and leaves the action available",
+    "webkit: Restart preserves the prescription and chosen exercises while resetting only empty progress",
+    "webkit: The restarted workout survives another reload with its new session identity",
+    "webkit: Completing a restarted workout saves exactly one session for the original plan slot",
+    "webkit: Backfilled history sorts by performed date with latest entries first on the same date",
+    "webkit: Viewing chronologically sorted history does not reorder or modify saved records",
+    "webkit: Cancelling deletion from sorted history keeps the original saved records",
+    "webkit: Deletion from sorted history removes the selected record, not its former array position",
+    "webkit: Onboarding accepts the supported kg range and an omitted optional weight",
+    "webkit: Onboarding accepts the supported lb range and an omitted optional weight",
+    "webkit: A failed onboarding save preserves kilogram inputs and their matching native bounds",
+    "webkit: Retrying the valid lower kilogram boundary creates the program with the exact weight",
+    "webkit: The supported upper pound boundary saves its correctly converted kilogram value",
+    "webkit: Running timer stops and persists at 24 hours while another screen is open",
+    "webkit: Automatic background timer stopping does not discard another screen's unsaved form",
+    "webkit: The capped timer remains recoverable after a reload without restarting its clock",
+    "webkit: Running at the timer limit offers save/reset guidance instead of an ineffective resume button",
+    "webkit: Using the capped timer enters only a valid running-duration value",
+    "webkit: Running saves only the confirmed actual duration and clears the finished timer",
+    "webkit: Returning to My Plan leaves the timer running without an active guided screen",
+    "webkit: Running timer stops and persists at 24 hours while another screen is open",
+    "webkit: Automatic background timer stopping does not discard another screen's unsaved form",
+    "webkit: The capped timer remains recoverable after a reload without restarting its clock",
+    "webkit: Running at the timer limit offers save/reset guidance instead of an ineffective resume button",
+    "webkit: Using the capped timer enters only a valid running-duration value",
+    "webkit: Running saves only the confirmed actual duration and clears the finished timer",
+    "webkit: Climbing timer stops and persists at 24 hours on the workout screen",
+    "webkit: Automatic foreground timer stopping retains actual workout results already typed",
+    "webkit: Climbing at the timer limit offers save/reset guidance instead of an ineffective resume button",
+    "webkit: Climbing saves only the confirmed actual duration and clears the finished timer"
+  ],
+  "checked_at": "2026-12-14T10:16:26.501801+00:00",
+  "assertions_passed": 66
+}

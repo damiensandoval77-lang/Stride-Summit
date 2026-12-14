@@ -1,0 +1,64 @@
+{
+  "site": "https://damiensandoval77-lang.github.io/Stride-Summit/",
+  "physical_devices": false,
+  "persistent_browser_restart": true,
+  "status": "passed",
+  "checks": [
+    "Pixel 7 chromium: offline strength draft survives browser-process restart and workout saves",
+    "Pixel 7 chromium: offline Running timer survives browser-process restart and workout saves",
+    "Pixel 7 chromium: offline Climbing timer survives browser-process restart and workout saves",
+    "Pixel 7 chromium: favorites and exact pinned meals save through the offline UI",
+    "Pixel 7 chromium: offline encrypted export contains workouts, menu, favorites, pins and synthetic photo",
+    "iPhone 13 webkit: offline wrong passphrase and tampered ciphertext rejected without data loss",
+    "iPhone 13 webkit: offline exact independent-profile restoration",
+    "iPhone 13 webkit: restored state and photo survive offline browser-process restart",
+    "iPhone 13 webkit: restored favorites and pinned slots govern offline menu regeneration",
+    "iPhone 13 webkit: restored strength draft survives offline browser-process restart and workout saves",
+    "iPhone 13 webkit: offline Running timer survives browser-process restart and workout saves",
+    "iPhone 13 webkit: offline Climbing timer survives browser-process restart and workout saves",
+    "iPhone 13 webkit: offline encrypted re-export includes all six completed workouts",
+    "Pixel 7 chromium: offline wrong passphrase and tampered ciphertext rejected without data loss",
+    "Pixel 7 chromium: offline exact independent-profile restoration",
+    "Pixel 7 chromium: restored state and photo survive offline browser-process restart",
+    "Pixel 7 chromium: restored favorites and pinned slots govern offline menu regeneration",
+    "Pixel 7 chromium: reverse-transfer data supports another offline strength workout after restart",
+    "Both transfer directions completed with no JavaScript errors"
+  ],
+  "mode": "production",
+  "expected_commit": "6388267be5a3f92960531054f14f284b49d2e85e",
+  "verified_commit": "6388267be5a3f92960531054f14f284b49d2e85e",
+  "browser_profiles": [
+    {
+      "browser": "Pixel 7 chromium",
+      "site": "https://damiensandoval77-lang.github.io/Stride-Summit/",
+      "observed_app_commits": [
+        "6388267be5a3f92960531054f14f284b49d2e85e",
+        "6388267be5a3f92960531054f14f284b49d2e85e",
+        "6388267be5a3f92960531054f14f284b49d2e85e",
+        "6388267be5a3f92960531054f14f284b49d2e85e"
+      ]
+    },
+    {
+      "browser": "iPhone 13 webkit",
+      "site": "https://damiensandoval77-lang.github.io/Stride-Summit/",
+      "observed_app_commits": [
+        "6388267be5a3f92960531054f14f284b49d2e85e",
+        "6388267be5a3f92960531054f14f284b49d2e85e",
+        "6388267be5a3f92960531054f14f284b49d2e85e",
+        "6388267be5a3f92960531054f14f284b49d2e85e",
+        "6388267be5a3f92960531054f14f284b49d2e85e"
+      ]
+    },
+    {
+      "browser": "Pixel 7 chromium",
+      "site": "https://damiensandoval77-lang.github.io/Stride-Summit/",
+      "observed_app_commits": [
+        "6388267be5a3f92960531054f14f284b49d2e85e",
+        "6388267be5a3f92960531054f14f284b49d2e85e",
+        "6388267be5a3f92960531054f14f284b49d2e85e"
+      ]
+    }
+  ],
+  "browser_process_restarts": 9,
+  "checked_at": "2026-12-14T10:18:10.976523+00:00"
+}

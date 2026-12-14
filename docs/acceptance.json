@@ -55,7 +55,7 @@
       "evidence_reference": null,
       "finding_ids": [],
       "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
-      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
+      "review_bundle": "review-packets/stride-summit-review-40d856b4-dedicated.zip"
     },
     {
       "id": "D02",
@@ -70,7 +70,7 @@
       "evidence_reference": null,
       "finding_ids": [],
       "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
-      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
+      "review_bundle": "review-packets/stride-summit-review-40d856b4-dedicated.zip"
     },
     {
       "id": "D03",
@@ -85,7 +85,7 @@
       "evidence_reference": null,
       "finding_ids": [],
       "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
-      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
+      "review_bundle": "review-packets/stride-summit-review-40d856b4-dedicated.zip"
     },
     {
       "id": "A01",
@@ -166,7 +166,17 @@
         },
         "evidence_scope": "Public native publication, exact live file identity, response headers and observed browser offline readiness. See dedicated-origin workflow artifacts for full browser and encrypted migration acceptance."
       },
-      "remaining_evidence": "Full origin-specific acceptance evidence must pass; approved hosted-account redirects and real account behavior remain blocked on dashboard access/mail setup."
+      "remaining_evidence": "Dedicated-origin software acceptance passed 319 functional checks and 48 file digests in run 49261200157. Approved hosted-account redirects and real delivered-email/account behavior remain blocked on dashboard access and mail setup.",
+      "software_acceptance": {
+        "status": "passed",
+        "application_commit": "40d856b4fbfde6e815c98e16b4845e51cb57de39",
+        "run_url": "https://github.com/damiensandoval77-lang/Stride-Summit/actions/runs/49261200157",
+        "functional_checks": 319,
+        "file_digests": 48,
+        "offline_process_restarts": 9,
+        "migration_process_restarts": 10,
+        "physical_devices": false
+      }
     },
     {
       "id": "S02",
@@ -180,7 +190,21 @@
       "operator_or_reviewer": null,
       "evidence_reference": null,
       "finding_ids": [],
-      "remaining_evidence": "Two legitimate controlled accounts, an approved staging capacity target and backend measurements. Public fixed-budget probe records a separate baseline only."
+      "remaining_evidence": "Two legitimate controlled accounts, an approved staging capacity target and backend measurements. Public fixed-budget probe records a separate baseline only.",
+      "bounded_public_baseline": {
+        "status": "passed",
+        "run_url": "https://github.com/damiensandoval77-lang/Stride-Summit/actions/runs/49261200230",
+        "expected_responses": 626,
+        "unexpected_responses": 0,
+        "dropped_offers": 0,
+        "static_peak_rps": 10,
+        "static_peak_p95_ms": 94.6,
+        "public_api_peak_rps": 3,
+        "public_api_peak_p95_ms": 118.18,
+        "observed_peak_inflight": 2,
+        "authenticated_snapshot_capacity_proven": false,
+        "high_traffic_capacity_proven": false
+      }
     },
     {
       "id": "R01",
@@ -195,7 +219,7 @@
       "evidence_reference": null,
       "finding_ids": [],
       "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
-      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
+      "review_bundle": "review-packets/stride-summit-review-40d856b4-dedicated.zip"
     },
     {
       "id": "R02",
@@ -210,7 +234,7 @@
       "evidence_reference": null,
       "finding_ids": [],
       "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
-      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
+      "review_bundle": "review-packets/stride-summit-review-40d856b4-dedicated.zip"
     },
     {
       "id": "R03",
@@ -225,7 +249,7 @@
       "evidence_reference": null,
       "finding_ids": [],
       "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
-      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
+      "review_bundle": "review-packets/stride-summit-review-40d856b4-dedicated.zip"
     },
     {
       "id": "U01",
@@ -240,7 +264,7 @@
       "evidence_reference": null,
       "finding_ids": [],
       "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
-      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
+      "review_bundle": "review-packets/stride-summit-review-40d856b4-dedicated.zip"
     },
     {
       "id": "L01",
@@ -255,7 +279,7 @@
       "evidence_reference": null,
       "finding_ids": [],
       "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
-      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
+      "review_bundle": "review-packets/stride-summit-review-40d856b4-dedicated.zip"
     }
   ],
   "postponed": [
@@ -322,5 +346,16 @@
     ],
     "physical_devices": false,
     "rule": "All reports must pass for the recorded application commit. These checks do not close the account, real-device or human-review requirements."
+  },
+  "latest_execution_report": "LAUNCH_RESULTS_2026-12-14.md",
+  "latest_legacy_automated_observation": {
+    "run_url": "https://github.com/damiensandoval77-lang/Stride-Summit/actions/runs/49261200220",
+    "commit": "6388267be5a3f92960531054f14f284b49d2e85e",
+    "status": "passed",
+    "functional_checks": 609,
+    "file_digests": 48,
+    "browser_process_restarts": 9,
+    "physical_devices": false,
+    "offline_shell": "38f180e8ff071f02"
   }
 }

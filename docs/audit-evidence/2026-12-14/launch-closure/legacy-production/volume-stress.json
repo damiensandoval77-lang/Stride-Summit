@@ -1,0 +1,102 @@
+{
+  "status": "passed",
+  "site": "https://damiensandoval77-lang.github.io/Stride-Summit/",
+  "mode": "production",
+  "expected_commit": "6388267be5a3f92960531054f14f284b49d2e85e",
+  "synthetic_data_only": true,
+  "physical_devices": false,
+  "workouts_per_profile": 1000,
+  "photos_per_profile": 12,
+  "checks": [
+    "chromium: 1,000 workouts, 366 check-ins and 12 synthetic photos load exactly",
+    "chromium: Large-history navigation cycle 1 remains usable without mobile overflow",
+    "chromium: Large-history navigation cycle 2 remains usable without mobile overflow",
+    "chromium: Large-history navigation cycle 3 remains usable without mobile overflow",
+    "chromium: Large-history navigation cycle 4 remains usable without mobile overflow",
+    "chromium: Navigation leaves every persisted record unchanged",
+    "chromium: User text renders without injecting an image or script",
+    "chromium: Large encrypted round trip 1 preserves exact history and photos",
+    "chromium: Large encrypted round trip 2 preserves exact history and photos",
+    "chromium: Large encrypted round trip 3 preserves exact history and photos",
+    "chromium: All 39 malformed or excessive records are rejected without changing saved data",
+    "chromium: An oversized encrypted export is rejected before encryption",
+    "chromium: Full history and photos still match after final reload",
+    "chromium: No application JavaScript errors during volume stress",
+    "webkit: 1,000 workouts, 366 check-ins and 12 synthetic photos load exactly",
+    "webkit: Large-history navigation cycle 1 remains usable without mobile overflow",
+    "webkit: Large-history navigation cycle 2 remains usable without mobile overflow",
+    "webkit: Large-history navigation cycle 3 remains usable without mobile overflow",
+    "webkit: Large-history navigation cycle 4 remains usable without mobile overflow",
+    "webkit: Navigation leaves every persisted record unchanged",
+    "webkit: User text renders without injecting an image or script",
+    "webkit: Large encrypted round trip 1 preserves exact history and photos",
+    "webkit: Large encrypted round trip 2 preserves exact history and photos",
+    "webkit: Large encrypted round trip 3 preserves exact history and photos",
+    "webkit: All 39 malformed or excessive records are rejected without changing saved data",
+    "webkit: An oversized encrypted export is rejected before encryption",
+    "webkit: Full history and photos still match after final reload",
+    "webkit: No application JavaScript errors during volume stress"
+  ],
+  "engines": {
+    "chromium": {
+      "status": "passed",
+      "checks": [
+        "1,000 workouts, 366 check-ins and 12 synthetic photos load exactly",
+        "Large-history navigation cycle 1 remains usable without mobile overflow",
+        "Large-history navigation cycle 2 remains usable without mobile overflow",
+        "Large-history navigation cycle 3 remains usable without mobile overflow",
+        "Large-history navigation cycle 4 remains usable without mobile overflow",
+        "Navigation leaves every persisted record unchanged",
+        "User text renders without injecting an image or script",
+        "Large encrypted round trip 1 preserves exact history and photos",
+        "Large encrypted round trip 2 preserves exact history and photos",
+        "Large encrypted round trip 3 preserves exact history and photos",
+        "All 39 malformed or excessive records are rejected without changing saved data",
+        "An oversized encrypted export is rejected before encryption",
+        "Full history and photos still match after final reload",
+        "No application JavaScript errors during volume stress"
+      ],
+      "page_errors": [],
+      "navigation_ms": [
+        239,
+        230,
+        245,
+        221
+      ],
+      "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e",
+      "fixture_bytes": 334493,
+      "invalid_payloads_rejected": 39
+    },
+    "webkit": {
+      "status": "passed",
+      "checks": [
+        "1,000 workouts, 366 check-ins and 12 synthetic photos load exactly",
+        "Large-history navigation cycle 1 remains usable without mobile overflow",
+        "Large-history navigation cycle 2 remains usable without mobile overflow",
+        "Large-history navigation cycle 3 remains usable without mobile overflow",
+        "Large-history navigation cycle 4 remains usable without mobile overflow",
+        "Navigation leaves every persisted record unchanged",
+        "User text renders without injecting an image or script",
+        "Large encrypted round trip 1 preserves exact history and photos",
+        "Large encrypted round trip 2 preserves exact history and photos",
+        "Large encrypted round trip 3 preserves exact history and photos",
+        "All 39 malformed or excessive records are rejected without changing saved data",
+        "An oversized encrypted export is rejected before encryption",
+        "Full history and photos still match after final reload",
+        "No application JavaScript errors during volume stress"
+      ],
+      "page_errors": [],
+      "navigation_ms": [
+        880,
+        552,
+        536,
+        572
+      ],
+      "running_commit": "6388267be5a3f92960531054f14f284b49d2e85e",
+      "fixture_bytes": 334493,
+      "invalid_payloads_rejected": 39
+    }
+  },
+  "checked_at": "2026-12-14T10:17:28.504760+00:00",
+  "assertions_passed": 28
+}

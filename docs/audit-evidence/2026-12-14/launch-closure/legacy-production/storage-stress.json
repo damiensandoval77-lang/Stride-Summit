@@ -1,0 +1,1708 @@
+{
+  "site": "https://damiensandoval77-lang.github.io/Stride-Summit/",
+  "mode": "production",
+  "status": "passed",
+  "expected_commit": "6388267be5a3f92960531054f14f284b49d2e85e",
+  "physical_devices": false,
+  "synthetic_data_only": true,
+  "remote_load_test": false,
+  "maximum_concurrent_windows": 3,
+  "engines": {
+    "chromium": {
+      "status": "passed",
+      "device": "Pixel 7",
+      "cases": {
+        "simultaneous_logs": {
+          "status": "passed",
+          "checks": [
+            "Every acknowledged concurrent log remains durable exactly once",
+            "Concurrent writers cannot enter native storage while the first write is paused",
+            "The baseline log and unique record IDs survive three-window contention",
+            "Rejected competing windows disclose the conflict"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e",
+            "6388267be5a3f92960531054f14f284b49d2e85e",
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "barrier_mechanism": "native-storage-write-synchronous-xhr",
+          "race_stage": "complete",
+          "contender_native_writes_before_release": [
+            [],
+            []
+          ],
+          "race_final_windows": [
+            {
+              "visibility": "visible",
+              "heading": "Log a workout",
+              "toast": "Session saved",
+              "notices": [
+                "Session saved"
+              ],
+              "native_writes": [
+                {
+                  "method": "setItem",
+                  "key": "stride-summit-v1"
+                }
+              ],
+              "lock_gate": null,
+              "lock_hook_installed": null,
+              "actions": {},
+              "submits": {
+                "log": 1
+              },
+              "storage_conflict": false,
+              "mutation_version": 1,
+              "transaction_active": false,
+              "guided": null,
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                },
+                {
+                  "id": "125d6fa5-c1d6-4e58-9cf0-bf34c91b2945",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Treadmill",
+                  "notes": "Concurrent window A",
+                  "distance": 2.37,
+                  "unit": "km",
+                  "minutes": 27.4,
+                  "incline": 3.5,
+                  "elevation": 125,
+                  "rpe": 6
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                },
+                {
+                  "id": "125d6fa5-c1d6-4e58-9cf0-bf34c91b2945",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Treadmill",
+                  "notes": "Concurrent window A",
+                  "distance": 2.37,
+                  "unit": "km",
+                  "minutes": 27.4,
+                  "incline": 3.5,
+                  "elevation": 125,
+                  "rpe": 6
+                }
+              ],
+              "live_timer": null,
+              "durable_timer": null
+            },
+            {
+              "visibility": "visible",
+              "heading": "Data updated in another window",
+              "toast": "Another window changed your data. Reload before continuing.",
+              "notices": [
+                "Another window changed your data. Reload before continuing.",
+                "Another window changed your data. Reload before continuing."
+              ],
+              "native_writes": [],
+              "lock_gate": null,
+              "lock_hook_installed": null,
+              "actions": {},
+              "submits": {
+                "log": 1
+              },
+              "storage_conflict": true,
+              "mutation_version": 0,
+              "transaction_active": false,
+              "guided": null,
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                },
+                {
+                  "id": "125d6fa5-c1d6-4e58-9cf0-bf34c91b2945",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Treadmill",
+                  "notes": "Concurrent window A",
+                  "distance": 2.37,
+                  "unit": "km",
+                  "minutes": 27.4,
+                  "incline": 3.5,
+                  "elevation": 125,
+                  "rpe": 6
+                }
+              ],
+              "live_timer": null,
+              "durable_timer": null
+            },
+            {
+              "visibility": "visible",
+              "heading": "Data updated in another window",
+              "toast": "Another window changed your data. Reload before continuing.",
+              "notices": [
+                "Another window changed your data. Reload before continuing.",
+                "Another window changed your data. Reload before continuing."
+              ],
+              "native_writes": [],
+              "lock_gate": null,
+              "lock_hook_installed": null,
+              "actions": {},
+              "submits": {
+                "log": 1
+              },
+              "storage_conflict": true,
+              "mutation_version": 0,
+              "transaction_active": false,
+              "guided": null,
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                },
+                {
+                  "id": "125d6fa5-c1d6-4e58-9cf0-bf34c91b2945",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Treadmill",
+                  "notes": "Concurrent window A",
+                  "distance": 2.37,
+                  "unit": "km",
+                  "minutes": 27.4,
+                  "incline": 3.5,
+                  "elevation": 125,
+                  "rpe": 6
+                }
+              ],
+              "live_timer": null,
+              "durable_timer": null
+            }
+          ],
+          "race_outcome": {
+            "acknowledged": [
+              "Concurrent window A"
+            ],
+            "durable_notes": [
+              "Preserve this baseline",
+              "Concurrent window A"
+            ]
+          }
+        },
+        "simultaneous_sets": {
+          "status": "passed",
+          "checks": [
+            "A competing window never acknowledges a set which the winner overwrites",
+            "Concurrent draft writes are serialized",
+            "Prior sets and the accepted new set remain exact without duplicates",
+            "The exact winning draft recovers after reload"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e",
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "barrier_mechanism": "native-storage-write-synchronous-xhr",
+          "race_stage": "complete",
+          "contender_native_writes_before_release": [
+            []
+          ],
+          "race_final_windows": [
+            {
+              "visibility": "visible",
+              "heading": "Strength workout",
+              "toast": "",
+              "notices": [],
+              "native_writes": [
+                {
+                  "method": "setItem",
+                  "key": "stride-summit-draft-v2"
+                }
+              ],
+              "lock_gate": null,
+              "lock_hook_installed": null,
+              "actions": {},
+              "submits": {
+                "guided-set": 1
+              },
+              "storage_conflict": false,
+              "mutation_version": 1,
+              "transaction_active": false,
+              "guided": {
+                "id": "stress-strength",
+                "week": 0,
+                "slot": 0
+              },
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "live_timer": null,
+              "durable_timer": null
+            },
+            {
+              "visibility": "visible",
+              "heading": "Data updated in another window",
+              "toast": "Another window changed your data. Reload before continuing.",
+              "notices": [
+                "Another window changed your data. Reload before continuing.",
+                "Another window changed your data. Reload before continuing."
+              ],
+              "native_writes": [],
+              "lock_gate": null,
+              "lock_hook_installed": null,
+              "actions": {},
+              "submits": {
+                "guided-set": 1
+              },
+              "storage_conflict": true,
+              "mutation_version": 0,
+              "transaction_active": false,
+              "guided": {
+                "id": "stress-strength",
+                "week": 0,
+                "slot": 0
+              },
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "live_timer": null,
+              "durable_timer": null
+            }
+          ],
+          "draft_race_outcome": {
+            "second_claimed_completion_before_release": false,
+            "durable_records": [
+              {
+                "exercise": "Goblet squat",
+                "reps": 6,
+                "load": 10,
+                "unit": "lb",
+                "rpe": 7
+              },
+              {
+                "exercise": "Goblet squat",
+                "reps": 7,
+                "load": 11,
+                "unit": "kg",
+                "rpe": 7
+              }
+            ]
+          }
+        },
+        "timer_resume_reset_race": {
+          "status": "passed",
+          "checks": [
+            "A competing acknowledged reset cannot be silently undone by a stale timer write",
+            "Timer resume and reset cannot write concurrently",
+            "The accepted resume retains the timer identity and elapsed time"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e",
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "barrier_mechanism": "native-storage-write-synchronous-xhr",
+          "race_stage": "complete",
+          "contender_native_writes_before_release": [
+            []
+          ],
+          "race_final_windows": [
+            {
+              "visibility": "visible",
+              "heading": "Running workout",
+              "toast": "",
+              "notices": [],
+              "native_writes": [
+                {
+                  "method": "setItem",
+                  "key": "stride-endurance-timer-v1"
+                }
+              ],
+              "lock_gate": null,
+              "lock_hook_installed": null,
+              "actions": {
+                "enduranceToggle": 1
+              },
+              "submits": {},
+              "storage_conflict": false,
+              "mutation_version": 1,
+              "transaction_active": false,
+              "guided": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0
+              },
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "live_timer": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0,
+                "target": {
+                  "version": 2,
+                  "role": "easy",
+                  "phase": "Foundation",
+                  "name": "Easy run / walk",
+                  "minutes": 20,
+                  "effort": 4,
+                  "recovery": false,
+                  "purpose": "Build comfortable aerobic consistency.",
+                  "progression": "Build easy time or running continuity gradually. These are upper guides, not catch-up targets: repeat an earlier week or walk more if the previous work was not comfortable. Keep the longer session easy.",
+                  "runWalk": {
+                    "runSeconds": 60,
+                    "walkSeconds": 90
+                  },
+                  "intervals": null,
+                  "detail": "Build comfortable aerobic consistency. Alternate 60 sec easy jogging with 90 sec walking; walk more whenever needed. Warm up and cool down within the target time. Repeat the previous week if needed."
+                },
+                "targetMinutes": 20,
+                "elapsed": 90000,
+                "started": 1797243403955
+              },
+              "durable_timer": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0,
+                "target": {
+                  "version": 2,
+                  "role": "easy",
+                  "phase": "Foundation",
+                  "name": "Easy run / walk",
+                  "minutes": 20,
+                  "effort": 4,
+                  "recovery": false,
+                  "purpose": "Build comfortable aerobic consistency.",
+                  "progression": "Build easy time or running continuity gradually. These are upper guides, not catch-up targets: repeat an earlier week or walk more if the previous work was not comfortable. Keep the longer session easy.",
+                  "runWalk": {
+                    "runSeconds": 60,
+                    "walkSeconds": 90
+                  },
+                  "intervals": null,
+                  "detail": "Build comfortable aerobic consistency. Alternate 60 sec easy jogging with 90 sec walking; walk more whenever needed. Warm up and cool down within the target time. Repeat the previous week if needed."
+                },
+                "targetMinutes": 20,
+                "elapsed": 90000,
+                "started": 1797243403955
+              }
+            },
+            {
+              "visibility": "visible",
+              "heading": "Data updated in another window",
+              "toast": "Another window changed your data. Reload before continuing.",
+              "notices": [
+                "Another window changed your data. Reload before continuing.",
+                "Another window changed your data. Reload before continuing."
+              ],
+              "native_writes": [],
+              "lock_gate": null,
+              "lock_hook_installed": null,
+              "actions": {
+                "enduranceReset": 1
+              },
+              "submits": {},
+              "storage_conflict": true,
+              "mutation_version": 0,
+              "transaction_active": false,
+              "guided": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0
+              },
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "live_timer": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0,
+                "target": {
+                  "version": 2,
+                  "role": "easy",
+                  "phase": "Foundation",
+                  "name": "Easy run / walk",
+                  "minutes": 20,
+                  "effort": 4,
+                  "recovery": false,
+                  "purpose": "Build comfortable aerobic consistency.",
+                  "progression": "Build easy time or running continuity gradually. These are upper guides, not catch-up targets: repeat an earlier week or walk more if the previous work was not comfortable. Keep the longer session easy.",
+                  "runWalk": {
+                    "runSeconds": 60,
+                    "walkSeconds": 90
+                  },
+                  "intervals": null,
+                  "detail": "Build comfortable aerobic consistency. Alternate 60 sec easy jogging with 90 sec walking; walk more whenever needed. Warm up and cool down within the target time. Repeat the previous week if needed."
+                },
+                "targetMinutes": 20,
+                "elapsed": 90000,
+                "started": null
+              },
+              "durable_timer": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0,
+                "target": {
+                  "version": 2,
+                  "role": "easy",
+                  "phase": "Foundation",
+                  "name": "Easy run / walk",
+                  "minutes": 20,
+                  "effort": 4,
+                  "recovery": false,
+                  "purpose": "Build comfortable aerobic consistency.",
+                  "progression": "Build easy time or running continuity gradually. These are upper guides, not catch-up targets: repeat an earlier week or walk more if the previous work was not comfortable. Keep the longer session easy.",
+                  "runWalk": {
+                    "runSeconds": 60,
+                    "walkSeconds": 90
+                  },
+                  "intervals": null,
+                  "detail": "Build comfortable aerobic consistency. Alternate 60 sec easy jogging with 90 sec walking; walk more whenever needed. Warm up and cool down within the target time. Repeat the previous week if needed."
+                },
+                "targetMinutes": 20,
+                "elapsed": 90000,
+                "started": 1797243403955
+              }
+            }
+          ]
+        },
+        "stale_storage_reader": {
+          "status": "passed",
+          "checks": [
+            "The winning save commits a real canonical IndexedDB snapshot",
+            "The stale renderer still passes the old localStorage-only freshness check",
+            "The canonical guard rejects stale reads before a native write or acknowledgment",
+            "Rejecting the stale renderer preserves the exact accepted state and guard",
+            "Reload and retry preserve both acknowledged workouts exactly once"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e",
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "stale_reader_fixture": {
+            "ordinary_freshness_passed": true,
+            "old_snapshot_still_observed": true,
+            "read_calls": 9
+          }
+        },
+        "canonical_commit_abort": {
+          "status": "passed",
+          "checks": [
+            "The real canonical transaction abort occurs after a native main-record write",
+            "An aborted canonical commit restores all local keys and the prior committed guard",
+            "Canonical commit failure restores live records and exact entered form values",
+            "An aborted canonical commit reports failure without acknowledging a save",
+            "Retry after a canonical abort commits one copy and advances the durable revision"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "canonical_commit_aborts": [
+            {
+              "key": "snapshot",
+              "nativeWritesBeforeAbort": [
+                {
+                  "method": "setItem",
+                  "key": "stride-summit-v1"
+                }
+              ]
+            }
+          ]
+        },
+        "main_quota_retry": {
+          "status": "passed",
+          "checks": [
+            "Main-record write failure preserves every durable key",
+            "Failed log mutation rolls back memory and retains the entered form",
+            "The quota failure was actually injected",
+            "Retry saves exactly one copy and preserves the baseline"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        },
+        "draft_quota_retry": {
+          "status": "passed",
+          "checks": [
+            "Failed set persistence leaves the exact durable draft unchanged",
+            "Failed set persistence does not advance the live draft or erase typed values",
+            "Retry records the performed set once without duplicating it"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        },
+        "timer_quota_retry": {
+          "status": "passed",
+          "checks": [
+            "Failed timer pause preserves durable and live running state",
+            "Timer failure preserves actual workout inputs",
+            "Retry pauses once without resetting elapsed time",
+            "The paused timer remains exact after reload"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        },
+        "reset_failure_rollback": {
+          "status": "passed",
+          "checks": [
+            "Failed reset preserves history, unfinished sets, and timer together",
+            "Failed reset restores live draft and timer state",
+            "Both unfinished sessions remain recoverable after failed reset"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        },
+        "reset_cleanup_failure_rollback": {
+          "status": "passed",
+          "checks": [
+            "The injected cleanup failure follows real main-record and draft writes",
+            "Failed third-key cleanup compensates every earlier durable write",
+            "Compensation also restores the exact live workout and timer",
+            "Retry after compensated failure clears the intended synthetic data once"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "compensated_native_writes": [
+            {
+              "method": "setItem",
+              "key": "stride-summit-v1"
+            },
+            {
+              "method": "removeItem",
+              "key": "stride-summit-draft-v2"
+            },
+            {
+              "method": "setItem",
+              "key": "stride-summit-draft-v2"
+            },
+            {
+              "method": "setItem",
+              "key": "stride-summit-v1"
+            }
+          ]
+        },
+        "interrupted_restore": {
+          "status": "passed",
+          "checks": [
+            "An interrupted restore cannot overwrite a newer same-window edit",
+            "Stale restore is disclosed and its older profile is not applied"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        },
+        "rapid_workout_actions": {
+          "status": "passed",
+          "checks": [
+            "Burst submission at set 1 records exactly one actual set",
+            "Burst submission at set 2 records exactly one actual set",
+            "Burst submission at set 3 records exactly one actual set",
+            "Burst submission at set 4 records exactly one actual set",
+            "Burst finish saves one exact partial workout without marking the plan complete"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        }
+      }
+    },
+    "webkit": {
+      "status": "passed",
+      "device": "iPhone 13",
+      "cases": {
+        "simultaneous_logs": {
+          "status": "passed",
+          "checks": [
+            "Every acknowledged concurrent log remains durable exactly once",
+            "Concurrent writers cannot enter native storage while the first write is paused",
+            "The baseline log and unique record IDs survive three-window contention",
+            "Rejected competing windows disclose the conflict"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e",
+            "6388267be5a3f92960531054f14f284b49d2e85e",
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "barrier_mechanism": "native-web-lock-acquired-before-mutation",
+          "race_stage": "complete",
+          "lock_hook_installed_before_action": true,
+          "native_lock_queue_before_release": {
+            "held": 1,
+            "pending": 2
+          },
+          "contender_native_writes_before_release": [
+            [],
+            []
+          ],
+          "race_final_windows": [
+            {
+              "visibility": "visible",
+              "heading": "Log a workout",
+              "toast": "Session saved",
+              "notices": [
+                "Session saved"
+              ],
+              "native_writes": [
+                {
+                  "method": "setItem",
+                  "key": "stride-summit-v1"
+                }
+              ],
+              "lock_gate": {
+                "used": true,
+                "entered": true,
+                "released": true,
+                "timedOut": false
+              },
+              "lock_hook_installed": true,
+              "actions": {},
+              "submits": {
+                "log": 1
+              },
+              "storage_conflict": false,
+              "mutation_version": 1,
+              "transaction_active": false,
+              "guided": null,
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                },
+                {
+                  "id": "aac600d6-fd79-45a6-b734-01c19b6c2134",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Treadmill",
+                  "notes": "Concurrent window A",
+                  "distance": 2.37,
+                  "unit": "km",
+                  "minutes": 27.4,
+                  "incline": 3.5,
+                  "elevation": 125,
+                  "rpe": 6
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                },
+                {
+                  "id": "aac600d6-fd79-45a6-b734-01c19b6c2134",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Treadmill",
+                  "notes": "Concurrent window A",
+                  "distance": 2.37,
+                  "unit": "km",
+                  "minutes": 27.4,
+                  "incline": 3.5,
+                  "elevation": 125,
+                  "rpe": 6
+                }
+              ],
+              "live_timer": null,
+              "durable_timer": null
+            },
+            {
+              "visibility": "visible",
+              "heading": "Data updated in another window",
+              "toast": "Another window changed your data. Reload before continuing.",
+              "notices": [
+                "Another window changed your data. Reload before continuing.",
+                "Another window changed your data. Reload before continuing."
+              ],
+              "native_writes": [],
+              "lock_gate": null,
+              "lock_hook_installed": null,
+              "actions": {},
+              "submits": {
+                "log": 1
+              },
+              "storage_conflict": true,
+              "mutation_version": 0,
+              "transaction_active": false,
+              "guided": null,
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                },
+                {
+                  "id": "aac600d6-fd79-45a6-b734-01c19b6c2134",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Treadmill",
+                  "notes": "Concurrent window A",
+                  "distance": 2.37,
+                  "unit": "km",
+                  "minutes": 27.4,
+                  "incline": 3.5,
+                  "elevation": 125,
+                  "rpe": 6
+                }
+              ],
+              "live_timer": null,
+              "durable_timer": null
+            },
+            {
+              "visibility": "visible",
+              "heading": "Data updated in another window",
+              "toast": "Another window changed your data. Reload before continuing.",
+              "notices": [
+                "Another window changed your data. Reload before continuing.",
+                "Another window changed your data. Reload before continuing."
+              ],
+              "native_writes": [],
+              "lock_gate": null,
+              "lock_hook_installed": null,
+              "actions": {},
+              "submits": {
+                "log": 1
+              },
+              "storage_conflict": true,
+              "mutation_version": 0,
+              "transaction_active": false,
+              "guided": null,
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                },
+                {
+                  "id": "aac600d6-fd79-45a6-b734-01c19b6c2134",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Treadmill",
+                  "notes": "Concurrent window A",
+                  "distance": 2.37,
+                  "unit": "km",
+                  "minutes": 27.4,
+                  "incline": 3.5,
+                  "elevation": 125,
+                  "rpe": 6
+                }
+              ],
+              "live_timer": null,
+              "durable_timer": null
+            }
+          ],
+          "race_outcome": {
+            "acknowledged": [
+              "Concurrent window A"
+            ],
+            "durable_notes": [
+              "Preserve this baseline",
+              "Concurrent window A"
+            ]
+          }
+        },
+        "simultaneous_sets": {
+          "status": "passed",
+          "checks": [
+            "A competing window never acknowledges a set which the winner overwrites",
+            "Concurrent draft writes are serialized",
+            "Prior sets and the accepted new set remain exact without duplicates",
+            "The exact winning draft recovers after reload"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e",
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "barrier_mechanism": "native-web-lock-acquired-before-mutation",
+          "race_stage": "complete",
+          "lock_hook_installed_before_action": true,
+          "native_lock_queue_before_release": {
+            "held": 1,
+            "pending": 1
+          },
+          "contender_native_writes_before_release": [
+            []
+          ],
+          "race_final_windows": [
+            {
+              "visibility": "visible",
+              "heading": "Strength workout",
+              "toast": "",
+              "notices": [],
+              "native_writes": [
+                {
+                  "method": "setItem",
+                  "key": "stride-summit-draft-v2"
+                }
+              ],
+              "lock_gate": {
+                "used": true,
+                "entered": true,
+                "released": true,
+                "timedOut": false
+              },
+              "lock_hook_installed": true,
+              "actions": {},
+              "submits": {
+                "guided-set": 1
+              },
+              "storage_conflict": false,
+              "mutation_version": 1,
+              "transaction_active": false,
+              "guided": {
+                "id": "stress-strength",
+                "week": 0,
+                "slot": 0
+              },
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "live_timer": null,
+              "durable_timer": null
+            },
+            {
+              "visibility": "visible",
+              "heading": "Data updated in another window",
+              "toast": "Another window changed your data. Reload before continuing.",
+              "notices": [
+                "Another window changed your data. Reload before continuing.",
+                "Another window changed your data. Reload before continuing."
+              ],
+              "native_writes": [],
+              "lock_gate": null,
+              "lock_hook_installed": null,
+              "actions": {},
+              "submits": {
+                "guided-set": 1
+              },
+              "storage_conflict": true,
+              "mutation_version": 0,
+              "transaction_active": false,
+              "guided": {
+                "id": "stress-strength",
+                "week": 0,
+                "slot": 0
+              },
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "live_timer": null,
+              "durable_timer": null
+            }
+          ],
+          "draft_race_outcome": {
+            "second_claimed_completion_before_release": false,
+            "durable_records": [
+              {
+                "exercise": "Goblet squat",
+                "reps": 6,
+                "load": 10,
+                "unit": "lb",
+                "rpe": 7
+              },
+              {
+                "exercise": "Goblet squat",
+                "reps": 7,
+                "load": 11,
+                "unit": "kg",
+                "rpe": 7
+              }
+            ]
+          }
+        },
+        "timer_resume_reset_race": {
+          "status": "passed",
+          "checks": [
+            "A competing acknowledged reset cannot be silently undone by a stale timer write",
+            "Timer resume and reset cannot write concurrently",
+            "The accepted resume retains the timer identity and elapsed time"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e",
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "barrier_mechanism": "native-web-lock-acquired-before-mutation",
+          "race_stage": "complete",
+          "lock_hook_installed_before_action": true,
+          "native_lock_queue_before_release": {
+            "held": 1,
+            "pending": 1
+          },
+          "contender_native_writes_before_release": [
+            []
+          ],
+          "race_final_windows": [
+            {
+              "visibility": "visible",
+              "heading": "Running workout",
+              "toast": "",
+              "notices": [],
+              "native_writes": [
+                {
+                  "method": "setItem",
+                  "key": "stride-endurance-timer-v1"
+                }
+              ],
+              "lock_gate": {
+                "used": true,
+                "entered": true,
+                "released": true,
+                "timedOut": false
+              },
+              "lock_hook_installed": true,
+              "actions": {
+                "enduranceToggle": 1
+              },
+              "submits": {},
+              "storage_conflict": false,
+              "mutation_version": 1,
+              "transaction_active": false,
+              "guided": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0
+              },
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "live_timer": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0,
+                "target": {
+                  "version": 2,
+                  "role": "easy",
+                  "phase": "Foundation",
+                  "name": "Easy run / walk",
+                  "minutes": 20,
+                  "effort": 4,
+                  "recovery": false,
+                  "purpose": "Build comfortable aerobic consistency.",
+                  "progression": "Build easy time or running continuity gradually. These are upper guides, not catch-up targets: repeat an earlier week or walk more if the previous work was not comfortable. Keep the longer session easy.",
+                  "runWalk": {
+                    "runSeconds": 60,
+                    "walkSeconds": 90
+                  },
+                  "intervals": null,
+                  "detail": "Build comfortable aerobic consistency. Alternate 60 sec easy jogging with 90 sec walking; walk more whenever needed. Warm up and cool down within the target time. Repeat the previous week if needed."
+                },
+                "targetMinutes": 20,
+                "elapsed": 90000,
+                "started": 1797243422343
+              },
+              "durable_timer": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0,
+                "target": {
+                  "version": 2,
+                  "role": "easy",
+                  "phase": "Foundation",
+                  "name": "Easy run / walk",
+                  "minutes": 20,
+                  "effort": 4,
+                  "recovery": false,
+                  "purpose": "Build comfortable aerobic consistency.",
+                  "progression": "Build easy time or running continuity gradually. These are upper guides, not catch-up targets: repeat an earlier week or walk more if the previous work was not comfortable. Keep the longer session easy.",
+                  "runWalk": {
+                    "runSeconds": 60,
+                    "walkSeconds": 90
+                  },
+                  "intervals": null,
+                  "detail": "Build comfortable aerobic consistency. Alternate 60 sec easy jogging with 90 sec walking; walk more whenever needed. Warm up and cool down within the target time. Repeat the previous week if needed."
+                },
+                "targetMinutes": 20,
+                "elapsed": 90000,
+                "started": 1797243422343
+              }
+            },
+            {
+              "visibility": "visible",
+              "heading": "Data updated in another window",
+              "toast": "Another window changed your data. Reload before continuing.",
+              "notices": [
+                "Another window changed your data. Reload before continuing.",
+                "Another window changed your data. Reload before continuing."
+              ],
+              "native_writes": [],
+              "lock_gate": null,
+              "lock_hook_installed": null,
+              "actions": {
+                "enduranceReset": 1
+              },
+              "submits": {},
+              "storage_conflict": true,
+              "mutation_version": 0,
+              "transaction_active": false,
+              "guided": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0
+              },
+              "live_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "durable_logs": [
+                {
+                  "id": "stress-baseline",
+                  "sport": "Running",
+                  "date": "2026-12-14",
+                  "environment": "Road",
+                  "distance": 1,
+                  "unit": "mi",
+                  "minutes": 12,
+                  "incline": 0,
+                  "elevation": 0,
+                  "rpe": 5,
+                  "notes": "Preserve this baseline"
+                }
+              ],
+              "live_timer": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0,
+                "target": {
+                  "version": 2,
+                  "role": "easy",
+                  "phase": "Foundation",
+                  "name": "Easy run / walk",
+                  "minutes": 20,
+                  "effort": 4,
+                  "recovery": false,
+                  "purpose": "Build comfortable aerobic consistency.",
+                  "progression": "Build easy time or running continuity gradually. These are upper guides, not catch-up targets: repeat an earlier week or walk more if the previous work was not comfortable. Keep the longer session easy.",
+                  "runWalk": {
+                    "runSeconds": 60,
+                    "walkSeconds": 90
+                  },
+                  "intervals": null,
+                  "detail": "Build comfortable aerobic consistency. Alternate 60 sec easy jogging with 90 sec walking; walk more whenever needed. Warm up and cool down within the target time. Repeat the previous week if needed."
+                },
+                "targetMinutes": 20,
+                "elapsed": 90000,
+                "started": null
+              },
+              "durable_timer": {
+                "id": "stress-running",
+                "week": 0,
+                "slot": 0,
+                "target": {
+                  "version": 2,
+                  "role": "easy",
+                  "phase": "Foundation",
+                  "name": "Easy run / walk",
+                  "minutes": 20,
+                  "effort": 4,
+                  "recovery": false,
+                  "purpose": "Build comfortable aerobic consistency.",
+                  "progression": "Build easy time or running continuity gradually. These are upper guides, not catch-up targets: repeat an earlier week or walk more if the previous work was not comfortable. Keep the longer session easy.",
+                  "runWalk": {
+                    "runSeconds": 60,
+                    "walkSeconds": 90
+                  },
+                  "intervals": null,
+                  "detail": "Build comfortable aerobic consistency. Alternate 60 sec easy jogging with 90 sec walking; walk more whenever needed. Warm up and cool down within the target time. Repeat the previous week if needed."
+                },
+                "targetMinutes": 20,
+                "elapsed": 90000,
+                "started": 1797243422343
+              }
+            }
+          ]
+        },
+        "stale_storage_reader": {
+          "status": "passed",
+          "checks": [
+            "The winning save commits a real canonical IndexedDB snapshot",
+            "The stale renderer still passes the old localStorage-only freshness check",
+            "The canonical guard rejects stale reads before a native write or acknowledgment",
+            "Rejecting the stale renderer preserves the exact accepted state and guard",
+            "Reload and retry preserve both acknowledged workouts exactly once"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e",
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "stale_reader_fixture": {
+            "ordinary_freshness_passed": true,
+            "old_snapshot_still_observed": true,
+            "read_calls": 9
+          }
+        },
+        "canonical_commit_abort": {
+          "status": "passed",
+          "checks": [
+            "The real canonical transaction abort occurs after a native main-record write",
+            "An aborted canonical commit restores all local keys and the prior committed guard",
+            "Canonical commit failure restores live records and exact entered form values",
+            "An aborted canonical commit reports failure without acknowledging a save",
+            "Retry after a canonical abort commits one copy and advances the durable revision"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "canonical_commit_aborts": [
+            {
+              "key": "snapshot",
+              "nativeWritesBeforeAbort": [
+                {
+                  "method": "setItem",
+                  "key": "stride-summit-v1"
+                }
+              ]
+            }
+          ]
+        },
+        "main_quota_retry": {
+          "status": "passed",
+          "checks": [
+            "Main-record write failure preserves every durable key",
+            "Failed log mutation rolls back memory and retains the entered form",
+            "The quota failure was actually injected",
+            "Retry saves exactly one copy and preserves the baseline"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        },
+        "draft_quota_retry": {
+          "status": "passed",
+          "checks": [
+            "Failed set persistence leaves the exact durable draft unchanged",
+            "Failed set persistence does not advance the live draft or erase typed values",
+            "Retry records the performed set once without duplicating it"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        },
+        "timer_quota_retry": {
+          "status": "passed",
+          "checks": [
+            "Failed timer pause preserves durable and live running state",
+            "Timer failure preserves actual workout inputs",
+            "Retry pauses once without resetting elapsed time",
+            "The paused timer remains exact after reload"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        },
+        "reset_failure_rollback": {
+          "status": "passed",
+          "checks": [
+            "Failed reset preserves history, unfinished sets, and timer together",
+            "Failed reset restores live draft and timer state",
+            "Both unfinished sessions remain recoverable after failed reset"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        },
+        "reset_cleanup_failure_rollback": {
+          "status": "passed",
+          "checks": [
+            "The injected cleanup failure follows real main-record and draft writes",
+            "Failed third-key cleanup compensates every earlier durable write",
+            "Compensation also restores the exact live workout and timer",
+            "Retry after compensated failure clears the intended synthetic data once"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ],
+          "compensated_native_writes": [
+            {
+              "method": "setItem",
+              "key": "stride-summit-v1"
+            },
+            {
+              "method": "removeItem",
+              "key": "stride-summit-draft-v2"
+            },
+            {
+              "method": "setItem",
+              "key": "stride-summit-draft-v2"
+            },
+            {
+              "method": "setItem",
+              "key": "stride-summit-v1"
+            }
+          ]
+        },
+        "interrupted_restore": {
+          "status": "passed",
+          "checks": [
+            "An interrupted restore cannot overwrite a newer same-window edit",
+            "Stale restore is disclosed and its older profile is not applied"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        },
+        "rapid_workout_actions": {
+          "status": "passed",
+          "checks": [
+            "Burst submission at set 1 records exactly one actual set",
+            "Burst submission at set 2 records exactly one actual set",
+            "Burst submission at set 3 records exactly one actual set",
+            "Burst submission at set 4 records exactly one actual set",
+            "Burst finish saves one exact partial workout without marking the plan complete"
+          ],
+          "page_errors": [],
+          "running_commits": [
+            "6388267be5a3f92960531054f14f284b49d2e85e"
+          ]
+        }
+      }
+    }
+  },
+  "checks": [
+    "chromium: Every acknowledged concurrent log remains durable exactly once",
+    "chromium: Concurrent writers cannot enter native storage while the first write is paused",
+    "chromium: The baseline log and unique record IDs survive three-window contention",
+    "chromium: Rejected competing windows disclose the conflict",
+    "chromium: A competing window never acknowledges a set which the winner overwrites",
+    "chromium: Concurrent draft writes are serialized",
+    "chromium: Prior sets and the accepted new set remain exact without duplicates",
+    "chromium: The exact winning draft recovers after reload",
+    "chromium: A competing acknowledged reset cannot be silently undone by a stale timer write",
+    "chromium: Timer resume and reset cannot write concurrently",
+    "chromium: The accepted resume retains the timer identity and elapsed time",
+    "chromium: The winning save commits a real canonical IndexedDB snapshot",
+    "chromium: The stale renderer still passes the old localStorage-only freshness check",
+    "chromium: The canonical guard rejects stale reads before a native write or acknowledgment",
+    "chromium: Rejecting the stale renderer preserves the exact accepted state and guard",
+    "chromium: Reload and retry preserve both acknowledged workouts exactly once",
+    "chromium: The real canonical transaction abort occurs after a native main-record write",
+    "chromium: An aborted canonical commit restores all local keys and the prior committed guard",
+    "chromium: Canonical commit failure restores live records and exact entered form values",
+    "chromium: An aborted canonical commit reports failure without acknowledging a save",
+    "chromium: Retry after a canonical abort commits one copy and advances the durable revision",
+    "chromium: Main-record write failure preserves every durable key",
+    "chromium: Failed log mutation rolls back memory and retains the entered form",
+    "chromium: The quota failure was actually injected",
+    "chromium: Retry saves exactly one copy and preserves the baseline",
+    "chromium: Failed set persistence leaves the exact durable draft unchanged",
+    "chromium: Failed set persistence does not advance the live draft or erase typed values",
+    "chromium: Retry records the performed set once without duplicating it",
+    "chromium: Failed timer pause preserves durable and live running state",
+    "chromium: Timer failure preserves actual workout inputs",
+    "chromium: Retry pauses once without resetting elapsed time",
+    "chromium: The paused timer remains exact after reload",
+    "chromium: Failed reset preserves history, unfinished sets, and timer together",
+    "chromium: Failed reset restores live draft and timer state",
+    "chromium: Both unfinished sessions remain recoverable after failed reset",
+    "chromium: The injected cleanup failure follows real main-record and draft writes",
+    "chromium: Failed third-key cleanup compensates every earlier durable write",
+    "chromium: Compensation also restores the exact live workout and timer",
+    "chromium: Retry after compensated failure clears the intended synthetic data once",
+    "chromium: An interrupted restore cannot overwrite a newer same-window edit",
+    "chromium: Stale restore is disclosed and its older profile is not applied",
+    "chromium: Burst submission at set 1 records exactly one actual set",
+    "chromium: Burst submission at set 2 records exactly one actual set",
+    "chromium: Burst submission at set 3 records exactly one actual set",
+    "chromium: Burst submission at set 4 records exactly one actual set",
+    "chromium: Burst finish saves one exact partial workout without marking the plan complete",
+    "webkit: Every acknowledged concurrent log remains durable exactly once",
+    "webkit: Concurrent writers cannot enter native storage while the first write is paused",
+    "webkit: The baseline log and unique record IDs survive three-window contention",
+    "webkit: Rejected competing windows disclose the conflict",
+    "webkit: A competing window never acknowledges a set which the winner overwrites",
+    "webkit: Concurrent draft writes are serialized",
+    "webkit: Prior sets and the accepted new set remain exact without duplicates",
+    "webkit: The exact winning draft recovers after reload",
+    "webkit: A competing acknowledged reset cannot be silently undone by a stale timer write",
+    "webkit: Timer resume and reset cannot write concurrently",
+    "webkit: The accepted resume retains the timer identity and elapsed time",
+    "webkit: The winning save commits a real canonical IndexedDB snapshot",
+    "webkit: The stale renderer still passes the old localStorage-only freshness check",
+    "webkit: The canonical guard rejects stale reads before a native write or acknowledgment",
+    "webkit: Rejecting the stale renderer preserves the exact accepted state and guard",
+    "webkit: Reload and retry preserve both acknowledged workouts exactly once",
+    "webkit: The real canonical transaction abort occurs after a native main-record write",
+    "webkit: An aborted canonical commit restores all local keys and the prior committed guard",
+    "webkit: Canonical commit failure restores live records and exact entered form values",
+    "webkit: An aborted canonical commit reports failure without acknowledging a save",
+    "webkit: Retry after a canonical abort commits one copy and advances the durable revision",
+    "webkit: Main-record write failure preserves every durable key",
+    "webkit: Failed log mutation rolls back memory and retains the entered form",
+    "webkit: The quota failure was actually injected",
+    "webkit: Retry saves exactly one copy and preserves the baseline",
+    "webkit: Failed set persistence leaves the exact durable draft unchanged",
+    "webkit: Failed set persistence does not advance the live draft or erase typed values",
+    "webkit: Retry records the performed set once without duplicating it",
+    "webkit: Failed timer pause preserves durable and live running state",
+    "webkit: Timer failure preserves actual workout inputs",
+    "webkit: Retry pauses once without resetting elapsed time",
+    "webkit: The paused timer remains exact after reload",
+    "webkit: Failed reset preserves history, unfinished sets, and timer together",
+    "webkit: Failed reset restores live draft and timer state",
+    "webkit: Both unfinished sessions remain recoverable after failed reset",
+    "webkit: The injected cleanup failure follows real main-record and draft writes",
+    "webkit: Failed third-key cleanup compensates every earlier durable write",
+    "webkit: Compensation also restores the exact live workout and timer",
+    "webkit: Retry after compensated failure clears the intended synthetic data once",
+    "webkit: An interrupted restore cannot overwrite a newer same-window edit",
+    "webkit: Stale restore is disclosed and its older profile is not applied",
+    "webkit: Burst submission at set 1 records exactly one actual set",
+    "webkit: Burst submission at set 2 records exactly one actual set",
+    "webkit: Burst submission at set 3 records exactly one actual set",
+    "webkit: Burst submission at set 4 records exactly one actual set",
+    "webkit: Burst finish saves one exact partial workout without marking the plan complete"
+  ],
+  "assertions_passed": 92,
+  "checked_at": "2026-12-14T10:17:22.351900+00:00"
+}

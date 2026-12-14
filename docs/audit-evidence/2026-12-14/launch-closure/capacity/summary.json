@@ -1,0 +1,131 @@
+{
+  "status": "passed",
+  "started_at": "2026-12-14T10:05:45.208154+00:00",
+  "finished_at": "2026-12-14T10:08:08.519006+00:00",
+  "elapsed_seconds": 143.311,
+  "requests_dispatched": 626,
+  "response_bytes_received": 29946811,
+  "peak_inflight_requests": 2,
+  "verified_file_count": 48,
+  "complete_install_payload_bytes": 1801372,
+  "planned_static_response_bytes": 28121451,
+  "stop_reason": null,
+  "offline_shell": "c8dba1dc51f2b9d9",
+  "stages": [
+    {
+      "name": "static-2rps",
+      "requests": 60,
+      "successful": 60,
+      "unexpected_responses": 0,
+      "dropped_offers": 0,
+      "response_bytes": 3308406,
+      "p50_ms": 63.92,
+      "p95_ms": 109.2,
+      "p99_ms": 288.95,
+      "max_ms": 288.95,
+      "observed_inflight_peak": 1,
+      "achieved_requests_per_second": 2.0
+    },
+    {
+      "name": "static-5rps",
+      "requests": 150,
+      "successful": 150,
+      "unexpected_responses": 0,
+      "dropped_offers": 0,
+      "response_bytes": 8271015,
+      "p50_ms": 60.4,
+      "p95_ms": 100.73,
+      "p99_ms": 285.1,
+      "max_ms": 296.5,
+      "observed_inflight_peak": 2,
+      "achieved_requests_per_second": 5.0
+    },
+    {
+      "name": "static-10rps",
+      "requests": 300,
+      "successful": 300,
+      "unexpected_responses": 0,
+      "dropped_offers": 0,
+      "response_bytes": 16542030,
+      "p50_ms": 59.81,
+      "p95_ms": 94.6,
+      "p99_ms": 248.26,
+      "max_ms": 470.16,
+      "observed_inflight_peak": 2,
+      "achieved_requests_per_second": 10.0
+    },
+    {
+      "name": "public-api-1rps",
+      "requests": 10,
+      "successful": 10,
+      "unexpected_responses": 0,
+      "dropped_offers": 0,
+      "response_bytes": 1545,
+      "p50_ms": 107.69,
+      "p95_ms": 179.14,
+      "p99_ms": 179.14,
+      "max_ms": 179.14,
+      "observed_inflight_peak": 1,
+      "achieved_requests_per_second": 1.0
+    },
+    {
+      "name": "public-api-2rps",
+      "requests": 20,
+      "successful": 20,
+      "unexpected_responses": 0,
+      "dropped_offers": 0,
+      "response_bytes": 3090,
+      "p50_ms": 96.03,
+      "p95_ms": 146.69,
+      "p99_ms": 200.02,
+      "max_ms": 200.02,
+      "observed_inflight_peak": 1,
+      "achieved_requests_per_second": 2.0
+    },
+    {
+      "name": "public-api-3rps",
+      "requests": 30,
+      "successful": 30,
+      "unexpected_responses": 0,
+      "dropped_offers": 0,
+      "response_bytes": 4635,
+      "p50_ms": 90.39,
+      "p95_ms": 118.18,
+      "p99_ms": 138.23,
+      "max_ms": 138.23,
+      "observed_inflight_peak": 1,
+      "achieved_requests_per_second": 3.0
+    }
+  ],
+  "samples_count": 626,
+  "status_counts": {
+    "200": 594,
+    "401": 32
+  },
+  "cache_headers": {
+    "cf-cache-status": {
+      "not_present": 562,
+      "DYNAMIC": 64
+    },
+    "cache-control": {
+      "public, max-age=0, must-revalidate, no-transform": 562,
+      "not_present": 64
+    },
+    "server": {
+      "cloudflare": 626
+    }
+  },
+  "artifact_verification": {
+    "workflow_run_id": 49261200230,
+    "workflow_head_sha": "6388267be5a3f92960531054f14f284b49d2e85e",
+    "job_id": 151555335809,
+    "artifact_id": 16739005298,
+    "artifact_name": "bounded-capacity-evidence",
+    "zip_bytes": 16711,
+    "zip_sha256": "93e441756c18bfef79b2ddac46b08ff0041498ed6c0aa44b6aa45c866f93d4e2",
+    "metadata_and_job_log_digest_match": true,
+    "report_sha256": "4c337fa1b81a66591f5f698465bd5db7ee4ea521df235e4a12461fbcc4b18906",
+    "source_harness_sha256": "7ac6fd90b53cb183f55d41ff948150d9f381567ee4122c937dbb8269c9890b5d",
+    "verified_at": "2026-12-14T10:10:25.238907+00:00"
+  }
+}

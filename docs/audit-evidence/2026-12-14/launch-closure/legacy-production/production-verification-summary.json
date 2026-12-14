@@ -1,0 +1,79 @@
+{
+  "run_id": 49261200220,
+  "head_sha": "6388267be5a3f92960531054f14f284b49d2e85e",
+  "artifact_id": 16739233152,
+  "artifact_sha256": "7a1a31bd60d755efba4a6c551a702e6b5536d31593be9193579b35ad0041f41b",
+  "size_bytes": 17667,
+  "reports": [
+    {
+      "report": "audit-regressions.json",
+      "status": "passed",
+      "checked_at": "2026-12-14T10:15:58.719481+00:00",
+      "reported_checks": 190,
+      "physical_devices": false
+    },
+    {
+      "report": "live-browser.json",
+      "status": "passed",
+      "checked_at": "2026-12-14T10:14:48.357597+00:00",
+      "reported_checks": 140,
+      "physical_devices": false
+    },
+    {
+      "report": "meal-detail-edges.json",
+      "status": "passed",
+      "checked_at": "2026-12-14T10:16:41.066848+00:00",
+      "reported_checks": 30,
+      "physical_devices": false
+    },
+    {
+      "report": "offline-backup-production.json",
+      "status": "passed",
+      "checked_at": "2026-12-14T10:18:10.976523+00:00",
+      "reported_checks": 19,
+      "browser_process_restarts": 9,
+      "observed_browser_versions_match": true,
+      "physical_devices": false
+    },
+    {
+      "report": "progress-edges.json",
+      "status": "passed",
+      "checked_at": "2026-12-14T10:16:35.189124+00:00",
+      "reported_checks": 44,
+      "physical_devices": false
+    },
+    {
+      "report": "release-identity.json",
+      "status": "passed",
+      "checked_at": "2026-12-14T10:14:15.117372+00:00",
+      "observed_commit": "6388267be5a3f92960531054f14f284b49d2e85e",
+      "file_digests": 48,
+      "offline_shell": "38f180e8ff071f02",
+      "attempts": [],
+      "reported_checks": 0
+    },
+    {
+      "report": "storage-stress.json",
+      "status": "passed",
+      "checked_at": "2026-12-14T10:17:22.351900+00:00",
+      "reported_checks": 92,
+      "physical_devices": false,
+      "remote_load_test": false
+    },
+    {
+      "report": "training-edges.json",
+      "status": "passed",
+      "checked_at": "2026-12-14T10:16:26.501801+00:00",
+      "reported_checks": 66,
+      "physical_devices": false
+    },
+    {
+      "report": "volume-stress.json",
+      "status": "passed",
+      "checked_at": "2026-12-14T10:17:28.504760+00:00",
+      "reported_checks": 28,
+      "physical_devices": false
+    }
+  ],
+  "reported_checks": 609
+}
