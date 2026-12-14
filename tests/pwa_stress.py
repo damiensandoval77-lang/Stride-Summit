@@ -151,7 +151,8 @@ try:
                 # context intentionally does not persist CacheStorage on reload:
                 # https://github.com/microsoft/playwright/issues/41618
                 # Each engine still starts with its own empty, disposable profile.
-                context=getattr(p,engine).launch_persistent_context(str(Path(temporary)/engine),**p.devices[device])
+                settings={key:value for key,value in p.devices[device].items() if key!='default_browser_type'}
+                context=getattr(p,engine).launch_persistent_context(str(Path(temporary)/engine),**settings)
                 context.add_init_script("window.pwaInstallFailures=[];navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='STRIDE_INSTALL_FAILURE')window.pwaInstallFailures.push(event.data)});")
                 page=opened()
                 page.goto(URL,wait_until='domcontentloaded');profile(page)
