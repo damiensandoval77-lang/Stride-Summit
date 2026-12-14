@@ -138,7 +138,12 @@ def validate_restore(profile,page,data,expected):
     passed(profile.label+': offline exact independent-profile restoration')
     page=profile.restart_offline();assert state(page)==expected
     act(page,'tab','Progress')
-    assert page.locator('img.photo').first.evaluate('(e)=>e.complete&&e.naturalWidth>0')
+    # Follow the visible journal path: photos below the charts may be loaded
+    # lazily. Scrolling and waiting for real decoding still happens offline.
+    photo=reveal(page.locator('img.photo').first)
+    photo.scroll_into_view_if_needed()
+    page.wait_for_function('(image)=>image.complete&&image.naturalWidth>0',arg=photo.element_handle())
+    assert photo.evaluate('(image)=>image.complete&&image.naturalWidth>0')
     passed(profile.label+': restored state and photo survive offline browser-process restart')
     # The network remains unavailable. The restored metadata must drive the
     # ordinary visible regeneration path, not merely exist in decoded JSON.
