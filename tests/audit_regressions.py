@@ -139,13 +139,63 @@ def calendar_prescribed_duration(page, check):
     act(page, "tab", "Train")
     open_panel(page, "weekly-calendar")
     labels = page.locator("#weekly-calendar .calendar-session > .small").all_text_contents()
-    check("Beginner 60-minute request displays the actual 30-minute prescriptions in the calendar",
-          len(labels) == 3 and all(label.endswith(" · 30 min") for label in labels))
+    targets = page.evaluate("s.plans[0].weeks[0].sessions.map((_, slot) => prescription(s.plans[0], 0, slot))")
+    check("A beginner's 60-minute availability produces varied, bounded calendar sessions",
+          len(labels) == 3 and len({target["minutes"] for target in targets}) >= 2
+          and all(10 <= target["minutes"] <= 30 for target in targets)
+          and labels == [target["name"] + " · " + str(target["minutes"]) + " min" for target in targets])
     act(page, "tab", "Train")
     act(page, "guided", plan_id)
-    check("The guided beginner session duration matches the calendar's 30-minute prescription",
-          page.locator('#log [name="minutes"]').input_value() == "30"
-          and "Target 30 min" in page.locator("#app").inner_text())
+    check("The guided beginner duration matches the calendar's actual first prescription",
+          page.locator('#log [name="minutes"]').input_value() == str(targets[0]["minutes"])
+          and "Target " + str(targets[0]["minutes"]) + " min" in page.locator("#app").inner_text())
+
+
+def marathon_guided_variety(page, check):
+    """Use the real builder and every visible calendar Start control for this plan."""
+    act(page, "tab", "Train")
+    act(page, "start", "Running")
+    check("The marathon option states its foundation scope before generation",
+          page.locator('#plan [name="goal"] option[value="Marathon"]').inner_text() == "Marathon foundation")
+    fill_form(page, "plan", {"goal": "Marathon", "level": "Beginner", "environment": "Road",
+                             "days": 3, "duration": 60, "weeks": 12})
+    submit(page, "plan")
+    plan = saved_state(page)["plans"][0]
+    act(page, "planOverview")
+    card = page.locator(".plan-summary").filter(has_text="Running")
+    check("The saved marathon program shows foundation scope and does not claim race readiness",
+          "Marathon foundation" in card.inner_text()
+          and "does not establish race readiness" in card.inner_text())
+    pending = pending_calendar(page)
+    check("All three distinct beginner run sessions have spaced calendar dates",
+          len(pending) == 3 and [row["day"] for row in pending] == ["Mon", "Wed", "Fri"])
+    actual_blocks = []
+    actual_minutes = []
+    roles = []
+    for row in pending:
+        act(page, "calendarStart", row["key"])
+        target = page.evaluate("sessionPrescription(s.plans[0], guided.week, guided.slot)")
+        check("Calendar Start opens the exact " + target["role"] + " prescription",
+              page.locator("#app .hero h2").first.inner_text() == target["name"]
+              and page.locator('#log [name="minutes"]').input_value() == str(target["minutes"])
+              and target["effort"] <= 4 and not target.get("intervals"))
+        summary = page.get_by_text("Session blocks", exact=True)
+        reveal(summary).click()
+        block_rows = summary.locator("..").locator("ol li")
+        check("The " + target["role"] + " workout exposes its actual timed phases",
+              block_rows.first.is_visible() and block_rows.count() > 2
+              and block_rows.first.inner_text().startswith("Warm up · ")
+              and block_rows.last.inner_text().startswith("Cool down · "))
+        actual_blocks.append(block_rows.all_text_contents())
+        actual_minutes.append(int(page.locator('#log [name="minutes"]').input_value()))
+        roles.append(target["role"])
+        act(page, "planOverview")
+        open_panel(page, "weekly-calendar")
+    check("The marathon week contains easy, rhythm and longer sessions with different executed work",
+          roles == ["easy", "skill", "long"] and len({tuple(rows) for rows in actual_blocks}) == 3
+          and actual_minutes[2] > actual_minutes[0] > actual_minutes[1])
+    check("Inspecting all marathon sessions leaves the saved program and completion history unchanged",
+          saved_state(page)["plans"] == [plan] and saved_state(page)["logs"] == [])
 
 
 def running_input_preservation(page, check):
@@ -282,7 +332,7 @@ def backup_calendar_dates(page, check):
               outcome["accepted"] == (outcome["date"] == "2024-02-29"))
 
 
-CASES = [calendar_order, calendar_prescribed_duration, running_input_preservation, strength_input_preservation,
+CASES = [calendar_order, calendar_prescribed_duration, marathon_guided_variety, running_input_preservation, strength_input_preservation,
          strength_delete_protection, timer_mutation_protection, set_keyboard_focus,
          backup_calendar_dates]
 

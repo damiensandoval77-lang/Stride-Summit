@@ -95,6 +95,9 @@ def add_plan(page,sport):
     # Restored profiles already contain programs. Their new-program form is
     # inside a collapsed disclosure, so follow the same visible path as a user.
     reveal(page.locator('#plan'))
+    # Keep the three-sport acceptance week compatible with actual recovery
+    # spacing. Overloaded/deferred programs have separate matrix coverage.
+    reveal(page.locator('#plan [name=days]')).fill(str({'Strength':3,'Running':2,'Climbing':1}[sport]))
     submit(page,'plan')
     created=[plan for plan in state(page)['plans'] if plan['id'] not in previous]
     assert len(created)==1 and created[0]['sport']==sport
