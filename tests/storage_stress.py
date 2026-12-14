@@ -113,14 +113,18 @@ LOCK_BARRIER = r"""() => {
   const manager = navigator.locks;
   if (typeof manager?.request !== 'function' || typeof manager?.query !== 'function')
     throw Error('Real Web Locks are required for WebKit contention testing');
-  const request = manager.request.bind(manager);
+  const prototype = Object.getPrototypeOf(manager);
+  const descriptor = Object.getOwnPropertyDescriptor(prototype, 'request');
+  if (typeof descriptor?.value !== 'function')
+    throw Error('The native LockManager request method was not found');
+  const request = descriptor.value;
   const state = window.__storageStress;
   const gate = state.lockGate = {used:false,entered:false,released:false,timedOut:false};
-  manager.request = function(name, options, callback) {
+  const interceptedRequest = function(name, options, callback) {
     if (name !== 'stride-summit-local-write-v1' || gate.used)
-      return request(name, options, callback);
+      return Reflect.apply(request, this, arguments);
     gate.used = true;
-    return request(name, options, async lock => {
+    return Reflect.apply(request, this, [name, options, async lock => {
       gate.entered = true;
       await new Promise((resolve, reject) => {
         const deadline = setTimeout(() => {
@@ -134,8 +138,15 @@ LOCK_BARRIER = r"""() => {
         };
       });
       return callback(lock);
-    });
+    }]);
   };
+  // Instrument the page's native prototype, not one temporary navigator.locks
+  // wrapper. Retain the hook and verify it through the getter the app uses.
+  // The real request still owns acquisition, queuing, cancellation and release.
+  Object.defineProperty(prototype, 'request', {...descriptor,value:interceptedRequest});
+  state.lockInterception = {manager,prototype,request:interceptedRequest};
+  if (navigator.locks.request !== interceptedRequest)
+    throw Error('The acquired-lock barrier is not installed on the app request path');
 }"""
 
 
@@ -313,6 +324,10 @@ class Harness:
                   notices:__storageStress.notices,
                   native_writes:__storageStress.writes,
                   lock_gate:__storageStress.lockGate || null,
+                  lock_hook_installed:__storageStress.lockInterception
+                    ? navigator.locks.request === __storageStress.lockInterception.request : null,
+                  actions:__storageStress.actions,
+                  submits:__storageStress.submits,
                   storage_conflict:storageConflict,
                   mutation_version:localMutationVersion,
                   transaction_active:localTransaction !== null,
@@ -337,6 +352,9 @@ class Harness:
             await page.evaluate("()=>{__storageStress.writes=[];__storageStress.notices=[];__storageStress.submits={};__storageStress.actions={}}")
         if use_lock_gate:
             await first.evaluate(LOCK_BARRIER)
+            self.record["lock_hook_installed_before_action"] = await first.evaluate(
+                "navigator.locks.request === __storageStress.lockInterception.request")
+            assert self.record["lock_hook_installed_before_action"], "Native lock barrier was lost before the UI action"
         else:
             barrier = Barrier(self.context, self.url)
             await self.context.route("**/__stride_storage_stress_barrier__*", barrier.route)
