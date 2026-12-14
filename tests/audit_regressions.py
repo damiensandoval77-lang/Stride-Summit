@@ -394,6 +394,13 @@ def meal_rotation_and_goal(page, check):
 def meal_grocery_changes(page, check):
     act(page, "tab", "Fuel")
     act(page, "generateMenu")
+    # Keep this exact stale-list regression independent of which recipes the
+    # larger rotating library happens to select this week. Use ordinary swaps
+    # to give it an oats meal and an unchanged bread requirement on another day.
+    for day, recipe in ((1, "oats"), (2, "eggs")):
+        if saved_state(page)["mealPlan"][day - 1]["recipes"][0] != recipe:
+            act(page, "swapMenu", f"{day}:0")
+            act(page, "chooseSwap", f"{day}:0:{recipe}")
     act(page, "weeklyShopping")
     data = saved_state(page)
     bread = next(row for row in data["shopping"] if " · Wholegrain bread — " in row["name"])
@@ -406,7 +413,7 @@ def meal_grocery_changes(page, check):
     check("Deleting already-owned groceries and marking the remaining row keeps the list current",
           len(saved_state(page)["shopping"]) == 1 and saved_state(page)["shopping"][0]["done"]
           and saved_state(page)["profile"]["shoppingSignature"] == signature and warning.count() == 0)
-    day = next(day for day in data["mealPlan"] if day["recipes"][0] == "oats")["day"]
+    day = 1
     act(page, "swapMenu", f"{day}:0")
     act(page, "chooseSwap", f"{day}:0:yogurt")
     check("A recipe change flags a trimmed grocery list even when its sole retained row still matches",
@@ -444,7 +451,7 @@ def meal_legacy_restore_and_exclusions(page, check):
     act(page, "generateMenu")
     act(page, "weeklyShopping")
     legacy = saved_state(page)
-    for key in ("menuRevision", "menuGoal", "shoppingSignature"):
+    for key in ("menuRevision", "menuGoal", "shoppingSignature", "favoriteRecipeIds", "pinnedMeals"):
         legacy["profile"].pop(key, None)
     act(page, "tab", "Profile")
     page.locator("#toast").wait_for(state="hidden", timeout=6000)
@@ -467,6 +474,9 @@ def meal_legacy_restore_and_exclusions(page, check):
           saved_state(page)["mealPlan"] == [] and saved_state(page)["shopping"] == [])
     act(page, "tab", "Fuel")
     act(page, "generateMenu")
+    if saved_state(page)["mealPlan"][0]["recipes"][0] != "peanut-oats":
+        act(page, "swapMenu", "1:0")
+        act(page, "chooseSwap", "1:0:peanut-oats")
     menu_ids = {recipe for day in saved_state(page)["mealPlan"] for recipe in day["recipes"]}
     check("The dairy-free vegan week retains soy-milk oats while excluding dairy recipes",
           "peanut-oats" in menu_ids and not menu_ids.intersection({"oats", "yogurt", "cottage-toast"}))
@@ -484,9 +494,187 @@ def meal_legacy_restore_and_exclusions(page, check):
           and all(page.get_by_text(name, exact=True).count() == 0 for name in blocked_snacks))
 
 
+def meal_favorites_and_pins(page, check):
+    act(page, "tab", "Fuel")
+    act(page, "generateMenu")
+    open_panel(page, "recipe-library")
+    check("The expanded recipe library exposes all 44 meals through a visible disclosure",
+          page.locator("#recipe-library .recipe-library-item").count() == 44
+          and page.locator('#recipe-library [data-recipe="apple-chia-oats"]').is_visible()
+          and page.locator('#recipe-library [data-recipe="chicken-potato-soup"]').is_visible())
+    before = saved_state(page)
+    reveal(page.locator('#recipe-library [data-action="favoriteRecipe"][data-value="oats"]')).click()
+    wait_local_writes(page)
+    check("Saving a library favorite keeps keyboard focus on that exact recipe control",
+          page.evaluate("document.activeElement?.dataset.focusKey") == "favorite:library:oats")
+    act(page, "recipeLibraryMode", "Favorites")
+    reveal(page.locator('#recipe-library [data-action="favoriteRecipe"][data-value="oats"]')).click()
+    wait_local_writes(page)
+    check("Removing the last visible favorite moves focus to the active Favorites filter",
+          page.locator("#recipe-library .recipe-library-item").count() == 0
+          and page.evaluate("document.activeElement?.dataset.action") == "recipeLibraryMode"
+          and page.evaluate("document.activeElement?.dataset.value") == "Favorites")
+    act(page, "recipeLibraryMode", "All recipes")
+    for recipe in ("oats", "tofu", "chicken"):
+        reveal(page.locator(f'#recipe-library [data-action="favoriteRecipe"][data-value="{recipe}"]')).click()
+        wait_local_writes(page)
+    act(page, "recipeLibraryMode", "Favorites")
+    check("Saving favorites creates an accessible shortlist without changing the menu",
+          saved_state(page)["mealPlan"] == before["mealPlan"]
+          and saved_state(page)["profile"]["favoriteRecipeIds"] == ["oats", "tofu", "chicken"]
+          and set(page.locator("#recipe-library .recipe-library-item").evaluate_all(
+              "items => items.map(item => item.dataset.recipe)")) == {"oats", "tofu", "chicken"}
+          and page.locator('#recipe-library [data-action="favoriteRecipe"][aria-pressed="true"]').count() == 3)
+
+    def choose(day, slot, recipe):
+        if saved_state(page)["mealPlan"][day - 1]["recipes"][slot] != recipe:
+            act(page, "swapMenu", f"{day}:{slot}")
+            act(page, "swapMode", "Similar")
+            act(page, "chooseSwap", f"{day}:{slot}:{recipe}")
+
+    choose(1, 0, "eggs")
+    act(page, "swapMenu", "1:0")
+    act(page, "swapMode", "Favorites")
+    check("The Favorites swap mode shows only saved compatible breakfast alternatives",
+          page.locator('[data-action="chooseSwap"]').evaluate_all(
+              "buttons => buttons.map(button => button.dataset.value)") == ["1:0:oats"])
+    act(page, "chooseSwap", "1:0:oats")
+    choose(1, 2, "tofu")
+    choose(2, 2, "chicken")
+    act(page, "mealPin", "1:0")
+    act(page, "mealPin", "2:2")
+    expected_pins = [{"day": 1, "slot": 0, "recipeId": "oats"},
+                     {"day": 2, "slot": 2, "recipeId": "chicken"}]
+    check("Pin controls save the exact day and meal slot with a pressed state",
+          saved_state(page)["profile"]["pinnedMeals"] == expected_pins
+          and page.locator('[data-action="mealPin"][data-value="1:0"]').get_attribute("aria-pressed") == "true"
+          and page.locator('[data-action="mealPin"][data-value="2:2"]').get_attribute("aria-pressed") == "true")
+    old_menu = saved_state(page)["mealPlan"]
+    act(page, "generateMenu")
+    current = saved_state(page)
+    check("Explicit regeneration keeps pinned slots while offering different unpinned meals",
+          current["profile"]["pinnedMeals"] == expected_pins
+          and current["mealPlan"][0]["recipes"][0] == "oats"
+          and current["mealPlan"][1]["recipes"][2] == "chicken"
+          and current["mealPlan"] != old_menu)
+    choose(1, 0, "yogurt")
+    expected_pins[0]["recipeId"] = "yogurt"
+    check("An explicit swap updates the pinned recipe in the same slot",
+          saved_state(page)["profile"]["pinnedMeals"] == expected_pins
+          and saved_state(page)["mealPlan"][0]["recipes"][0] == "yogurt")
+    act(page, "generateMenu")
+    check("The replaced pinned recipe survives another regeneration",
+          saved_state(page)["profile"]["pinnedMeals"] == expected_pins
+          and saved_state(page)["mealPlan"][0]["recipes"][0] == "yogurt")
+    choose(1, 2, "tofu")
+    before_batch = saved_state(page)
+    act(page, "twoNightPrep", "1")
+    check("Two-night preparation explains and preserves a different pinned dinner",
+          saved_state(page) == before_batch
+          and "dinner is pinned" in page.locator("#toast").inner_text())
+    act(page, "mealPin", "2:2")
+    act(page, "twoNightPrep", "1")
+    check("Unpinning explicitly allows the next dinner to use the two-night recipe",
+          saved_state(page)["mealPlan"][1]["recipes"][2] == "tofu"
+          and saved_state(page)["profile"]["pinnedMeals"] == expected_pins[:1])
+    act(page, "weeklyShopping")
+    persisted = saved_state(page)
+    page.reload(wait_until="domcontentloaded")
+    act(page, "tab", "Fuel")
+    check("Menu customizations, favorites, pins and grocery requirements survive reload exactly",
+          saved_state(page) == persisted)
+    act(page, "tab", "Profile")
+    fill_form(page, "profile", {"diet": "Vegan", "exclude": ""})
+    submit(page, "profile")
+    filtered = saved_state(page)
+    act(page, "tab", "Fuel")
+    open_panel(page, "recipe-library")
+    act(page, "recipeLibraryMode", "Favorites")
+    check("A diet change clears incompatible menus and pins while retaining filtered favorites",
+          filtered["mealPlan"] == [] and filtered["shopping"] == []
+          and filtered["profile"].get("pinnedMeals", []) == []
+          and filtered["profile"]["favoriteRecipeIds"] == ["oats", "tofu", "chicken"]
+          and page.locator("#recipe-library .recipe-library-item").evaluate_all(
+              "items => items.map(item => item.dataset.recipe)") == ["tofu"])
+    act(page, "tab", "Profile")
+    fill_form(page, "profile", {"exclude": "soy"})
+    submit(page, "profile")
+    act(page, "tab", "Fuel")
+    open_panel(page, "recipe-library")
+    act(page, "recipeLibraryMode", "Favorites")
+    check("Ingredient exclusions also filter saved favorites without deleting the user's shortlist",
+          page.locator("#recipe-library .recipe-library-item").count() == 0
+          and page.get_by_text("No matching favorites yet.", exact=False).is_visible()
+          and saved_state(page)["profile"]["favoriteRecipeIds"] == ["oats", "tofu", "chicken"])
+
+
+def meal_training_day_context(page, check):
+    act(page, "tab", "Train")
+    act(page, "start", "Running")
+    fill_form(page, "plan", {"goal": "Marathon", "level": "Intermediate", "days": 3, "duration": 90})
+    submit(page, "plan")
+    calendar = page.evaluate("""() => {
+      const calendar=calendarEntries();
+      return {dates:calendar.dates,items:calendar.items.map(item=>({key:item.key,day:item.day,slot:item.slot}))};
+    }""")
+    assert len(calendar["items"]) == 3 and all(item["day"] >= 0 for item in calendar["items"])
+    act(page, "tab", "Fuel")
+    act(page, "generateMenu")
+    check("Every meal day has its own accessible training context",
+          page.locator("[data-fuel-day]").count() == 7
+          and set(page.locator("[data-fuel-day]").evaluate_all(
+              "nodes => nodes.map(node => Number(node.dataset.fuelDay))")) == set(range(1, 8)))
+    expected_titles = {0: "Easy movement day", 1: "Quality run day", 2: "Longer run day"}
+    for item in calendar["items"]:
+        panel = page.locator(f'[data-fuel-day="{item["day"] + 1}"]')
+        reveal(panel.locator("p").first)
+        check("The meal day shows its actual scheduled run role: " + str(item["slot"]),
+              panel.locator(":scope > summary").inner_text() == expected_titles[item["slot"]]
+              and "Running:" in panel.inner_text()
+              and page.evaluate("day => trainingFuelForDay(day).date", item["day"] + 1)
+              == calendar["dates"][item["day"]])
+    occupied = {item["day"] for item in calendar["items"]}
+    rest_day = next(day for day in range(7) if day not in occupied)
+    rest = page.locator(f'[data-fuel-day="{rest_day + 1}"]')
+    reveal(rest.locator("p").first)
+    check("A genuine rest day's meal guidance does not borrow the next scheduled run",
+          rest.locator(":scope > summary").inner_text() == "Recovery day"
+          and "No workout is assigned to this day" in rest.inner_text()
+          and "not a reason to skip food" in rest.inner_text())
+    check("Training-day guidance exposes HTTPS sources and optional preparation and recovery advice",
+          page.locator('[data-fuel-day] a').count() > 0
+          and all(url.startswith("https://") for url in page.locator('[data-fuel-day] a').evaluate_all(
+              "links => links.map(link => link.href)"))
+          and all(page.locator(f'[data-fuel-day="{item["day"] + 1}"]').get_by_text(label, exact=True).count() == 1
+                  for item in calendar["items"] for label in ("Before", "During", "After")))
+    before_menu = saved_state(page)["mealPlan"]
+    moving = next(item for item in calendar["items"] if item["slot"] == 0)
+    act(page, "tab", "Train")
+    open_panel(page, "weekly-calendar")
+    act(page, "calendarMove", moving["key"])
+    act(page, "calendarPlace", moving["key"] + "|" + str(rest_day))
+    act(page, "tab", "Fuel")
+    old = page.locator(f'[data-fuel-day="{moving["day"] + 1}"]')
+    moved = page.locator(f'[data-fuel-day="{rest_day + 1}"]')
+    reveal(old.locator("p").first)
+    reveal(moved.locator("p").first)
+    check("Moving a workout updates the correct two meal-day panels without replacing meals",
+          old.locator(":scope > summary").inner_text() == "Recovery day"
+          and moved.locator(":scope > summary").inner_text() == "Easy movement day"
+          and saved_state(page)["mealPlan"] == before_menu)
+    persisted = saved_state(page)
+    page.reload(wait_until="domcontentloaded")
+    act(page, "tab", "Fuel")
+    reveal(page.locator(f'[data-fuel-day="{rest_day + 1}"] p').first)
+    check("The saved calendar move and its exact meal-day guidance survive reload",
+          saved_state(page) == persisted
+          and page.locator(f'[data-fuel-day="{rest_day + 1}"] > summary').inner_text() == "Easy movement day")
+
+
 CASES = [calendar_order, calendar_prescribed_duration, marathon_guided_variety, running_input_preservation, strength_input_preservation,
          strength_delete_protection, timer_mutation_protection, set_keyboard_focus,
-         backup_calendar_dates, meal_rotation_and_goal, meal_grocery_changes, meal_legacy_restore_and_exclusions]
+         backup_calendar_dates, meal_rotation_and_goal, meal_grocery_changes, meal_legacy_restore_and_exclusions,
+         meal_favorites_and_pins, meal_training_day_context]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):

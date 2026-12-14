@@ -43,17 +43,19 @@ A credential, a source citation or this packet does not itself approve an applic
 | C02 | `app.js`: climbing environment and grade fields | Review indoor/outdoor and bouldering/roped distinctions, grade comparability and advanced technique limits. | Pending |
 | C03 | `app.js`: climbing safety text | Verify no software guidance substitutes for qualified belay, anchor, falling, supervision or outdoor instruction. | Pending |
 | N01 | `app.js`: meal plans, `mealPortion`, fuel guidance | Review energy adequacy, training demands, optional protein guide, portion bounds, snacks and risk of interpreting three recipes as a full-day prescription. | Pending |
-| N02 | `data/recipe-portions.json`, `scripts/build_nutrition.py` | Review exact FDC foods/grams, raw versus cooked state, substitutions and calculated nutrients for all 24 entries below. | Pending |
+| N02 | `data/recipe-portions.json`, `scripts/build_nutrition.py` | Review exact FDC foods/grams, raw versus cooked state, substitutions and calculated nutrients for all 56 recipe/snack entries. | Pending |
 | N03 | `app.js`: `excludedIngredients`, meal selection | Review dietary labels, all common allergen aliases, empty eligible menus, cross-contact limitations and avoidance of allergy-safe claims. | Pending |
 | N04 | `app.js`: `groceryItems`, `groceryListStale` | Review edible-to-purchase conversion, drained cans/raw meats/dry grains, package sizes, portion-change warning and preference invalidation. | Pending |
 | N05 | `app.js`: preparation instructions and meal reuse | Review safe cooking, cooling/storage, reheating and two-night prep. Editorial prep time/cost tiers are not live measurements/prices. | Pending |
+| N07 | `training-fuel.js`, `trainingFuelForDay`, current calendar | Review qualitative before/during/after guidance by actual duration and session type, moved workouts, recorded sessions, unknown durations, rest days and source limits. See [training fuel review](TRAINING_FUEL_GUIDANCE.md). | Pending |
+| N08 | Expanded recipe collection | Review all 32 added entries in [the expanded inventory](RECIPE_EXPANSION.md), including serving state, preparation, exclusions, quick/budget metadata and nutritional adequacy. | Pending |
 | N06 | Full menu patterns and exclusions | Review micronutrient variety, plant-based needs and referral boundaries for pregnancy, eating disorders, medical conditions and special diets. | Pending |
 
 ## Interpretation of cited evidence
 
 The [ACSM resistance-training position stand](https://pubmed.ncbi.nlm.nih.gov/41843416/) supports review of training prescriptions, but it does not validate this application's algorithms. The [concurrent-training review](https://pubmed.ncbi.nlm.nih.gov/34757594/) and [NHS beginner running plan](https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/) are context for mixed training and gradual running. The [climbing review](https://pubmed.ncbi.nlm.nih.gov/36636194/) is not approval of these drills or a safety certification.
 
-The [sports nutrition position statement](https://pubmed.ncbi.nlm.nih.gov/26891166/), [ISSN protein statement](https://pubmed.ncbi.nlm.nih.gov/28642676/) and [IOC REDs consensus](https://pubmed.ncbi.nlm.nih.gov/37752011/) are review references. They do not make an automatically generated menu nutritionally complete. [USDA data](https://fdc.nal.usda.gov/download-datasets/), [FDA allergen guidance](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies) and [food-safety guidance](https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety) support checking inputs and warnings.
+The [2016 sports nutrition position statement](https://pubmed.ncbi.nlm.nih.gov/26891166/), [ISSN protein statement](https://pubmed.ncbi.nlm.nih.gov/28642676/) and [IOC REDs consensus](https://pubmed.ncbi.nlm.nih.gov/37752011/) are review references. They do not make an automatically generated menu nutritionally complete. [USDA data](https://fdc.nal.usda.gov/download-datasets/), [FDA allergen guidance](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies) and [food-safety guidance](https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety) support checking inputs and warnings.
 
 **Priority nutrition finding for independent review:** default three-meal selections are recipe ideas and can supply substantially less food than an active adult requires. Do not approve them as a full-day prescription based on correct arithmetic alone. Evaluate the prominent adequate-fueling explanation, larger portions, added meals/snacks, dietary exclusions, micronutrient variety and the limits of body-weight-based guidance. No individualized dietary adequacy has been established.
 
@@ -110,8 +112,40 @@ Reference food IDs and edible gram weights come directly from `data/recipe-porti
 | R20 (`egg-bean-bowl`) | Egg & black bean bowl | 173424: 100 g; 173735: 129 g; 168935: 79 g; 171705: 75 g; 174524: 130 g | Pending |
 | R21 (`snack-apple-yogurt`) | Apple and plain Greek yogurt | 171688: 182 g; 170894: 170 g | Pending |
 | R22 (`snack-hummus-carrot`) | Hummus and carrots | 174289: 60 g; 170393: 128 g | Pending |
-| R23 (`snack-edamame-fruit`) | Edamame and fruit | 168411: 116 g; 169097: 131 g | Pending |
-| R24 (`snack-cottage-berries`) | Cottage cheese and berries | 172182: 170 g; 171711: 74 g | Pending |
+| R23 (`snack-edamame-fruit`) | Edamame and orange | 168411: 116 g; 169097: 131 g | Pending |
+| R24 (`snack-cottage-berries`) | Cottage cheese and blueberries | 172182: 170 g; 171711: 74 g | Pending |
+| R25 (`apple-chia-oats`) | Apple & chia porridge | 173904: 50 g; 175215: 200 g; 171688: 150 g; 170554: 12 g | Pending |
+| R26 (`blueberry-soy-smoothie`) | Blueberry, banana & oat smoothie | 171711: 100 g; 173944: 118 g; 173904: 40 g; 175215: 250 g | Pending |
+| R27 (`pear-quinoa-porridge`) | Pear & quinoa breakfast porridge | 168917: 185 g; 175215: 180 g; 167776: 178 g; 170554: 12 g | Pending |
+| R28 (`white-bean-toast`) | White bean & tomato toast | 175203: 140 g; 172688: 64 g; 170457: 100 g; 171413: 4.5 g | Pending |
+| R29 (`hummus-breakfast-wrap`) | Hummus & avocado breakfast wrap | 174081: 60 g; 174289: 60 g; 171705: 50 g; 168409: 75 g | Pending |
+| R30 (`sweet-potato-peanut-breakfast`) | Peanut butter sweet-potato breakfast | 168483: 200 g; 172470: 24 g; 173944: 80 g; 175215: 200 g | Pending |
+| R31 (`egg-spinach-sandwich`) | Egg, spinach & yogurt sandwich | 173424: 100 g; 172688: 64 g; 168462: 30 g; 170457: 75 g; 170894: 30 g | Pending |
+| R32 (`savory-cottage-quinoa`) | Savory cottage cheese & quinoa bowl | 168917: 160 g; 172182: 170 g; 168409: 100 g; 170457: 100 g; 171413: 4.5 g | Pending |
+| R33 (`lentil-savory-oats`) | Savory lentil & tomato oats | 173904: 60 g; 172421: 160 g; 169074: 125 g; 168462: 30 g; 171413: 4.5 g | Pending |
+| R34 (`black-bean-sweet-potato`) | Black bean & avocado sweet potato | 168483: 250 g; 173735: 160 g; 174524: 60 g; 171705: 50 g | Pending |
+| R35 (`peanut-tofu-pasta`) | Peanut tofu & broccoli noodles | 172475: 150 g; 169737: 160 g; 172470: 24 g; 170108: 80 g; 169967: 100 g | Pending |
+| R36 (`chickpea-sandwich`) | Mashed chickpea & avocado sandwich | 173757: 160 g; 171705: 50 g; 168409: 60 g; 172688: 70 g; 169249: 30 g | Pending |
+| R37 (`white-bean-vegetable-soup`) | White bean & vegetable soup with bread | 175203: 180 g; 170472: 150 g; 170457: 150 g; 171413: 4.5 g; 172688: 64 g | Pending |
+| R38 (`tempeh-couscous`) | Tempeh, pepper & couscous skillet | 172467: 120 g; 169700: 170 g; 170108: 100 g; 169074: 125 g; 171413: 4.5 g | Pending |
+| R39 (`edamame-quinoa-salad`) | Edamame & quinoa crunch salad | 168411: 155 g; 168917: 160 g; 168409: 100 g; 170393: 75 g; 171016: 4.5 g | Pending |
+| R40 (`lentil-potato-cakes`) | Lentil-potato cakes with chopped salad | 172421: 160 g; 170438: 200 g; 173904: 25 g; 171413: 9 g; 170457: 100 g; 168409: 100 g | Pending |
+| R41 (`egg-couscous-salad`) | Egg & couscous chopped salad | 173424: 100 g; 169700: 180 g; 168409: 100 g; 170457: 100 g; 171413: 4.5 g | Pending |
+| R42 (`cottage-broccoli-potato`) | Broccoli potato mash with cottage cheese | 170438: 250 g; 172182: 170 g; 169967: 156 g; 171413: 4.5 g | Pending |
+| R43 (`yogurt-spinach-pasta`) | Creamy yogurt, spinach & tomato pasta | 169737: 180 g; 170894: 170 g; 168462: 60 g; 170457: 100 g; 171413: 4.5 g | Pending |
+| R44 (`chicken-orange-couscous`) | Chicken & orange couscous salad | 171477: 120 g; 169700: 180 g; 169097: 100 g; 168462: 30 g; 171413: 4.5 g | Pending |
+| R45 (`turkey-bean-chili`) | Turkey & black bean chili with rice | 171506: 100 g; 173735: 140 g; 170457: 150 g; 168935: 120 g; 174524: 60 g | Pending |
+| R46 (`tuna-white-bean-toast`) | Tuna & white bean toast | 171986: 100 g; 175203: 140 g; 172688: 64 g; 170457: 100 g; 171413: 4.5 g | Pending |
+| R47 (`salmon-spinach-pasta`) | Salmon & spinach tomato pasta | 175168: 120 g; 169737: 180 g; 168462: 60 g; 170457: 100 g; 171413: 4.5 g | Pending |
+| R48 (`chicken-potato-soup`) | Chicken & potato vegetable soup | 171477: 100 g; 170438: 200 g; 170472: 150 g; 169074: 100 g; 171413: 4.5 g | Pending |
+| R49 (`snack-peanut-banana-toast`) | Peanut butter & banana toast | 172689: 25 g; 172470: 16 g; 173944: 60 g | Pending |
+| R50 (`snack-pear-peanut`) | Pear with peanut butter | 167776: 178 g; 172470: 24 g | Pending |
+| R51 (`snack-white-bean-dip`) | White bean dip & crunchy vegetables | 175203: 90 g; 171413: 4.5 g; 168409: 100 g; 170393: 80 g | Pending |
+| R52 (`snack-hummus-pepper-roll`) | Hummus & pepper tortilla roll | 174081: 30 g; 174289: 40 g; 170108: 80 g | Pending |
+| R53 (`snack-blueberry-chia-soy`) | Blueberry chia soy smoothie | 171711: 100 g; 170554: 12 g; 175215: 200 g | Pending |
+| R54 (`snack-egg-tomato-toast`) | Egg & tomato toast | 173424: 50 g; 170457: 100 g; 172689: 25 g | Pending |
+| R55 (`snack-yogurt-peanut-apple`) | Yogurt-peanut dip with apple | 170894: 100 g; 172470: 16 g; 171688: 100 g | Pending |
+| R56 (`snack-savory-cottage`) | Savory cottage cheese & cucumber | 172182: 150 g; 168409: 100 g; 170457: 75 g; 171413: 4.5 g | Pending |
 
 ## Findings and corrective review form
 

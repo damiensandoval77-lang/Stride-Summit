@@ -157,8 +157,8 @@ def run_checks():
             for excluded in ['wheat','gluten']:
                 act('tab','Profile');page.locator('#profile [name=diet]').select_option('Any')
                 page.locator('#profile [name=exclude]').fill(excluded);submit('profile');act('tab','Fuel');act('generateMenu')
-                forbidden={'eggs','bean-wrap','turkey','chickpea','cottage-toast','bean-pasta','chicken-wrap'}
-                if excluded=='gluten':forbidden.update({'oats','peanut-oats','yogurt'})
+                forbidden={'eggs','bean-wrap','turkey','chickpea','cottage-toast','bean-pasta','chicken-wrap','white-bean-toast','hummus-breakfast-wrap','egg-spinach-sandwich','peanut-tofu-pasta','chickpea-sandwich','white-bean-vegetable-soup','tempeh-couscous','egg-couscous-salad','yogurt-spinach-pasta','chicken-orange-couscous','tuna-white-bean-toast','salmon-spinach-pasta'}
+                if excluded=='gluten':forbidden.update({'oats','peanut-oats','yogurt','apple-chia-oats','blueberry-soy-smoothie','lentil-savory-oats','lentil-potato-cakes'})
                 menu_ids={recipe for day in state()['mealPlan'] for recipe in day['recipes']}
                 eligible_ids=set(page.evaluate('eligible().map(recipe=>recipe.id)'))
                 act('swapMenu')
@@ -201,6 +201,15 @@ def run_checks():
             check('Apple Home Screen icon decodes',icon and icon['sameOrigin'] and icon['width']>=180 and icon['height']>=180)
             check('Browser connection status explicit','Browser connection: online.' in panel.locator('[data-pwa-network]').inner_text()
                   and 'does not guarantee server availability' in panel.locator('[data-pwa-network]').inner_text())
+            alias=ctx.new_page()
+            alias.on('pageerror',lambda error:errors.append(str(error)))
+            alias.goto(URL+'stride-and-summit.html?alias-audit=1#alias-check',wait_until='domcontentloaded')
+            alias.wait_for_url(URL+'?alias-audit=1#alias-check')
+            alias.locator('nav [data-action="tab"][data-value="Fuel"]').wait_for()
+            check('Historical HTML link reaches the same current app and preserves its URL context',
+                  alias.evaluate('window.STRIDE_APP_VERSION')==version
+                  and alias.url==URL+'?alias-audit=1#alias-check')
+            alias.close()
             check('No JavaScript errors',not errors)
             print(f'{engine} / {device}: {len(passed)} live end-to-end checks PASS',flush=True)
             ctx.close()

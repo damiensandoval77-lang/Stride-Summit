@@ -1,0 +1,488 @@
+{
+  "recipes": [
+    {
+      "id": "apple-chia-oats",
+      "name": "Apple & chia porridge",
+      "type": "Vegan",
+      "slot": "breakfast",
+      "ingredients": [
+        "50 g dry rolled oats",
+        "200 g unsweetened fortified soy milk",
+        "150 g raw edible apple with skin",
+        "12 g dried chia seeds"
+      ],
+      "steps": "Wash and grate the apple, keeping the edible skin. Cook the oats with the soy milk according to the oats package directions, adding water as needed. Stir in the apple and chia, let the chia soften in the liquid, and serve.",
+      "prepMinutes": 10,
+      "budgetTier": 1
+    },
+    {
+      "id": "blueberry-soy-smoothie",
+      "name": "Blueberry, banana & oat smoothie",
+      "type": "Vegan",
+      "slot": "breakfast",
+      "ingredients": [
+        "100 g raw blueberries",
+        "118 g raw peeled banana",
+        "40 g dry rolled oats",
+        "250 g unsweetened fortified soy milk"
+      ],
+      "steps": "Use rolled oats suitable for no-cook preparation; if their package requires cooking, weigh the oats dry, cook them, and chill before blending. Wash the blueberries and peel the banana. Blend all ingredients until smooth, adding water for the consistency you prefer. Drink promptly or refrigerate at 40°F / 4°C or below.",
+      "prepMinutes": 5,
+      "budgetTier": 2
+    },
+    {
+      "id": "pear-quinoa-porridge",
+      "name": "Pear & quinoa breakfast porridge",
+      "type": "Vegan",
+      "slot": "breakfast",
+      "ingredients": [
+        "185 g cooked quinoa",
+        "180 g unsweetened fortified soy milk",
+        "178 g raw edible pear",
+        "12 g dried chia seeds"
+      ],
+      "steps": "Prepare quinoa according to its package directions and weigh the cooked portion. Wash and chop the pear, discarding the core. Simmer the cooked quinoa with soy milk, pear and chia until the pear softens and the mixture thickens, adding water if needed. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 10,
+      "budgetTier": 2
+    },
+    {
+      "id": "white-bean-toast",
+      "name": "White bean & tomato toast",
+      "type": "Vegan",
+      "slot": "breakfast",
+      "ingredients": [
+        "140 g cooked white beans without added salt (drained weight)",
+        "64 g whole-wheat bread (weight before toasting)",
+        "100 g raw tomato",
+        "4.5 g olive oil"
+      ],
+      "steps": "Mash the cooked white beans with the olive oil and a little water. Warm the mash until hot. Weigh the bread before toasting, toast it, and top with the beans and washed, chopped tomato. Choose plant-based bread for the vegan preference. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 10,
+      "budgetTier": 1
+    },
+    {
+      "id": "hummus-breakfast-wrap",
+      "name": "Hummus & avocado breakfast wrap",
+      "type": "Vegan",
+      "slot": "breakfast",
+      "ingredients": [
+        "60 g whole-wheat tortilla (weight before any required cooking)",
+        "60 g prepared hummus",
+        "50 g raw avocado flesh",
+        "75 g raw cucumber with peel"
+      ],
+      "steps": "Choose a plant-based tortilla for the vegan preference. Weigh it before any required cooking and follow its package directions, cooking fully if required. Wash and slice the cucumber and measure the avocado flesh. Spread the prepared tortilla with hummus and fill with avocado and cucumber. Roll and serve. Check the hummus ingredients for your exclusions.",
+      "prepMinutes": 10,
+      "budgetTier": 2
+    },
+    {
+      "id": "sweet-potato-peanut-breakfast",
+      "name": "Peanut butter sweet-potato breakfast",
+      "type": "Vegan",
+      "slot": "breakfast",
+      "ingredients": [
+        "200 g baked sweet-potato flesh without added salt (cooked weight)",
+        "24 g smooth peanut butter without added salt",
+        "80 g raw peeled banana",
+        "200 g unsweetened fortified soy milk"
+      ],
+      "steps": "Bake the sweet potato until tender and measure the cooked flesh. Spoon it into a bowl and top with peanut butter and sliced banana. Serve the soy milk alongside, or stir it into the potato for a softer bowl. The prep estimate assumes the sweet potato is already baked. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 10,
+      "budgetTier": 1
+    },
+    {
+      "id": "egg-spinach-sandwich",
+      "name": "Egg, spinach & yogurt sandwich",
+      "type": "Vegetarian",
+      "slot": "breakfast",
+      "ingredients": [
+        "100 g peeled hard-boiled egg",
+        "64 g whole-wheat bread (weight before toasting)",
+        "30 g raw spinach",
+        "75 g raw tomato",
+        "30 g plain nonfat Greek yogurt"
+      ],
+      "steps": "Hard-boil eggs until both whites and yolks are firm; peel before weighing. Wash the spinach and tomato. Chop the prepared eggs and mix with the yogurt. Spread on the bread and add spinach and sliced tomato. Use promptly chilled cooked eggs and keep the sandwich at 40°F / 4°C or below until serving.",
+      "prepMinutes": 10,
+      "budgetTier": 1
+    },
+    {
+      "id": "savory-cottage-quinoa",
+      "name": "Savory cottage cheese & quinoa bowl",
+      "type": "Vegetarian",
+      "slot": "breakfast",
+      "ingredients": [
+        "160 g cooked quinoa",
+        "170 g low-fat 2% cottage cheese",
+        "100 g raw cucumber with peel",
+        "100 g raw tomato",
+        "4.5 g olive oil"
+      ],
+      "steps": "Prepare and chill the quinoa, then measure the cooked portion. Wash and chop the cucumber and tomato. Combine with cottage cheese and quinoa, and drizzle with all the olive oil. Use promptly chilled cooked ingredients and keep at 40°F / 4°C or below until serving.",
+      "prepMinutes": 10,
+      "budgetTier": 2
+    },
+    {
+      "id": "lentil-savory-oats",
+      "name": "Savory lentil & tomato oats",
+      "type": "Vegan",
+      "slot": "main",
+      "ingredients": [
+        "60 g dry rolled oats",
+        "160 g cooked lentils without added salt (drained weight)",
+        "125 g no-salt-added tomato sauce",
+        "30 g raw spinach",
+        "4.5 g olive oil"
+      ],
+      "steps": "Cook the oats with water according to package directions. Stir in the cooked lentils, tomato sauce, washed spinach and olive oil. Add water to loosen, then simmer until hot and the spinach has wilted. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 15,
+      "budgetTier": 1
+    },
+    {
+      "id": "black-bean-sweet-potato",
+      "name": "Black bean & avocado sweet potato",
+      "type": "Vegan",
+      "slot": "main",
+      "ingredients": [
+        "250 g baked sweet-potato flesh without added salt (cooked weight)",
+        "160 g cooked black beans without added salt (drained weight)",
+        "60 g ready-to-serve salsa",
+        "50 g raw avocado flesh"
+      ],
+      "steps": "Bake the sweet potato until tender, then scoop out and measure the cooked flesh. Warm the cooked black beans with the salsa. Spoon the beans over the sweet-potato flesh and top with diced avocado. The prep estimate assumes an already baked potato. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 15,
+      "budgetTier": 1
+    },
+    {
+      "id": "peanut-tofu-pasta",
+      "name": "Peanut tofu & broccoli noodles",
+      "type": "Vegan",
+      "slot": "main",
+      "ingredients": [
+        "150 g firm tofu prepared with calcium sulfate (weight before cooking)",
+        "160 g cooked enriched wheat pasta without added salt",
+        "24 g smooth peanut butter without added salt",
+        "80 g raw red bell pepper",
+        "100 g cooked, drained broccoli without added salt"
+      ],
+      "steps": "Choose egg-free pasta for the vegan preference. Prepare the pasta and broccoli and measure them cooked, with broccoli drained. Wash and slice the pepper; weigh tofu before cooking. Cook the tofu and pepper in a nonstick pan with splashes of water, following any tofu package cooking directions. Stir peanut butter with warm water to make a sauce, then toss with tofu, pepper, broccoli and pasta until hot. No extra oil is included. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 15,
+      "budgetTier": 2
+    },
+    {
+      "id": "chickpea-sandwich",
+      "name": "Mashed chickpea & avocado sandwich",
+      "type": "Vegan",
+      "slot": "main",
+      "ingredients": [
+        "160 g cooked chickpeas without added salt (drained weight)",
+        "50 g raw avocado flesh",
+        "60 g raw cucumber with peel",
+        "70 g whole-wheat bread (weight before toasting)",
+        "30 g raw green-leaf lettuce"
+      ],
+      "steps": "Mash the cooked chickpeas with the avocado. Wash and finely chop the cucumber, then fold it into the mash. Fill the bread with the chickpea mixture and washed lettuce. Choose plant-based bread for the vegan preference. Use promptly chilled cooked ingredients and keep at 40°F / 4°C or below until serving.",
+      "prepMinutes": 10,
+      "budgetTier": 1
+    },
+    {
+      "id": "white-bean-vegetable-soup",
+      "name": "White bean & vegetable soup with bread",
+      "type": "Vegan",
+      "slot": "main",
+      "ingredients": [
+        "180 g cooked white beans without added salt (drained weight)",
+        "150 g cooked, drained mixed vegetables without added salt",
+        "150 g raw tomato",
+        "4.5 g olive oil",
+        "64 g whole-wheat bread (weight before toasting)"
+      ],
+      "steps": "Wash and chop the tomato. Prepare mixed vegetables according to package directions and measure their cooked, drained weight. Soften the tomato in the olive oil, then add cooked white beans, vegetables and water for a soup consistency. Simmer until hot and serve with the bread. Check mixed-vegetable ingredients for your exclusions. Choose plant-based bread for the vegan preference. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 15,
+      "budgetTier": 1
+    },
+    {
+      "id": "tempeh-couscous",
+      "name": "Tempeh, pepper & couscous skillet",
+      "type": "Vegan",
+      "slot": "main",
+      "ingredients": [
+        "120 g cooked tempeh (weight after cooking)",
+        "170 g cooked couscous",
+        "100 g raw red bell pepper",
+        "125 g no-salt-added tomato sauce",
+        "4.5 g olive oil"
+      ],
+      "steps": "Cook tempeh according to its package directions and weigh it afterward. Prepare couscous and measure it cooked. Wash and slice the pepper, then soften it in the olive oil. Add the tempeh, tomato sauce and a little water; simmer until hot. Fold in the couscous and serve. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 20,
+      "budgetTier": 2
+    },
+    {
+      "id": "edamame-quinoa-salad",
+      "name": "Edamame & quinoa crunch salad",
+      "type": "Vegan",
+      "slot": "main",
+      "ingredients": [
+        "155 g cooked shelled edamame",
+        "160 g cooked quinoa",
+        "100 g raw cucumber with peel",
+        "75 g raw carrots",
+        "4.5 g sesame oil"
+      ],
+      "steps": "Prepare edamame according to its package directions; measure the cooked shelled portion. Cook and measure the quinoa, then chill both promptly. Wash and dice the cucumber and grate the carrots. Toss everything with the sesame oil. Use promptly chilled cooked ingredients and keep at 40°F / 4°C or below until serving.",
+      "prepMinutes": 15,
+      "budgetTier": 2
+    },
+    {
+      "id": "lentil-potato-cakes",
+      "name": "Lentil-potato cakes with chopped salad",
+      "type": "Vegan",
+      "slot": "main",
+      "ingredients": [
+        "160 g cooked lentils without added salt (drained weight)",
+        "200 g boiled potato flesh without added salt (cooked weight)",
+        "25 g dry rolled oats",
+        "9 g olive oil",
+        "100 g raw tomato",
+        "100 g raw cucumber with peel"
+      ],
+      "steps": "Boil potatoes until tender and weigh the cooked edible flesh. Mash with well-drained cooked lentils and dry rolled oats. Rest for 5 minutes so the oats absorb moisture, then shape into small, thin patties. Use all the measured olive oil in a nonstick pan to cook both sides until browned and hot throughout. Serve with washed, chopped tomato and cucumber. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 25,
+      "budgetTier": 1
+    },
+    {
+      "id": "egg-couscous-salad",
+      "name": "Egg & couscous chopped salad",
+      "type": "Vegetarian",
+      "slot": "main",
+      "ingredients": [
+        "100 g peeled hard-boiled egg",
+        "180 g cooked couscous",
+        "100 g raw cucumber with peel",
+        "100 g raw tomato",
+        "4.5 g olive oil"
+      ],
+      "steps": "Hard-boil eggs until both whites and yolks are firm; peel before weighing. Prepare and chill the couscous, then measure its cooked portion. Wash and chop the cucumber and tomato. Mix with couscous and olive oil, then top with chopped prepared egg. Use promptly chilled cooked ingredients and keep at 40°F / 4°C or below until serving.",
+      "prepMinutes": 15,
+      "budgetTier": 1
+    },
+    {
+      "id": "cottage-broccoli-potato",
+      "name": "Broccoli potato mash with cottage cheese",
+      "type": "Vegetarian",
+      "slot": "main",
+      "ingredients": [
+        "250 g boiled potato flesh without added salt (cooked weight)",
+        "170 g low-fat 2% cottage cheese",
+        "156 g cooked, drained broccoli without added salt",
+        "4.5 g olive oil"
+      ],
+      "steps": "Boil the potatoes and broccoli until tender, then weigh cooked potato flesh and drained broccoli. Roughly mash the potatoes with the olive oil and a little water. Fold in the broccoli and cottage cheese, heat through gently, and serve. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 15,
+      "budgetTier": 1
+    },
+    {
+      "id": "yogurt-spinach-pasta",
+      "name": "Creamy yogurt, spinach & tomato pasta",
+      "type": "Vegetarian",
+      "slot": "main",
+      "ingredients": [
+        "180 g cooked enriched wheat pasta without added salt",
+        "170 g plain nonfat Greek yogurt",
+        "60 g raw spinach",
+        "100 g raw tomato",
+        "4.5 g olive oil"
+      ],
+      "steps": "Prepare the pasta and measure it cooked. Wash and chop the spinach and tomato. Soften the tomato in the olive oil, add spinach and pasta, and heat until the spinach wilts. Remove from direct heat and stir in yogurt with a little hot pasta water to make a creamy sauce. Serve promptly. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 15,
+      "budgetTier": 1
+    },
+    {
+      "id": "chicken-orange-couscous",
+      "name": "Chicken & orange couscous salad",
+      "type": "Omnivore",
+      "slot": "main",
+      "ingredients": [
+        "120 g cooked skinless chicken breast (weight after roasting)",
+        "180 g cooked couscous",
+        "100 g raw peeled orange",
+        "30 g raw spinach",
+        "4.5 g olive oil"
+      ],
+      "steps": "Use cooked, chilled chicken. If starting with raw chicken, roast its center to 165°F / 74°C using a food thermometer, then weigh and chill promptly. Prepare and chill the couscous. Peel and chop the orange, keeping its juice with the fruit, and wash the spinach. Toss the chicken, couscous, orange, spinach and olive oil together. Keep at 40°F / 4°C or below until serving.",
+      "prepMinutes": 15,
+      "budgetTier": 2
+    },
+    {
+      "id": "turkey-bean-chili",
+      "name": "Turkey & black bean chili with rice",
+      "type": "Omnivore",
+      "slot": "main",
+      "ingredients": [
+        "100 g cooked ground turkey (weight after cooking)",
+        "140 g cooked black beans without added salt (drained weight)",
+        "150 g raw tomato",
+        "120 g cooked long-grain white rice with salt",
+        "60 g ready-to-serve salsa"
+      ],
+      "steps": "Use cooked ground turkey. If starting with raw turkey, cook it to 165°F / 74°C using a food thermometer, then weigh the cooked portion. Wash and chop the tomato, then simmer it with the cooked turkey, black beans, salsa and a little water until hot. Serve over the measured cooked rice. No extra oil is included. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 20,
+      "budgetTier": 2
+    },
+    {
+      "id": "tuna-white-bean-toast",
+      "name": "Tuna & white bean toast",
+      "type": "Omnivore",
+      "slot": "main",
+      "ingredients": [
+        "100 g light tuna canned in water without added salt (drained weight)",
+        "140 g cooked white beans without added salt (drained weight)",
+        "64 g whole-wheat bread (weight before toasting)",
+        "100 g raw tomato",
+        "4.5 g olive oil"
+      ],
+      "steps": "Drain the tuna before weighing. Mash the cooked white beans with olive oil and fold in the tuna. Weigh the bread before toasting, toast it, and add the tuna-bean mixture and washed, sliced tomato. Serve promptly. Use promptly chilled cooked ingredients and keep at 40°F / 4°C or below until serving.",
+      "prepMinutes": 10,
+      "budgetTier": 1
+    },
+    {
+      "id": "salmon-spinach-pasta",
+      "name": "Salmon & spinach tomato pasta",
+      "type": "Omnivore",
+      "slot": "main",
+      "ingredients": [
+        "120 g cooked Atlantic farmed salmon (weight after baking or roasting)",
+        "180 g cooked enriched wheat pasta without added salt",
+        "60 g raw spinach",
+        "100 g raw tomato",
+        "4.5 g olive oil"
+      ],
+      "steps": "Bake or roast salmon to 145°F / 63°C using a food thermometer, then measure the cooked portion. Prepare and measure the pasta. Wash and chop the tomato and spinach; soften the tomato in olive oil, add spinach, and cook until wilted. Fold in the pasta and flaked salmon and serve. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 20,
+      "budgetTier": 3
+    },
+    {
+      "id": "chicken-potato-soup",
+      "name": "Chicken & potato vegetable soup",
+      "type": "Omnivore",
+      "slot": "main",
+      "ingredients": [
+        "100 g cooked skinless chicken breast (weight after roasting)",
+        "200 g boiled potato flesh without added salt (cooked weight)",
+        "150 g cooked, drained mixed vegetables without added salt",
+        "100 g no-salt-added tomato sauce",
+        "4.5 g olive oil"
+      ],
+      "steps": "Use cooked chicken. If starting with raw chicken, roast its center to 165°F / 74°C using a food thermometer, then measure the cooked portion. Boil potatoes and measure cooked flesh; prepare mixed vegetables according to package directions and measure them cooked and drained. Combine chicken, potatoes, vegetables, tomato sauce, olive oil and water for a soup consistency. Simmer until hot. Check mixed-vegetable ingredients for your exclusions. If reheating previously cooked ingredients, heat them to 165°F / 74°C.",
+      "prepMinutes": 15,
+      "budgetTier": 2
+    }
+  ],
+  "snacks": [
+    {
+      "id": "snack-peanut-banana-toast",
+      "name": "Peanut butter & banana toast",
+      "type": "Vegan",
+      "ingredients": [
+        "25 g whole-wheat toast (weight after toasting)",
+        "16 g smooth peanut butter without added salt",
+        "60 g raw peeled banana"
+      ],
+      "steps": "Toast the bread and measure its weight after toasting. Spread with peanut butter and top with sliced, peeled banana. Choose plant-based bread for the vegan preference.",
+      "prepMinutes": 5,
+      "budgetTier": 1
+    },
+    {
+      "id": "snack-pear-peanut",
+      "name": "Pear with peanut butter",
+      "type": "Vegan",
+      "ingredients": [
+        "178 g raw edible pear",
+        "24 g smooth peanut butter without added salt"
+      ],
+      "steps": "Wash the pear, remove its core, and weigh the edible portion. Slice and serve with the measured peanut butter for dipping.",
+      "prepMinutes": 5,
+      "budgetTier": 1
+    },
+    {
+      "id": "snack-white-bean-dip",
+      "name": "White bean dip & crunchy vegetables",
+      "type": "Vegan",
+      "ingredients": [
+        "90 g cooked white beans without added salt (drained weight)",
+        "4.5 g olive oil",
+        "100 g raw cucumber with peel",
+        "80 g raw carrots"
+      ],
+      "steps": "Mash cooked white beans with olive oil and a little water to make a dip. Wash and cut the cucumber and carrots into sticks and serve alongside. Use promptly chilled cooked ingredients and keep at 40°F / 4°C or below until serving.",
+      "prepMinutes": 10,
+      "budgetTier": 1
+    },
+    {
+      "id": "snack-hummus-pepper-roll",
+      "name": "Hummus & pepper tortilla roll",
+      "type": "Vegan",
+      "ingredients": [
+        "30 g whole-wheat tortilla (weight before any required cooking)",
+        "40 g prepared hummus",
+        "80 g raw red bell pepper"
+      ],
+      "steps": "Choose a plant-based tortilla for the vegan preference. Weigh it before any required cooking and follow its package directions, cooking fully if required. Wash and slice the pepper. Spread the prepared tortilla portion with hummus, add the pepper and roll. Check the hummus ingredients for your exclusions.",
+      "prepMinutes": 10,
+      "budgetTier": 1
+    },
+    {
+      "id": "snack-blueberry-chia-soy",
+      "name": "Blueberry chia soy smoothie",
+      "type": "Vegan",
+      "ingredients": [
+        "100 g raw blueberries",
+        "12 g dried chia seeds",
+        "200 g unsweetened fortified soy milk"
+      ],
+      "steps": "Wash the blueberries. Blend with chia and soy milk until smooth; add water if needed. Keep the chia mixed into the liquid, rather than eating it dry. Drink promptly or refrigerate at 40°F / 4°C or below.",
+      "prepMinutes": 5,
+      "budgetTier": 2
+    },
+    {
+      "id": "snack-egg-tomato-toast",
+      "name": "Egg & tomato toast",
+      "type": "Vegetarian",
+      "ingredients": [
+        "50 g peeled hard-boiled egg",
+        "100 g raw tomato",
+        "25 g whole-wheat toast (weight after toasting)"
+      ],
+      "steps": "Hard-boil eggs until both whites and yolks are firm; peel before weighing. Toast and weigh the bread after toasting. Wash and slice the tomato, then layer onto the toast with sliced prepared egg. The prep estimate assumes the egg is already hard-boiled. Keep chilled until serving if preparing ahead.",
+      "prepMinutes": 5,
+      "budgetTier": 1
+    },
+    {
+      "id": "snack-yogurt-peanut-apple",
+      "name": "Yogurt-peanut dip with apple",
+      "type": "Vegetarian",
+      "ingredients": [
+        "100 g plain nonfat Greek yogurt",
+        "16 g smooth peanut butter without added salt",
+        "100 g raw edible apple with skin"
+      ],
+      "steps": "Mix yogurt with peanut butter to make a dip. Wash the apple, remove the core, and weigh the edible portion with skin. Slice and serve with the dip; keep chilled until serving.",
+      "prepMinutes": 5,
+      "budgetTier": 1
+    },
+    {
+      "id": "snack-savory-cottage",
+      "name": "Savory cottage cheese & cucumber",
+      "type": "Vegetarian",
+      "ingredients": [
+        "150 g low-fat 2% cottage cheese",
+        "100 g raw cucumber with peel",
+        "75 g raw tomato",
+        "4.5 g olive oil"
+      ],
+      "steps": "Wash and dice the cucumber and tomato. Spoon over cottage cheese and drizzle with all the olive oil. Serve promptly or keep refrigerated at 40°F / 4°C or below.",
+      "prepMinutes": 5,
+      "budgetTier": 1
+    }
+  ]
+}

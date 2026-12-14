@@ -24,6 +24,7 @@ jobs:
         run: python tests/pages_artifact_test.py
       - run: node --check app.js
       - run: node --check pwa.js
+      - run: node --check training-fuel.js
       - run: node --experimental-strip-types tests/delete_account_test.mjs
       - run: python scripts/build_nutrition.py
       - run: python scripts/build_assets.py
@@ -119,7 +120,7 @@ jobs:
       - run: python3 scripts/build_assets.py
       - run: |
           mkdir -p _site
-          cp index.html style.css app.js pwa.js app-version.js cloud-config.js nutrition-data.js stride-and-summit.html manifest.webmanifest icon.svg sw.js release.json _site/
+          cp index.html style.css app.js pwa.js app-version.js cloud-config.js nutrition-data.js training-fuel.js stride-and-summit.html manifest.webmanifest icon.svg sw.js release.json _site/
           cp -r assets _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3

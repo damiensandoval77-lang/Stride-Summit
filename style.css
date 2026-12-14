@@ -195,6 +195,19 @@ nav button{min-width:0;line-height:1.25;white-space:normal}
 .meal-day .plan-meal>details{font-size:14px;margin:6px 0}
 .meal-day .plan-meal>details>summary{font-weight:550}
 .meal-day .meal-actions{margin-top:12px}
+.recipe-title{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.recipe-title h3{flex:1 1 190px;min-width:0}
+.meal-save-actions{display:flex;gap:6px;flex-wrap:wrap}
+.meal-save{font-size:12px;padding:8px 11px;min-height:44px}
+.recipe-library-item{border-top:1px solid var(--line);padding:18px 0}
+.recipe-library-item:first-of-type{margin-top:12px}
+.recipe-library-item h3{font-size:17px;margin:5px 0}
+.recipe-library-item>details{font-size:14px;margin:6px 0}
+.training-fuel{border:1px solid #345879;border-radius:12px;background:#102337;margin:14px 0;padding:0 12px}
+.training-fuel>summary{color:#bee2ff;font-size:14px;font-weight:650;padding-block:12px;min-height:44px}
+.training-fuel>p{font-size:14px;margin:10px 0}
+.training-fuel>p.small{font-size:12px}
+.meal-keep-note{margin-bottom:10px}
 .meal-program>.secondary:last-child{margin-top:6px}
 .week-overview>.row>h2{margin:0}
 .week-overview>#weekly-calendar{margin-bottom:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}

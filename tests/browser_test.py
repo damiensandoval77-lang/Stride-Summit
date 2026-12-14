@@ -95,7 +95,7 @@ with sync_playwright() as p:
     act('tab','Progress');check('Strength estimate chart',page.get_by_text('estimated 1RM (lb)',exact=False).count()>0);act('progressSport','Running');check('Run pace chart',page.get_by_text('pace (min/mi',exact=False).count()>0);act('progressSport','Climbing');check('Climbing chart',page.get_by_text('3 sends').count()>0);fill('weight',170);submit('measure');check('Weight saved',state()['measurements'][0]['weight']==170)
     data=page.evaluate("()=>{let c=document.createElement('canvas');c.width=16;c.height=16;c.getContext('2d').fillRect(0,0,16,16);return c.toDataURL().split(',')[1]}")
     page.locator('input[type=file]').set_input_files({'name':'test.png','mimeType':'image/png','buffer':base64.b64decode(data)});submit('photo');page.wait_for_selector('img.photo');check('Photo stored locally',len(state()['photos'])==1)
-    act('tab','Profile');fill('name','Test athlete');page.locator('[name="diet"]').select_option('Vegan');submit('profile');check('Profile saved',state()['profile']['name']=='Test athlete');act('tab','Fuel');act('generateMenu');check('Vegan filtering',all(r in ['tofu','lentils','peanut-oats','bean-wrap','chickpea','tempeh','tofu-scramble','chickpea-breakfast','bean-pasta','edamame-rice'] for d in state()['mealPlan'] for r in d['recipes']))
+    act('tab','Profile');fill('name','Test athlete');page.locator('[name="diet"]').select_option('Vegan');submit('profile');check('Profile saved',state()['profile']['name']=='Test athlete');act('tab','Fuel');act('generateMenu');check('Vegan filtering',all(r in ['tofu','lentils','peanut-oats','bean-wrap','chickpea','tempeh','tofu-scramble','chickpea-breakfast','bean-pasta','edamame-rice','apple-chia-oats','blueberry-soy-smoothie','pear-quinoa-porridge','white-bean-toast','hummus-breakfast-wrap','sweet-potato-peanut-breakfast','lentil-savory-oats','black-bean-sweet-potato','peanut-tofu-pasta','chickpea-sandwich','white-bean-vegetable-soup','tempeh-couscous','edamame-quinoa-salad','lentil-potato-cakes'] for d in state()['mealPlan'] for r in d['recipes']))
     act('tab','Profile');open_panel(page,'research-panel');check('Research links',page.locator('a[href*="pubmed"]').count()==8);check('AI paused',page.get_by_text('AI coaching paused').count()==1)
     with page.expect_download() as dl:act('export')
     check('Export downloadable',dl.value.suggested_filename=='stride-summit-data.json')
@@ -166,7 +166,7 @@ with sync_playwright() as p:
     page.reload();check('Today prioritizes the unfinished running timer',page.locator('#today-action [data-action=enduranceResume]').is_visible() and page.locator('#today-action [data-action=planOverview], #today-action [data-action=onboard]').count()==0);act('enduranceResume');check('Endurance timer resumes after reload',page.locator('[data-action=enduranceToggle]').inner_text()=='Pause timer');act('enduranceToggle');check('Timer pauses',page.locator('[data-action=enduranceToggle]').inner_text()=='Resume timer')
     fill('distance',2);submit('log');check('Timer cleared after session saved',page.evaluate("localStorage.getItem('stride-endurance-timer-v1')") is None)
     act('tab','Profile');page.locator('[name=diet]').select_option('Vegan');fill('exclude','soy');submit('profile');act('tab','Fuel');act('generateMenu')
-    check('Soy exclusion avoids tofu, soy milk, tempeh, edamame',all(r not in ['tofu','peanut-oats','tempeh','tofu-scramble','edamame-rice'] for d in state()['mealPlan'] for r in d['recipes']))
+    check('Soy exclusion avoids tofu, soy milk, tempeh, edamame',all(r not in ['tofu','peanut-oats','tempeh','tofu-scramble','edamame-rice','apple-chia-oats','blueberry-soy-smoothie','pear-quinoa-porridge','sweet-potato-peanut-breakfast','peanut-tofu-pasta','tempeh-couscous','edamame-quinoa-salad'] for d in state()['mealPlan'] for r in d['recipes']))
     open_panel(page,'extra-fuel');blocked_snacks=page.evaluate("snackIdeas.filter(x=>['snack-edamame-fruit','snack-apple-yogurt','snack-cottage-berries'].includes(x.id)).map(x=>x.name)");check('Vegan snack excludes dairy and soy',len(blocked_snacks)==3 and all(page.get_by_text(name,exact=True).count()==0 for name in blocked_snacks))
     act('weeklyShopping');size=len(state()['shopping']);act('weeklyShopping');check('Shopping list regenerates without duplication',len(state()['shopping'])==size)
     act('autoPortions');check('Automatic portions selectable','portionOverride' not in state()['profile']);check('Final flow has no JS errors',not errors)
@@ -175,8 +175,8 @@ with sync_playwright() as p:
     for excluded in ['wheat','gluten']:
         act('tab','Profile');page.locator('#profile [name=diet]').select_option('Any')
         page.locator('#profile [name=exclude]').fill(excluded);submit('profile');act('tab','Fuel');act('generateMenu')
-        forbidden={'eggs','bean-wrap','turkey','chickpea','cottage-toast','bean-pasta','chicken-wrap'}
-        if excluded=='gluten':forbidden.update({'oats','peanut-oats','yogurt'})
+        forbidden={'eggs','bean-wrap','turkey','chickpea','cottage-toast','bean-pasta','chicken-wrap','white-bean-toast','hummus-breakfast-wrap','egg-spinach-sandwich','peanut-tofu-pasta','chickpea-sandwich','white-bean-vegetable-soup','tempeh-couscous','egg-couscous-salad','yogurt-spinach-pasta','chicken-orange-couscous','tuna-white-bean-toast','salmon-spinach-pasta'}
+        if excluded=='gluten':forbidden.update({'oats','peanut-oats','yogurt','apple-chia-oats','blueberry-soy-smoothie','lentil-savory-oats','lentil-potato-cakes'})
         menu_ids={recipe for day in state()['mealPlan'] for recipe in day['recipes']}
         eligible_ids=set(page.evaluate('eligible().map(recipe=>recipe.id)'))
         act('swapMenu')

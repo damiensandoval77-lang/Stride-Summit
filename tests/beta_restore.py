@@ -140,6 +140,22 @@ def validate_restore(profile,page,data,expected):
     act(page,'tab','Progress')
     assert page.locator('img.photo').first.evaluate('(e)=>e.complete&&e.naturalWidth>0')
     passed(profile.label+': restored state and photo survive offline browser-process restart')
+    # The network remains unavailable. The restored metadata must drive the
+    # ordinary visible regeneration path, not merely exist in decoded JSON.
+    act(page,'tab','Fuel')
+    for pin in expected['profile']['pinnedMeals']:
+        control=reveal(page.locator(f'[data-action="mealPin"][data-value="{pin["day"]}:{pin["slot"]}"]'))
+        assert control.get_attribute('aria-pressed')=='true'
+    before_menu=state(page)['mealPlan']
+    act(page,'generateMenu')
+    regenerated=state(page)
+    assert regenerated['profile']['favoriteRecipeIds']==expected['profile']['favoriteRecipeIds']
+    assert regenerated['profile']['pinnedMeals']==expected['profile']['pinnedMeals']
+    assert all(regenerated['mealPlan'][pin['day']-1]['recipes'][pin['slot']]==pin['recipeId']
+               for pin in expected['profile']['pinnedMeals'])
+    assert regenerated['mealPlan']!=before_menu and regenerated['logs']==expected['logs']
+    assert_offline(profile.context,page)
+    passed(profile.label+': restored favorites and pinned slots govern offline menu regeneration')
     return page
 
 def endurance(profile,page,sport):
@@ -177,6 +193,15 @@ try:
             passed(source.label+': offline strength draft survives browser-process restart and workout saves')
             for sport in ['Running','Climbing']:page=endurance(source,page,sport)
             act(page,'tab','Fuel');act(page,'generateMenu');assert len(state(page)['mealPlan'])==7
+            menu=state(page)['mealPlan']
+            favorites=list(dict.fromkeys([menu[0]['recipes'][0],menu[6]['recipes'][2]]))
+            for recipe in favorites:act(page,'favoriteRecipe',recipe)
+            act(page,'mealPin','1:0');act(page,'mealPin','7:2')
+            assert state(page)['profile']['favoriteRecipeIds']==favorites
+            assert state(page)['profile']['pinnedMeals']==[
+                {'day':1,'slot':0,'recipeId':menu[0]['recipes'][0]},
+                {'day':7,'slot':2,'recipeId':menu[6]['recipes'][2]}]
+            passed(source.label+': favorites and exact pinned meals save through the offline UI')
             act(page,'tab','Progress')
             png=page.evaluate("()=>{let c=document.createElement('canvas');c.width=32;c.height=32;let x=c.getContext('2d');x.fillStyle='#38a8ff';x.fillRect(0,0,32,32);return c.toDataURL().split(',')[1]}")
             reveal(page.locator('#photo input[type=file]')).set_input_files({'name':'fixture.png','mimeType':'image/png','buffer':base64.b64decode(png)})
@@ -184,7 +209,8 @@ try:
             act(page,'tab','Profile');reveal(page.locator('#profile [name=name]')).fill('Synthetic athlete');submit(page,'profile')
             data=encrypted_export(page);expected=state(page)
             assert len(expected['logs'])==3 and len(expected['photos'])==1 and len(expected['mealPlan'])==7
-            passed(source.label+': offline encrypted export contains workouts, menu and synthetic photo')
+            assert len(expected['profile']['favoriteRecipeIds'])==2 and len(expected['profile']['pinnedMeals'])==2
+            passed(source.label+': offline encrypted export contains workouts, menu, favorites, pins and synthetic photo')
             source.close()
 
             q=validate_restore(ios,ios.open(),data,expected)

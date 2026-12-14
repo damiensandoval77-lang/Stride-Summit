@@ -195,7 +195,7 @@ with sync_playwright() as p:
       for(const [sp,goal,level] of [['Running','Marathon','Beginner'],['Running','Marathon','Intermediate'],['Running','5K','Intermediate'],['Strength','Build strength','Intermediate'],['Strength','Build muscle','Intermediate'],['Climbing','Technique','Beginner'],['Climbing','Bouldering performance','Intermediate'],['Climbing','Route endurance','Intermediate']]){
         const p=profile(sp,goal,level);examples.push({sport:sp,goal:planLabel(p),level,weeks:[0,1,2,3].map(w=>({week:w+1,sessions:weekTargets(p,w)}))});
       }
-      check(recipes.every(r=>Array.isArray(r.nutritionSource)&&r.nutritionSource.length>0),'USDA source coverage');check(Object.keys(nutrientData).length===24,'USDA recipe/snack coverage');
+      check(recipes.every(r=>Array.isArray(r.nutritionSource)&&r.nutritionSource.length>0),'USDA source coverage');check(recipes.length===44&&snackIdeas.length===12&&Object.keys(nutrientData).length===56,'Expanded USDA recipe/snack coverage');
       for(const diet of ['Any','Omnivore','Vegetarian','Vegan'])for(const exclude of ['', 'soy','dairy','gluten','nuts','fish','egg','soy,dairy','sesame','tree nuts','peanuts','soybeans','shellfish','everything nonexistent'])for(const goal of ['Balanced','Higher protein','More endurance fuel'])for(const kg of [null,35,80,150,250]){
         s.profile={...initial().profile,diet,exclude,nutritionWeight:kg};mealGoal=goal;
         const eligibleIds=new Set(eligible().map(r=>r.id)),menu=weeklyMeals();
@@ -217,7 +217,8 @@ with sync_playwright() as p:
       return {training:n,nutrition:meals,exerciseGuides:assets,optionCases,semanticChecks:semantic.length,semantic,examples,source_commit:window.STRIDE_APP_VERSION||null}
     }""")
     print('Program invariants PASS:',{key:value for key,value in result.items() if key not in ('semantic','examples')},flush=True)
-    meal_result=page.evaluate((root/'tests'/'meal_matrix.js').read_text())
+    meal_result=page.evaluate((root/'tests'/'meal_matrix.js').read_text(),
+                              json.loads((root/'data'/'recipe-portions.json').read_text()))
     print('Independent meal quality PASS:',{key:value for key,value in meal_result.items() if key not in ('checks','examples')},flush=True)
     loaded=page.evaluate("""async()=>{const paths=[...new Set(Object.values(demoPhotos).flat())];await Promise.all(paths.map(src=>new Promise((ok,fail)=>{let i=new Image();i.onload=()=>i.naturalWidth>0?ok():fail(Error(src));i.onerror=()=>fail(Error(src));i.src=src})));return paths.length}""")
     assert loaded==32,loaded

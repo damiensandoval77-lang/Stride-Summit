@@ -11,7 +11,7 @@ A mobile web application for educational strength, running, climbing and meal pl
 | Planning | One onboarding flow, up to three disciplines, 2–12-week templates, one weekly calendar, rest days, explicit week advancement and moving a pending workout without silently moving other appointments. |
 | Strength | One movement and set at a time, 18 guides, equipment-aware substitutions, optional suggested loads, skippable rest timer, partial-session saving and a durable on-device draft. Actual performance is entered by the user. |
 | Running and climbing | Guided warm-up/work/recovery/cool-down blocks, optional timer, pause/resume, on-device recovery and explicit confirmation of actual results. Beginner limits and recovery adjustments are product rules awaiting independent review. |
-| Meals | Twenty meal ideas and four optional snacks, dietary preferences, ingredient exclusions, swaps, pantry/preparation/budget sorting, two-night preparation, adjustable portions and grocery quantities. No food diary or calorie target. |
+| Meals | Forty-four meal ideas and twelve optional snacks, dietary preferences, ingredient exclusions, swaps, pantry/preparation/budget sorting, two-night preparation, adjustable portions and grocery quantities. Favorites, pinned meal slots and guidance tied to the actual training calendar. No food diary or calorie target. |
 | Progress | Sport-specific comparisons, history, weekly recap, optional measurements and an on-device photo journal. Incomparable results do not become invented improvement percentages. |
 | Backup | Encrypted JSON export and validated restore, including saved workouts, plans, preferences, meals and photos. Plain JSON remains available with a privacy warning. |
 | Offline | Versioned app shell and locally served movement assets. Training and draft recovery can work after a successful online load; cloud operations need a connection. |
@@ -20,7 +20,7 @@ A mobile web application for educational strength, running, climbing and meal pl
 
 ## Simple navigation
 
-The bottom navigation is **Today · My Plan · Meals · Progress · Profile**. Today shows a daily motivational quote, one entry into My Plan (or a saved-workout resume control), and an expandable recovery check-in. The bundled quotes rotate by local calendar day, work offline, and include links to their original sources; **Another quote** changes the selection without changing workout data. My Plan owns the coordinated week, current programs, expandable calendar and training tools. Program details show week/session prescriptions without a second generic schedule. Meals keeps daily choices visible while preferences, snacks and shopping open on demand. Profile groups backups, accounts, app settings and reference material; active account recovery and stale shopping warnings remain visible.
+The bottom navigation is **Today · My Plan · Meals · Progress · Profile**. Today shows a daily motivational quote, one entry into My Plan (or a saved-workout resume control), and an expandable recovery check-in. The bundled quotes rotate by local calendar day, work offline, and include links to their original sources; **Another quote** changes the selection without changing workout data. My Plan owns the coordinated week, current programs, expandable calendar and training tools. Program details show week/session prescriptions without a second generic schedule. Meals keeps daily choices visible while the recipe library, preferences, snacks and shopping open on demand. Save a recipe as a favorite to find it in swaps; pin a day/slot to preserve it through regeneration. Dietary changes clear the menu and pins while retained favorites remain subject to the current filters. Each day has expandable training guidance based on its assigned or recorded sessions; moved workouts, frozen active targets, and manual logs are included. Profile groups backups, accounts, app settings and reference material; active account recovery and stale shopping warnings remain visible.
 
 ## Install and update
 
@@ -43,6 +43,9 @@ Automated test success does not close physical-device, professional-review or co
 - [Independent coach, climbing instructor and dietitian packet](docs/COACH_DIETITIAN_REVIEW.md)
 - [Privacy, deletion and incident operations draft](docs/PRIVACY_OPERATIONS.md)
 - [Machine-readable manual acceptance record](docs/acceptance.json)
+- [Physical phone test script for the expanded meal features](docs/PHYSICAL_PHONE_ACCEPTANCE.md)
+- [Expanded recipe inventory](docs/RECIPE_EXPANSION.md)
+- [Training-day fuel guidance and review scope](docs/TRAINING_FUEL_GUIDANCE.md)
 
 No independent reviewer approval, physical-device pass, completed user beta or commercial legal approval is claimed. Subscription payments remain postponed. Before inviting cloud users, enforce the intended signup policy at the Auth service and verify approved email delivery, redirects and account recovery.
 
@@ -122,7 +125,7 @@ Published research informs broad educational directions. The exact scheduling, a
 - [IOC REDs consensus](https://pubmed.ncbi.nlm.nih.gov/37752011/)
 - [Flexible versus rigid diet trial](https://pubmed.ncbi.nlm.nih.gov/34187492/)
 
-Nutrition calculations use 49 pinned USDA SR Legacy reference foods for 24 recipes/snacks. [data/recipe-portions.json](data/recipe-portions.json) records food IDs and estimated edible gram weights; [scripts/build_nutrition.py](scripts/build_nutrition.py) checks source digests and generates nutrient estimates. The [USDA source](https://fdc.nal.usda.gov/download-datasets/) is April 2018 SR Legacy, obtained from a [fixed mirror commit](https://github.com/matiasmorant/nutrition/tree/0b235d88512e017a4f78ada4f0e797218a14a7c4/USDA_FoodData_Central_sr_legacy_food). It is not the latest Foundation Foods dataset. Product substitutions, cooking yields, grocery package sizes and portion conversions remain editorial estimates.
+Nutrition calculations use 49 pinned USDA SR Legacy reference foods for 56 recipes/snacks. [data/recipe-portions.json](data/recipe-portions.json) records food IDs and estimated edible gram weights; [scripts/build_nutrition.py](scripts/build_nutrition.py) checks source digests and generates nutrient estimates. The [USDA source](https://fdc.nal.usda.gov/download-datasets/) is April 2018 SR Legacy, obtained from a [fixed mirror commit](https://github.com/matiasmorant/nutrition/tree/0b235d88512e017a4f78ada4f0e797218a14a7c4/USDA_FoodData_Central_sr_legacy_food). It is not the latest Foundation Foods dataset. Product substitutions, cooking yields, grocery package sizes and portion conversions remain editorial estimates.
 
 Three recipe suggestions do not establish a person's full energy or nutrient needs. Ingredient filters cannot establish allergy safety, cross-contact safety or nutritional completeness. Food safety and buying references: [FDA safe handling](https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling), [FDA food allergies](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies), [USDA Food Buying Guide](https://foodbuyingguide.fns.usda.gov/).
 

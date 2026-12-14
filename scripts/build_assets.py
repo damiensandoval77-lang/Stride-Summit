@@ -46,7 +46,7 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as pool:list(pool.map(get,assets.values()))
     icons=['assets/icons/apple-touch-icon.png','assets/icons/icon-192.png',
            'assets/icons/icon-512.png','assets/icons/icon-maskable-512.png']
-    shell=['index.html','style.css','app.js','pwa.js','app-version.js','cloud-config.js','nutrition-data.js','manifest.webmanifest','icon.svg']+icons+sorted(assets)
+    shell=['index.html','style.css','app.js','pwa.js','app-version.js','cloud-config.js','nutrition-data.js','training-fuel.js','manifest.webmanifest','icon.svg']+icons+sorted(assets)
     version,worker=build_offline_worker({path:(root/path).read_bytes() for path in shell},(root/'scripts/service-worker.template.js').read_text())
     (root/'sw.js').write_text(worker)
     release_files=shell+['sw.js','stride-and-summit.html']

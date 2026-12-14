@@ -10,7 +10,7 @@ from urllib.request import Request, urlopen
 import hashlib, json, os, re, subprocess, time
 
 ROOT=Path(__file__).resolve().parents[1]
-CORE={'index.html','style.css','app.js','pwa.js','app-version.js','cloud-config.js','nutrition-data.js',
+CORE={'index.html','style.css','app.js','pwa.js','app-version.js','cloud-config.js','nutrition-data.js','training-fuel.js',
       'manifest.webmanifest','icon.svg','sw.js','stride-and-summit.html',
       'assets/icons/apple-touch-icon.png','assets/icons/icon-192.png',
       'assets/icons/icon-512.png','assets/icons/icon-maskable-512.png'}
