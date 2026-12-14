@@ -32,9 +32,12 @@ with sync_playwright() as p:
     act('start','Strength');audit('Plan builder')
     page.locator('#plan button').last.click();wait_local_writes(page);audit('Training plan')
     act('guided');audit('Guided workout')
-    act('tab','Fuel');act('generateMenu')
-    for panel_id in ['nutrition-guidance','food-preferences','extra-fuel','shopping-panel']:open_panel(page,panel_id)
-    audit('Nutrition with expanded controls')
+    act('tab','Fuel');act('generateMenu');act('weeklyShopping')
+    for panel_id in ['nutrition-guidance','recipe-library','food-preferences','extra-fuel','shopping-panel']:open_panel(page,panel_id)
+    grocery_delete=page.locator('#shopping-panel [data-action="deleteShopping"]')
+    assert grocery_delete.count()>0
+    assert grocery_delete.evaluate_all('(buttons)=>buttons.every(button=>{const box=button.getBoundingClientRect();return box.width>=44&&box.height>=44})'),'grocery delete controls must remain usable touch targets'
+    audit('Nutrition with expanded recipe library and shopping controls')
     act('tab','Progress');audit('Progress')
     act('tab','Profile')
     for panel_id in ['backup-panel','account-panel','app-settings','research-panel','privacy-panel']:open_panel(page,panel_id)

@@ -427,7 +427,7 @@ def meal_grocery_changes(page, check):
     submit(page, "servings")
     check("Changing recipe servings updates the meal amount and warns that groceries need refresh",
           saved_state(page)["profile"]["portionOverride"] == 2 and warning.is_visible()
-          and page.get_by_text("Recipe amount for this meal: 2 serving(s)", exact=False).count() == 21)
+          and page.get_by_text("Recipe amount for this meal: 2 servings", exact=False).count() == 21)
     for invalid in (0, 9):
         before = saved_state(page)
         fill_form(page, "servings", {"servings": invalid})
@@ -604,7 +604,7 @@ def meal_favorites_and_pins(page, check):
     act(page, "recipeLibraryMode", "Favorites")
     check("Ingredient exclusions also filter saved favorites without deleting the user's shortlist",
           page.locator("#recipe-library .recipe-library-item").count() == 0
-          and page.get_by_text("No matching favorites yet.", exact=False).is_visible()
+          and page.get_by_text("None of your saved favorites fit your current food preferences.", exact=False).is_visible()
           and saved_state(page)["profile"]["favoriteRecipeIds"] == ["oats", "tofu", "chicken"])
 
 
@@ -671,10 +671,98 @@ def meal_training_day_context(page, check):
           and page.locator(f'[data-fuel-day="{rest_day + 1}"] > summary').inner_text() == "Easy movement day")
 
 
+def meal_keyboard_controls(page, check):
+    act(page, "tab", "Profile")
+    fill_form(page, "profile", {"diet": "Vegan", "exclude": "soy"})
+    submit(page, "profile")
+    act(page, "tab", "Fuel")
+    act(page, "generateMenu")
+    open_panel(page, "recipe-library")
+    reveal(page.locator('#recipe-library [data-action="favoriteRecipe"][data-value="white-bean-toast"]')).press("Enter")
+    wait_local_writes(page)
+    act(page, "recipeLibraryMode", "Favorites")
+    before_search = saved_state(page)
+    search = reveal(page.locator('#recipe-search [name="query"]'))
+    search.fill("whole wheat")
+    search.press("Enter")
+    wait_local_writes(page)
+    check("A space-separated ingredient search finds the saved recipe's hyphenated whole-wheat ingredient",
+          page.locator("#recipe-library .recipe-library-item").evaluate_all(
+              "items => items.map(item => item.dataset.recipe)") == ["white-bean-toast"]
+          and saved_state(page) == before_search)
+    query = "synthetic unmatched recipe query"
+    search = reveal(page.locator('#recipe-search [name="query"]'))
+    search.fill(query)
+    search.press("Enter")
+    wait_local_writes(page)
+    check("Enter submits a recipe search without losing the focused input or changing saved meals",
+          page.locator('#recipe-search [name="query"]').evaluate("input => document.activeElement === input")
+          and page.locator('#recipe-search [name="query"]').input_value() == query
+          and page.locator("#recipe-library .recipe-library-item").count() == 0
+          and saved_state(page) == before_search)
+    page.keyboard.press("Tab")
+    check("Tab after a recipe search continues to its submit control",
+          page.evaluate("""() => {
+            const active=document.activeElement;
+            return active?.tagName==='BUTTON' && active.form?.id==='recipe-search' && active.type==='submit';
+          }"""))
+    reveal(page.locator('[data-action="recipeSearchClear"]')).press("Enter")
+    wait_local_writes(page)
+    check("Clearing a search retains Favorites, dietary preferences, saved records and input focus",
+          page.locator('#recipe-search [name="query"]').input_value() == ""
+          and page.locator('#recipe-search [name="query"]').evaluate("input => document.activeElement === input")
+          and page.locator('#recipe-library [data-action="recipeLibraryMode"][data-value="Favorites"]').get_attribute("aria-pressed") == "true"
+          and page.locator("#recipe-library .recipe-library-item").evaluate_all(
+              "items => items.map(item => item.dataset.recipe)") == ["white-bean-toast"]
+          and saved_state(page) == before_search)
+
+    # Saturday dinner is deliberately away from the first meal/day so a
+    # generic first-Swap focus fallback cannot accidentally satisfy this check.
+    act(page, "swapMenu", "6:2")
+    act(page, "swapMode", "Similar")
+    choose = reveal(page.locator('[data-action="chooseSwap"]').first)
+    chosen = choose.get_attribute("data-value").split(":", 2)[2]
+    expected = saved_state(page)
+    expected["mealPlan"][5]["recipes"][2] = chosen
+    choose.press("Enter")
+    wait_local_writes(page)
+    check("A keyboard meal choice returns focus to the same slot's Swap control and changes only that meal",
+          page.locator('[data-action="swapMenu"][data-value="6:2"]').evaluate(
+              "button => document.activeElement === button")
+          and saved_state(page) == expected)
+    page.keyboard.press("Tab")
+    check("Tab after a meal choice continues with that day's next control",
+          page.evaluate("document.activeElement?.dataset.action") == "twoNightPrep"
+          and page.evaluate("document.activeElement?.dataset.value") == "6")
+
+    act(page, "swapMenu", "6:1")
+    act(page, "swapMode", "Pantry")
+    before_pantry = saved_state(page)
+    pantry = reveal(page.locator('#pantry [name="pantry"]'))
+    pantry.fill("beans, beans, rice")
+    pantry.press("Enter")
+    wait_local_writes(page)
+    check("Enter ranks pantry choices while retaining the entered text, input focus and saved records",
+          page.locator('#pantry [name="pantry"]').input_value() == "beans, beans, rice"
+          and page.locator('#pantry [name="pantry"]').evaluate("input => document.activeElement === input")
+          and page.locator('[data-action="chooseSwap"]').count() > 0
+          and saved_state(page) == before_pantry)
+    bean_recipe = "bean-wrap" if before_pantry["mealPlan"][5]["recipes"][1] != "bean-wrap" else "black-bean-sweet-potato"
+    bean_choice = page.locator(f'[data-action="chooseSwap"][data-value="6:1:{bean_recipe}"]')
+    check("Repeating a pantry word does not inflate the displayed match count",
+          bean_choice.locator("xpath=..").locator("p.small").first.inner_text().endswith("1 pantry match"))
+    page.keyboard.press("Tab")
+    check("Tab after pantry ranking continues to its submit control",
+          page.evaluate("""() => {
+            const active=document.activeElement;
+            return active?.tagName==='BUTTON' && active.form?.id==='pantry' && active.type==='submit';
+          }"""))
+
+
 CASES = [calendar_order, calendar_prescribed_duration, marathon_guided_variety, running_input_preservation, strength_input_preservation,
          strength_delete_protection, timer_mutation_protection, set_keyboard_focus,
          backup_calendar_dates, meal_rotation_and_goal, meal_grocery_changes, meal_legacy_restore_and_exclusions,
-         meal_favorites_and_pins, meal_training_day_context]
+         meal_favorites_and_pins, meal_training_day_context, meal_keyboard_controls]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):

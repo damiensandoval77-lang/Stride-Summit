@@ -6,12 +6,12 @@ button,input,select,textarea{font:inherit}
 button{cursor:pointer;color:inherit;touch-action:manipulation}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .shell{max-width:760px;margin:auto;min-height:100dvh}
-header{padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e2733;gap:8px}
+header{padding:20px max(24px,env(safe-area-inset-right)) 20px max(24px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1e2733;gap:8px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:780;letter-spacing:-.8px;font-size:23px;white-space:nowrap}
 .logo{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #254663;border-radius:12px;background:#0e1b2b;flex:none}
 .logo,.accent{color:var(--accent)}
 .tag,.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.6px;color:var(--blue);line-height:1.5}
-main{padding:28px 24px calc(116px + env(safe-area-inset-bottom))}
+main{padding:28px max(24px,env(safe-area-inset-right)) calc(116px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
 h1{font-size:clamp(30px,6vw,38px);line-height:1.15;margin:8px 0 10px;letter-spacing:-1.25px;font-weight:750;text-wrap:balance}
 h2{font-size:21px;line-height:1.3;margin:0 0 12px;letter-spacing:-.4px}
 h3{font-size:17px;line-height:1.4;margin:0 0 6px}
@@ -37,7 +37,7 @@ p{margin:6px 0 12px;color:var(--muted)}
 .field textarea{resize:vertical}
 .bar{height:7px;border-radius:20px;background:#263448;overflow:hidden;margin:14px 0}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:inherit}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,760px);padding:8px 8px max(10px,env(safe-area-inset-bottom));background:#0d131df5;border:1px solid #2d3b4e;border-bottom:0;border-radius:22px 22px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:10;box-shadow:0 -8px 32px #0006}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,760px);padding:8px max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#0d131df5;border:1px solid #2d3b4e;border-bottom:0;border-radius:22px 22px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:10;box-shadow:0 -8px 32px #0006}
 nav button{border:1px solid transparent;background:none;color:var(--muted);font-size:12px;font-weight:600;min-height:58px;border-radius:14px}
 nav button.active{color:#b3ddff;background:#142e4b;border-color:#28547b}
 nav .ico{display:flex;align-items:center;justify-content:center;height:26px;margin:0 auto 4px}
@@ -61,7 +61,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 
 /* Prevent mobile input zoom and long-content overflow. */
-.field input,.field select,.field textarea{font-size:16px;min-width:0}.row>*{min-width:0}.item,.card,h1,h2,p{overflow-wrap:anywhere}.row{flex-wrap:wrap}nav button{padding:4px 1px}.chart span{display:block;overflow-wrap:anywhere}@media(max-width:375px){.tag{display:none}main{padding-left:12px;padding-right:12px}}
+.field input,.field select,.field textarea{font-size:16px;min-width:0}.row>*{min-width:0}.item,.card,h1,h2,p{overflow-wrap:anywhere}.row{flex-wrap:wrap}nav button{padding:4px 1px}.chart span{display:block;overflow-wrap:anywhere}@media(max-width:375px){.tag{display:none}main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}}
 
 .secondary.full{width:100%}.field input[type=file]{max-width:100%}
 
@@ -83,7 +83,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .prone-guide svg{width:100%;height:auto;display:block}.prone-guide figcaption{color:var(--muted)}
 
 /* Keyboard access and comfortable touch targets. */
-html{scroll-padding-bottom:108px}summary{min-height:44px;padding-block:10px;line-height:24px}summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.skip-link{position:fixed;left:12px;top:12px;z-index:100;background:var(--accent);color:#030d1c;padding:12px 16px;border-radius:10px;font-weight:800;transform:translateY(-200%)}.skip-link:focus{transform:translateY(0)}h1:focus{outline:none}main:focus{outline:none}.technique a{min-height:24px}nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom))}summary{min-height:44px;padding-block:10px;line-height:24px}summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.skip-link{position:fixed;left:12px;top:12px;z-index:100;background:var(--accent);color:#030d1c;padding:12px 16px;border-radius:10px;font-weight:800;transform:translateY(-200%)}.skip-link:focus{transform:translateY(0)}h1:focus{outline:none}main:focus{outline:none}.technique a{min-height:24px}nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 .calendar-day{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.calendar-date{display:flex;flex-direction:column}.calendar-day.is-today .calendar-date strong{color:var(--accent)}.calendar-workouts{min-width:0}.calendar-session{display:grid;gap:5px;padding:6px 0}.calendar-session button{justify-self:start}.calendar-session .chips{margin:0}.calendar-session .small{display:block}
 
@@ -199,6 +199,9 @@ nav button{min-width:0;line-height:1.25;white-space:normal}
 .recipe-title h3{flex:1 1 190px;min-width:0}
 .meal-save-actions{display:flex;gap:6px;flex-wrap:wrap}
 .meal-save{font-size:12px;padding:8px 11px;min-height:44px}
+/* Flex gaps already separate these controls; avoid the hero's extra margin. */
+.recipe-title .meal-save,.meal-actions .secondary{margin-top:0}
+#shopping-panel [data-action="deleteShopping"]{min-width:44px}
 .recipe-library-item{border-top:1px solid var(--line);padding:18px 0}
 .recipe-library-item:first-of-type{margin-top:12px}
 .recipe-library-item h3{font-size:17px;margin:5px 0}
@@ -217,14 +220,14 @@ nav button{min-width:0;line-height:1.25;white-space:normal}
 @media(min-width:800px){
   header{padding-top:26px;padding-bottom:24px}
   main{padding-top:32px}
-  nav{width:712px;bottom:16px;border:1px solid #2d3b4e;border-radius:22px;padding:8px}
+  nav{width:712px;bottom:16px;border:1px solid #2d3b4e;border-radius:22px;padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}
   #toast{bottom:108px}
   .daily-motivation{padding:32px}
 }
 @media(max-width:480px){
-  header{padding:17px 18px}
+  header{padding:17px max(18px,env(safe-area-inset-right)) 17px max(18px,env(safe-area-inset-left))}
   .brand{font-size:21px}
-  main{padding-top:24px;padding-left:18px;padding-right:18px}
+  main{padding-top:24px;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
   .card{padding:18px}
   .daily-motivation{padding:24px 20px}
   .plan-summary{padding:18px}
@@ -236,12 +239,12 @@ nav button{min-width:0;line-height:1.25;white-space:normal}
   .day{font-size:12px}
 }
 @media(max-width:375px){
-  main{padding-left:12px;padding-right:12px}
+  main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
   .card,.plan-summary{padding:16px}
   .daily-motivation{padding:22px 18px}
   .week-grid{gap:3px}
   .day{font-size:11px}
   .day span{font-size:10px}
-  nav{gap:2px;padding-left:5px;padding-right:5px}
+  nav{gap:2px;padding-left:max(5px,env(safe-area-inset-left));padding-right:max(5px,env(safe-area-inset-right))}
   nav button{font-size:11px}
 }
