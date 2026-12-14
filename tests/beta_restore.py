@@ -15,15 +15,26 @@ import base64, functools, json, os, sys, threading
 ROOT=Path(__file__).resolve().parents[1]
 LOCAL='--local' in sys.argv
 URL=os.environ.get('SITE_URL','https://damiensandoval77-lang.github.io/Stride-Summit/').rstrip('/')+'/'
+SOURCE_URL=os.environ.get('TRANSFER_SOURCE_URL',URL).rstrip('/')+'/'
+MIGRATION=SOURCE_URL!=URL
 if LOCAL:
     server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
     threading.Thread(target=server.serve_forever,daemon=True).start()
     URL=f'http://127.0.0.1:{server.server_port}/'
+    SOURCE_URL=URL
+    MIGRATION=False
 PASS='synthetic-beta-backup-passphrase'
 report={'site':URL,'physical_devices':False,'persistent_browser_restart':True,'status':'failed','checks':[],
         'mode':'predeployment' if LOCAL else 'production',
         'expected_commit':os.environ.get('EXPECTED_RELEASE_SHA'),
         'verified_commit':os.environ.get('VERIFIED_RELEASE_SHA') or None}
+if MIGRATION:
+    from urllib.parse import urlsplit
+    origins={urlsplit(value).netloc for value in (SOURCE_URL,URL)}
+    assert origins=={'damiensandoval77-lang.github.io','stride-summit-verified.modernferret3.chatgpt.site'}
+    assert all(urlsplit(value).scheme=='https' for value in (SOURCE_URL,URL))
+    report.update(mode='cross-origin-migration',source_site=SOURCE_URL,destination_site=URL,
+                  original_source_retained=False)
 
 def passed(label):
     report['checks'].append(label)
@@ -40,14 +51,18 @@ def submit(page,id):
 def state(page):return page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1"))')
 
 class MobileProfile:
-    def __init__(self,p,engine,device,path):
+    def __init__(self,p,engine,device,path,url=URL):
         self.engine=getattr(p,engine)
         self.device={key:value for key,value in p.devices[device].items() if key!='default_browser_type'}
         self.path=str(path)
+        self.url=url
         self.label=device+' '+engine
         self.context=None
         self.errors=[]
         self.restarts=0
+        self.observed_versions=[]
+        report.setdefault('browser_profiles',[]).append({'browser':self.label,'site':self.url,
+                                                       'observed_app_commits':self.observed_versions})
 
     def open(self,offline=False):
         # This starts a separate browser process with a real on-disk profile.
@@ -58,7 +73,14 @@ class MobileProfile:
         page.set_default_timeout(20000)
         page.on('dialog',lambda d:d.accept())
         page.on('pageerror',lambda e:self.errors.append(str(e)))
-        page.goto(URL,wait_until='domcontentloaded',timeout=45000)
+        page.goto(self.url,wait_until='domcontentloaded',timeout=45000)
+        observed=page.evaluate('window.STRIDE_APP_VERSION')
+        import re
+        assert isinstance(observed,str) and re.fullmatch(r'[0-9a-f]{40}',observed)
+        self.observed_versions.append(observed)
+        expected=(report.get('source_verified_commit') if MIGRATION and self.url==SOURCE_URL
+                  else report.get('verified_commit'))
+        if expected:assert observed==expected,'Opened browser version differs from verified release'
         if not offline:
             if LOCAL:
                 page.evaluate("async()=>{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready}")
@@ -181,15 +203,27 @@ def endurance(profile,page,sport):
 
 profiles=[]
 try:
+    if MIGRATION:
+        from release_identity import fetch
+        source_manifest=json.loads(fetch(SOURCE_URL+'release.json'))
+        original_expected=os.environ.get('EXPECTED_RELEASE_SHA')
+        try:
+            os.environ['EXPECTED_RELEASE_SHA']=source_manifest['commit']
+            identity=verify_public_release(SOURCE_URL,attempts=1)
+            report['source_verified_commit']=identity['expected_commit']
+            (ROOT/'audit-results'/'origin-transfer-source-identity.json').write_text(json.dumps(identity,indent=2)+'\n')
+        finally:
+            if original_expected is None:os.environ.pop('EXPECTED_RELEASE_SHA',None)
+            else:os.environ['EXPECTED_RELEASE_SHA']=original_expected
     # Workflows verify release identity in its own step, then run behavior
     # checks even if publication is stale. Standalone callers can opt in.
     if '--verify-release' in sys.argv:
         release=verify_public_release(URL,attempts=1 if LOCAL else 8)
         report['verified_commit']=release['expected_commit']
     with TemporaryDirectory(prefix='stride-acceptance-') as temp, sync_playwright() as p:
-        source=MobileProfile(p,'chromium','Pixel 7',Path(temp)/'android-source');profiles.append(source)
+        source=MobileProfile(p,'chromium','Pixel 7',Path(temp)/'android-source',SOURCE_URL);profiles.append(source)
         ios=MobileProfile(p,'webkit','iPhone 13',Path(temp)/'iphone');profiles.append(ios)
-        returned=MobileProfile(p,'chromium','Pixel 7',Path(temp)/'android-return');profiles.append(returned)
+        returned=MobileProfile(p,'chromium','Pixel 7',Path(temp)/'android-return',SOURCE_URL);profiles.append(returned)
         try:
             page=source.open();act(page,'tab','Train');act(page,'start','Strength');submit(page,'plan');act(page,'guided');do_set(page)
             assert_offline(source.context,page);page=source.restart_offline();act(page,'resumeDraft')
@@ -234,6 +268,11 @@ try:
             r=returned.restart_offline();act(r,'resumeDraft');finish(r)
             assert len(state(r)['logs'])==7
             passed(returned.label+': reverse-transfer data supports another offline strength workout after restart')
+            if MIGRATION:
+                original=source.restart_offline()
+                assert state(original)==expected
+                report['original_source_retained']=True
+                passed('Original-origin source remains exactly unchanged after bidirectional migration')
             assert not any(profile.errors for profile in profiles),[profile.errors for profile in profiles]
             passed('Both transfer directions completed with no JavaScript errors')
             report.update(status='passed',browser_process_restarts=sum(profile.restarts for profile in profiles))
@@ -242,5 +281,5 @@ try:
 finally:
     report['checked_at']=datetime.now(timezone.utc).isoformat()
     out=ROOT/'audit-results';out.mkdir(exist_ok=True)
-    (out/('offline-backup-local.json' if LOCAL else 'offline-backup-production.json')).write_text(json.dumps(report,indent=2)+'\n')
+    (out/('origin-transfer.json' if MIGRATION else 'offline-backup-local.json' if LOCAL else 'offline-backup-production.json')).write_text(json.dumps(report,indent=2)+'\n')
     if LOCAL:server.shutdown()

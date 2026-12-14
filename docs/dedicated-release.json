@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "project_id": "appgprj_6b1f01c905c48191814eadbc6bac9a3a",
+  "url": "https://stride-summit-verified.modernferret3.chatgpt.site/",
+  "audience": "public",
+  "application_commit": "40d856b4fbfde6e815c98e16b4845e51cb57de39",
+  "site_source_commit": "650051a5d639858172953631d94fe4bb75bb7f10",
+  "saved_version_id": "appgprj_6b1f01c905c48191814eadbc6bac9a3a~appgver_8b04f3e15b4c8191acb7192f85b550b6",
+  "deployment_id": "appgdep_6b1fbe2f33208191a78bfe5fd5dba087",
+  "deployment_status": "succeeded",
+  "published_at": "2026-12-14T10:00:20.766862+00:00",
+  "audience_updated_at": "2026-12-14T09:48:10.037064+00:00",
+  "staged_file_digests_verified": 48,
+  "offline_shell": "c8dba1dc51f2b9d9",
+  "source_acceptance_run": "https://github.com/damiensandoval77-lang/Stride-Summit/actions/runs/49249847070",
+  "evidence_rule": "Native publication and staged digests do not replace new-origin browser/offline/account acceptance. Read dedicated-origin workflow artifacts for the observed results. Physical devices and independent approvals remain separate.",
+  "update_rule": "Stage an already verified canonical release with scripts/stage_dedicated_release.py, rebuild with scripts/build_dedicated_worker.py --self-test, publish through the existing Sites source workflow, update this record and require dedicated-origin checks. Scheduled identity checks fail if checked-out application source diverges.",
+  "site_version": 4,
+  "hosting_headers": "Cache-Control: public, max-age=0, must-revalidate, no-transform; X-Content-Type-Options: nosniff; Referrer-Policy: strict-origin-when-cross-origin",
+  "initial_hosting_failure": {
+    "deployment_id": "appgdep_6b1fbb4ec5f0819187b87313284de792",
+    "finding": "Cloudflare HTML injection changed published bytes and would invalidate the verified offline shell.",
+    "evidence": "audit-evidence/2026-12-14/dedicated-origin-initial-failure.json",
+    "correction": "Sites static mode ignored _headers. Supported standalone Worker responses preserve exact bytes: all48 live file digests passed, headers were observed, and fresh live browser offline readiness was verified on December14."
+  },
+  "hosting_format": "Standalone Worker embedding the exact verified static assets",
+  "worker_sha256": "597ea7f79eae61a71c1a1022796d61e40d2c7b38c2979462a13234b5db7460c8",
+  "worker_route_checks": 874,
+  "live_observation": {
+    "application_commit": "40d856b4fbfde6e815c98e16b4845e51cb57de39",
+    "file_digests": 48,
+    "homepage_bytes": 1754,
+    "homepage_sha256": "41411be33153224513eabf5f80a4fb8df521f54386d65717c1b162a52b1b8cee",
+    "browser_offline_readiness": "Offline files are saved and verified in this browser.",
+    "browser_scope": "Fresh cloud Chromium browser, not a physical phone. Full dedicated-origin workflow remains authoritative for broader regression and transfer results."
+  }
+}

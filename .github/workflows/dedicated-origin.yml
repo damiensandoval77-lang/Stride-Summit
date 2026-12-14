@@ -1,0 +1,78 @@
+name: Dedicated origin acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/dedicated-release.json'
+      - '.github/workflows/dedicated-origin.yml'
+      - 'tests/dedicated_release.py'
+      - 'tests/release_identity.py'
+      - 'tests/beta_restore.py'
+  schedule:
+    - cron: '47 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: stride-dedicated-origin
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SITE_URL: https://stride-summit-verified.modernferret3.chatgpt.site/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Load the recorded dedicated release
+        run: |
+          python - <<'PY'
+          import json,os,re
+          record=json.load(open('docs/dedicated-release.json'))
+          sha=record['application_commit']
+          assert re.fullmatch('[0-9a-f]{40}',sha)
+          with open(os.environ['GITHUB_ENV'],'a') as output:
+              output.write('EXPECTED_RELEASE_SHA='+sha+'\n')
+          PY
+      - name: Verify both origins and all deployed file digests
+        id: identity
+        run: python tests/dedicated_release.py
+      - run: pip install playwright
+        if: ${{ !cancelled() }}
+      - run: python -m playwright install --with-deps chromium webkit
+        if: ${{ !cancelled() }}
+        id: engines
+      - name: Exercise the dedicated live app
+        if: ${{ !cancelled() && steps.engines.outcome == 'success' }}
+        run: python tests/live_smoke.py
+        env:
+          VERIFIED_RELEASE_SHA: ${{ steps.identity.outputs.application_commit }}
+      - name: Exercise interrupted-workout details
+        if: ${{ !cancelled() && steps.engines.outcome == 'success' }}
+        run: python tests/training_edges.py
+      - name: Exercise measurement and chart details
+        if: ${{ !cancelled() && steps.engines.outcome == 'success' }}
+        run: python tests/progress_edges.py
+      - name: Exercise recipe details and saved inputs
+        if: ${{ !cancelled() && steps.engines.outcome == 'success' }}
+        run: python tests/meal_detail_edges.py
+      - name: Verify offline encrypted transfer on the dedicated origin
+        if: ${{ !cancelled() && steps.engines.outcome == 'success' }}
+        run: python tests/beta_restore.py
+        env:
+          VERIFIED_RELEASE_SHA: ${{ steps.identity.outputs.application_commit }}
+      - name: Verify bidirectional encrypted migration from the original origin
+        if: ${{ !cancelled() && steps.identity.outcome == 'success' && steps.engines.outcome == 'success' }}
+        run: python tests/beta_restore.py
+        env:
+          TRANSFER_SOURCE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/
+          VERIFIED_RELEASE_SHA: ${{ steps.identity.outputs.application_commit }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dedicated-origin-evidence
+          path: audit-results/
+          if-no-files-found: warn

@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "site": "https://stride-summit-verified.modernferret3.chatgpt.site/",
+  "origin": "https://stride-summit-verified.modernferret3.chatgpt.site",
+  "expected_commit": "40d856b4fbfde6e815c98e16b4845e51cb57de39",
+  "status": "failed",
+  "scope": "Read-only public identity prerequisites; does not close A01",
+  "creates_accounts": false,
+  "sends_email": false,
+  "mutates_data": false,
+  "genuine_signup_tested": false,
+  "email_delivery_tested": false,
+  "recovery_link_tested": false,
+  "smtp_configuration_verified": false,
+  "server_redirect_allowlist_verified": false,
+  "checks": [
+    {
+      "check": "Application release is accessible without host sign-in",
+      "status": "passed"
+    },
+    {
+      "check": "Published release matches the requested commit",
+      "status": "passed"
+    },
+    {
+      "check": "Published cloud configuration loads",
+      "status": "passed"
+    },
+    {
+      "check": "Cloud configuration matches the published digest",
+      "status": "passed"
+    },
+    {
+      "check": "Application targets the dedicated Stride Supabase project",
+      "status": "passed"
+    },
+    {
+      "check": "Application uses a public publishable key",
+      "status": "passed"
+    },
+    {
+      "check": "Invite-only app does not advertise public registration",
+      "status": "passed"
+    },
+    {
+      "check": "Hosted Auth health responds successfully",
+      "status": "passed"
+    },
+    {
+      "check": "Hosted Auth settings can be inspected",
+      "status": "passed"
+    },
+    {
+      "check": "Server enforces the intended invite-only signup policy",
+      "status": "failed"
+    },
+    {
+      "check": "Email confirmation remains enabled",
+      "status": "passed"
+    },
+    {
+      "check": "Email authentication is enabled",
+      "status": "passed"
+    },
+    {
+      "check": "Anonymous sign-in is disabled",
+      "status": "passed"
+    },
+    {
+      "check": "Account-deletion preflight allows the exact app origin",
+      "status": "passed"
+    },
+    {
+      "check": "Account-deletion preflight permits required method and headers",
+      "status": "passed"
+    },
+    {
+      "check": "Account-deletion preflight does not authorize an unrelated origin",
+      "status": "passed"
+    }
+  ],
+  "observed_commit": "40d856b4fbfde6e815c98e16b4845e51cb57de39",
+  "observed_auth_settings": {
+    "disable_signup": false,
+    "mailer_autoconfirm": false,
+    "email_provider_enabled": true,
+    "anonymous_signin_enabled": false
+  },
+  "checked_at": "2026-12-14T10:02:10.010257+00:00",
+  "full_hosted_identity_status": "not_run"
+}

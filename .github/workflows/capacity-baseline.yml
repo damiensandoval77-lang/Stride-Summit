@@ -1,0 +1,57 @@
+name: Bounded production capacity baseline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/capacity-baseline.yml
+  workflow_dispatch:
+    inputs:
+      expected_release_sha:
+        description: Full application commit already verified on the dedicated public origin
+        required: true
+        type: string
+      scope:
+        description: Fixed request budget; does not prove authenticated or maximum capacity
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - static
+          - service
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stride-dedicated-origin-capacity
+  cancel-in-progress: false
+
+jobs:
+  bounded-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify load-harness safeguards without external traffic
+        run: python tests/capacity_harness_test.py
+      - name: Measure the published fixed-budget profile once
+        if: github.event_name == 'push'
+        run: python tests/capacity_baseline.py --execute --scope all
+      - name: Measure a manually requested fixed-budget profile
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPECTED_RELEASE_SHA: ${{ inputs.expected_release_sha }}
+          CAPACITY_SCOPE: ${{ inputs.scope }}
+        run: python tests/capacity_baseline.py --execute --scope "$CAPACITY_SCOPE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bounded-capacity-evidence
+          path: audit-results/capacity-baseline.json
+          if-no-files-found: warn
+          retention-days: 30

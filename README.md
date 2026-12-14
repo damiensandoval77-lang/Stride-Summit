@@ -2,7 +2,9 @@
 
 A mobile web application for educational strength, running, climbing and meal planning. The current release is a free, local-first preview for adults 18 and older. It is not a professionally approved coaching service or a complete individualized nutrition plan.
 
-**Live application:** https://damiensandoval77-lang.github.io/Stride-Summit/
+**Dedicated application:** https://stride-summit-verified.modernferret3.chatgpt.site/
+
+[Original address](https://damiensandoval77-lang.github.io/Stride-Summit/) remains available for encrypted migration. Records on the original address do not move automatically. Export an encrypted backup there, restore on the dedicated address, and keep the original until the restored records match. Read the [dedicated release record](docs/dedicated-release.json) and [live acceptance workflow](.github/workflows/dedicated-origin.yml) for current evidence.
 
 ## Current capabilities
 
@@ -24,7 +26,7 @@ The bottom navigation is **Today · My Plan · Meals · Progress · Profile**. T
 
 ## Install and update
 
-Open the [public Stride & Summit app](https://damiensandoval77-lang.github.io/Stride-Summit/) while online. **Profile → App & offline access** provides installation guidance and offline readiness. Let the app finish initializing and wait for its offline files to be reported as verified before relying on it without a connection.
+Open the [public Stride & Summit app](https://stride-summit-verified.modernferret3.chatgpt.site/) while online. **Profile → App & offline access** provides installation guidance and offline readiness. Let the app finish initializing and wait for its offline files to be reported as verified before relying on it without a connection.
 
 - **iPhone:** In Safari, choose **Share → Add to Home Screen**, enable **Open as Web App** if shown, then choose **Add**.
 - **Android:** Use the browser's **Install** or **Install app** action when offered; the exact menu label depends on the browser.
@@ -37,6 +39,10 @@ Use the release evidence below to confirm which revision is verified live; repos
 
 Automated test success does not close physical-device, professional-review or commercial-policy gates. The acceptance register uses evidence and statuses instead of estimated maturity percentages.
 
+- [Launch execution packet and reviewer contacts](docs/LAUNCH_EXECUTION_PACKET_2026-12-14.md)
+- [Downloadable review handoff](docs/review-packets/README.md)
+- [Genuine hosted-account acceptance](docs/HOSTED_ACCOUNT_ACCEPTANCE_2026-12-14.md)
+- [Bounded capacity baseline and remaining load requirements](docs/CAPACITY_ACCEPTANCE.md)
 - [Whole-app detail and stress audit](docs/WHOLE_APP_AUDIT_2026-12-14.md)
 - [Release gates and evidence register](docs/RELEASE_GATES.md)
 - [Physical-phone and transfer test script](docs/BETA_TEST.md)

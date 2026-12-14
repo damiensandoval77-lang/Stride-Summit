@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "prepared_at": "2026-12-13",
+  "prepared_at": "2026-12-14",
   "scope": "Free adult educational preview; subscription payments postponed",
   "historical_automated_baselines": [
     {
@@ -47,26 +47,30 @@
       "key": "physical_iphone",
       "title": "Physical iPhone acceptance",
       "prepared_script": "PHYSICAL_PHONE_ACCEPTANCE.md",
-      "required_evidence": "Actual iPhone/OS/browser and P01–P23 results plus PF01–PF05 for expanded meals, favorites, pins and exact-day fuel guidance",
+      "required_evidence": "Actual iPhone/OS/browser and P01\u2013P23 results plus PF01\u2013PF05 for expanded meals, favorites, pins and exact-day fuel guidance",
       "status": "not_run",
       "tested_commit": null,
       "date": null,
       "operator_or_reviewer": null,
       "evidence_reference": null,
-      "finding_ids": []
+      "finding_ids": [],
+      "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
+      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
     },
     {
       "id": "D02",
       "key": "physical_android",
       "title": "Physical Android acceptance",
       "prepared_script": "PHYSICAL_PHONE_ACCEPTANCE.md",
-      "required_evidence": "Actual Android/Chrome and P01–P23 results plus PF01–PF05 for expanded meals, favorites, pins and exact-day fuel guidance",
+      "required_evidence": "Actual Android/Chrome and P01\u2013P23 results plus PF01\u2013PF05 for expanded meals, favorites, pins and exact-day fuel guidance",
       "status": "not_run",
       "tested_commit": null,
       "date": null,
       "operator_or_reviewer": null,
       "evidence_reference": null,
-      "finding_ids": []
+      "finding_ids": [],
+      "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
+      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
     },
     {
       "id": "D03",
@@ -79,20 +83,26 @@
       "date": null,
       "operator_or_reviewer": null,
       "evidence_reference": null,
-      "finding_ids": []
+      "finding_ids": [],
+      "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
+      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
     },
     {
       "id": "A01",
       "key": "hosted_identity",
       "title": "Hosted identity and account lifecycle",
       "prepared_script": "PRIVACY_OPERATIONS.md",
-      "required_evidence": "A01–A11 with actual server-side signup policy, approved SMTP/redirect settings and two legitimate controlled inboxes; client publicSignup:false is insufficient",
-      "status": "not_run",
+      "required_evidence": "A01\u2013A11 with actual server-side signup policy, approved SMTP/redirect settings and two legitimate controlled inboxes; client publicSignup:false is insufficient",
+      "status": "blocked",
       "tested_commit": null,
       "date": null,
       "operator_or_reviewer": null,
       "evidence_reference": null,
-      "finding_ids": []
+      "finding_ids": [
+        "AUTH-SIGNUP-POLICY-OPEN"
+      ],
+      "prerequisite_evidence": "audit-evidence/2026-12-14/hosted-identity-prerequisites.json",
+      "remaining_evidence": "Fresh authenticated dashboard sign-in, actual server signup restriction, approved mail sender/redirects, two controlled inboxes and real A01\u2013A11 lifecycle evidence."
     },
     {
       "id": "S01",
@@ -107,19 +117,41 @@
       "evidence_reference": null,
       "finding_ids": [],
       "prepared_hosting": {
-        "url": "https://stride-summit-verified.modernferret3.chatgpt.site",
-        "audience": "owner_private",
+        "schema_version": 1,
         "project_id": "appgprj_6b1f01c905c48191814eadbc6bac9a3a",
-        "version": 1,
-        "source_commit": "8afb3c0715a93991f9fe78f0330eaf5f322bba6c",
-        "canonical_application_commit": "df03541b18b81d555fb83d1414f00dd99148f194",
-        "deployment_id": "appgdep_6b1f023ac96481919cc39a7fbc1e6981",
+        "url": "https://stride-summit-verified.modernferret3.chatgpt.site/",
+        "audience": "public",
+        "application_commit": "40d856b4fbfde6e815c98e16b4845e51cb57de39",
+        "site_source_commit": "650051a5d639858172953631d94fe4bb75bb7f10",
+        "saved_version_id": "appgprj_6b1f01c905c48191814eadbc6bac9a3a~appgver_8b04f3e15b4c8191acb7192f85b550b6",
+        "deployment_id": "appgdep_6b1fbe2f33208191a78bfe5fd5dba087",
         "deployment_status": "succeeded",
-        "published_at": "2026-12-13T20:38:24.888445+00:00",
-        "staged_static_file_digests_verified": 41,
-        "offline_shell": "314a7ad1341ce180",
-        "evidence_scope": "Native publication success and staged file identity only; new-origin browser, account and offline acceptance has not run. Existing GitHub production and older Sites prototype preserved.",
-        "sign_in_gate_observed": true,
+        "published_at": "2026-12-14T10:00:20.766862+00:00",
+        "audience_updated_at": "2026-12-14T09:48:10.037064+00:00",
+        "staged_file_digests_verified": 48,
+        "offline_shell": "c8dba1dc51f2b9d9",
+        "source_acceptance_run": "https://github.com/damiensandoval77-lang/Stride-Summit/actions/runs/49249847070",
+        "evidence_rule": "Native publication and staged digests do not replace new-origin browser/offline/account acceptance. Read dedicated-origin workflow artifacts for the observed results. Physical devices and independent approvals remain separate.",
+        "update_rule": "Stage an already verified canonical release with scripts/stage_dedicated_release.py, rebuild with scripts/build_dedicated_worker.py --self-test, publish through the existing Sites source workflow, update this record and require dedicated-origin checks. Scheduled identity checks fail if checked-out application source diverges.",
+        "site_version": 4,
+        "hosting_headers": "Cache-Control: public, max-age=0, must-revalidate, no-transform; X-Content-Type-Options: nosniff; Referrer-Policy: strict-origin-when-cross-origin",
+        "initial_hosting_failure": {
+          "deployment_id": "appgdep_6b1fbb4ec5f0819187b87313284de792",
+          "finding": "Cloudflare HTML injection changed published bytes and would invalidate the verified offline shell.",
+          "evidence": "audit-evidence/2026-12-14/dedicated-origin-initial-failure.json",
+          "correction": "Sites static mode ignored _headers. Supported standalone Worker responses preserve exact bytes: all48 live file digests passed, headers were observed, and fresh live browser offline readiness was verified on December14."
+        },
+        "hosting_format": "Standalone Worker embedding the exact verified static assets",
+        "worker_sha256": "597ea7f79eae61a71c1a1022796d61e40d2c7b38c2979462a13234b5db7460c8",
+        "worker_route_checks": 874,
+        "live_observation": {
+          "application_commit": "40d856b4fbfde6e815c98e16b4845e51cb57de39",
+          "file_digests": 48,
+          "homepage_bytes": 1754,
+          "homepage_sha256": "41411be33153224513eabf5f80a4fb8df521f54386d65717c1b162a52b1b8cee",
+          "browser_offline_readiness": "Offline files are saved and verified in this browser.",
+          "browser_scope": "Fresh cloud Chromium browser, not a physical phone. Full dedicated-origin workflow remains authoritative for broader regression and transfer results."
+        },
         "account_endpoint_preparation": {
           "function": "stride-delete-account",
           "version": 2,
@@ -131,9 +163,24 @@
           "synthetic_handler_checks_passed": 44,
           "hosted_preflight_and_negative_checks_passed": 7,
           "real_account_deletion_tested": false
-        }
+        },
+        "evidence_scope": "Public native publication, exact live file identity, response headers and observed browser offline readiness. See dedicated-origin workflow artifacts for full browser and encrypted migration acceptance."
       },
-      "remaining_evidence": "Approved auth redirects and origin-specific account behavior; new-origin live headers, caching and offline/update acceptance; exact encrypted migration and post-restoration training."
+      "remaining_evidence": "Full origin-specific acceptance evidence must pass; approved hosted-account redirects and real account behavior remain blocked on dashboard access/mail setup."
+    },
+    {
+      "id": "S02",
+      "key": "hosted_capacity",
+      "title": "High-traffic hosted capacity",
+      "prepared_script": "CAPACITY_ACCEPTANCE.md",
+      "required_evidence": "Approved demand and workload, real authenticated synthetic accounts, representative encrypted snapshots, staging traffic profile, client latency/errors and provider headroom; a bounded anonymous baseline is insufficient.",
+      "status": "blocked",
+      "tested_commit": null,
+      "date": null,
+      "operator_or_reviewer": null,
+      "evidence_reference": null,
+      "finding_ids": [],
+      "remaining_evidence": "Two legitimate controlled accounts, an approved staging capacity target and backend measurements. Public fixed-budget probe records a separate baseline only."
     },
     {
       "id": "R01",
@@ -146,7 +193,9 @@
       "date": null,
       "operator_or_reviewer": null,
       "evidence_reference": null,
-      "finding_ids": []
+      "finding_ids": [],
+      "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
+      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
     },
     {
       "id": "R02",
@@ -159,7 +208,9 @@
       "date": null,
       "operator_or_reviewer": null,
       "evidence_reference": null,
-      "finding_ids": []
+      "finding_ids": [],
+      "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
+      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
     },
     {
       "id": "R03",
@@ -172,7 +223,9 @@
       "date": null,
       "operator_or_reviewer": null,
       "evidence_reference": null,
-      "finding_ids": []
+      "finding_ids": [],
+      "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
+      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
     },
     {
       "id": "U01",
@@ -185,7 +238,9 @@
       "date": null,
       "operator_or_reviewer": null,
       "evidence_reference": null,
-      "finding_ids": []
+      "finding_ids": [],
+      "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
+      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
     },
     {
       "id": "L01",
@@ -198,7 +253,9 @@
       "date": null,
       "operator_or_reviewer": null,
       "evidence_reference": null,
-      "finding_ids": []
+      "finding_ids": [],
+      "execution_packet": "LAUNCH_EXECUTION_PACKET_2026-12-14.md",
+      "review_bundle": "review-packets/stride-summit-review-40d856b4.zip"
     }
   ],
   "postponed": [
@@ -228,7 +285,10 @@
       "audit-regressions.json",
       "storage-stress.json",
       "volume-stress.json",
-      "offline-backup-production.json"
+      "offline-backup-production.json",
+      "training-edges.json",
+      "progress-edges.json",
+      "meal-detail-edges.json"
     ],
     "acceptance_rules": [
       "Match the manifest commit to the workflow head SHA and expected/verified commit in reports.",
@@ -239,15 +299,28 @@
     ]
   },
   "auth_prerequisite_observation": {
-    "observed_on": "2026-12-13",
+    "observed_on": "2026-12-14",
     "source": "Hosted /auth/v1/settings, inspected during audit",
     "disable_signup": false,
     "mailer_autoconfirm": false,
     "client_publicSignup": false,
     "meaning": "The client flag hides public registration in the app; it does not disable signup at the Auth service. Email autoconfirm is disabled, but delivered verification/recovery is untested.",
     "earlier_user_count": 0,
-    "user_count_limit": "Earlier point-in-time inspection only; zero users does not prove signup is disabled.",
+    "user_count_limit": "Read-only aggregate inspection on December 14: 0 users, 0 confirmed users, 0 snapshots and 0 sessions; this does not prove signup is disabled.",
     "required_action": "Obtain authenticated dashboard access, configure and verify actual server signup policy for the intended invite-only pilot, preserve email confirmation, configure approved mail/redirects and complete legitimate-account acceptance.",
-    "dashboard_access_prerequisite": "Owner completes Continue with ChatGPT sign-in; no administrative change is claimed before authenticated access."
+    "dashboard_access_prerequisite": "Fresh Continue with ChatGPT dashboard attempt reached the OpenAI sign-in page in this browser. Owner sign-in remains required; no administrative change is claimed."
+  },
+  "dedicated_origin_evidence": {
+    "release_record": "dedicated-release.json",
+    "workflow": "../.github/workflows/dedicated-origin.yml",
+    "artifact": "dedicated-origin-evidence",
+    "reports": [
+      "dedicated-release-identity.json",
+      "live-browser.json",
+      "offline-backup-production.json",
+      "origin-transfer.json"
+    ],
+    "physical_devices": false,
+    "rule": "All reports must pass for the recorded application commit. These checks do not close the account, real-device or human-review requirements."
   }
 }

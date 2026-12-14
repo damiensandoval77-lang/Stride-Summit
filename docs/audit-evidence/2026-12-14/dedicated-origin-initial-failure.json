@@ -1,0 +1,17 @@
+{
+  "site": "https://stride-summit-verified.modernferret3.chatgpt.site/",
+  "expected_commit": "40d856b4fbfde6e815c98e16b4845e51cb57de39",
+  "status": "failed",
+  "attempts": [
+    {
+      "attempt": 1,
+      "error": "Published bytes do not match release manifest: index.html"
+    },
+    {
+      "attempt": 2,
+      "error": "Published bytes do not match release manifest: index.html"
+    }
+  ],
+  "observed_commit": "40d856b4fbfde6e815c98e16b4845e51cb57de39",
+  "checked_at": "2026-12-14T09:49:39.656438+00:00"
+}

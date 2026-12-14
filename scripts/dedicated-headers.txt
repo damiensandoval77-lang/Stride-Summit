@@ -1,0 +1,6 @@
+# Preserve exact application bytes for integrity-checked offline installation.
+# Keep mutable filenames revalidated so PWA updates can be discovered.
+/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

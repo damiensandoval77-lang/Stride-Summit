@@ -27,7 +27,8 @@ Later changes require their own passing production record. Log assertion totals 
 | D02 | Physical Android | Same script on Android/Chrome with TalkBack. | Open — actual device run needed |
 | D03 | Physical encrypted transfer | Both directions; wrong passphrase, tamper/cancel preservation, exact restore and offline post-restore save. | Open — actual device pair needed |
 | A01 | Hosted identity and account lifecycle | [A01–A11](PRIVACY_OPERATIONS.md), actual server-side signup policy, approved mail/redirects, two legitimate accounts, delivered verification/recovery, isolation, conflicts, expiry/revocation, snapshot and account deletion. | Open — actual configured provider/account evidence needed |
-| S01 | Dedicated app origin | Separate owner-private HTTPS host published; auth redirects, static caching, headers and encrypted data migration still require acceptance on that origin. | Blocked — hosting prepared; new-origin acceptance remains open |
+| S01 | Dedicated app origin | Public distinct HTTPS host; exact file identity, headers and browser offline readiness observed. Dedicated live workflow verifies broader behavior and encrypted migration. | Partially verified — hosted-account redirect/lifecycle evidence remains blocked |
+| S02 | High-traffic hosted capacity | Fixed-budget public-host baseline and guarded load harness; genuine authenticated workload and provider headroom require staging accounts and demand targets. | Open — a bounded anonymous baseline cannot close this gate |
 | R01 | Exercise professional | All 18 movement rows plus strength/running rules; verified credential, findings, correction retest and scoped signed disposition. | Open — qualified reviewer needed |
 | R02 | Registered dietitian | All 56 recipe/snack rows (44 meals and 12 snacks), portions, adequate fueling, exclusions, micronutrient scope, grocery yields and food safety; corrected-version sign-off. | Open — RD/RDN review needed |
 | R03 | Climbing instructor | Climbing prescriptions, timers, beginner scope, environments, grades and in-person safety boundary; corrected-version sign-off. | Open — qualified climbing reviewer needed |
@@ -37,19 +38,23 @@ Later changes require their own passing production record. Log assertion totals 
 
 Machine-readable manual status is in [acceptance.json](acceptance.json). Blank data-entry sheets are in [physical-device-results.csv](physical-device-results.csv). Supporting packets are complete as preparation; their empty sign-off fields remain empty until real evidence exists.
 
-### Dedicated hosting prepared
+### Dedicated public hosting
 
-The separate owner-private static Site at [stride-summit-verified.modernferret3.chatgpt.site](https://stride-summit-verified.modernferret3.chatgpt.site) published successfully on December 13, 2026 at 3:38:24 PM EST (20:38:24 UTC). Site version 1 uses source commit `8afb3c0715a93991f9fe78f0330eaf5f322bba6c`; deployment `appgdep_6b1f023ac96481919cc39a7fbc1e6981` reported success. All 41 staged static files matched the manifest for canonical application commit `df03541b18b81d555fb83d1414f00dd99148f194`, with offline shell `314a7ad1341ce180`.
+The separate [Stride & Summit application address](https://stride-summit-verified.modernferret3.chatgpt.site/) is now public under the owner's requested shareable-preview scope. [The deployment record](dedicated-release.json) identifies the exact application commit, Site source, saved version and successful deployment.
 
-The private hostname visibly presents its sign-in gate. The account-deletion endpoint was deployed as version 2 with only the original GitHub origin and this exact new origin allowed. Its 44 synthetic handler checks and 7 hosted preflight/negative checks passed; the hosted checks did not delete or access a real account.
+The initial static publication failed the live byte-identity check because the host injected a script into HTML. Static `_headers` did not correct the delivered response. Those failures are retained under `audit-evidence/2026-12-14/`. The corrected standalone Worker returns the verified application bytes with explicit `no-transform`, revalidation, content-type and content-safety headers. All 48 live file digests passed, and a fresh cloud browser showed running version `40d856b4` with its offline files saved and verified.
 
-This records hosting, staged file identity, the access gate and scoped endpoint checks only. Application browser, account, offline/update and encrypted migration acceptance on the new origin has not run. Approved auth redirects and origin-specific account behavior remain prerequisites. The existing public GitHub URL and the separate older Sites prototype with its database and uploads were preserved. S01 is not passed.
+The dedicated-origin workflow repeats live browser checks, offline backup/restoration and bidirectional migration between the original and new origins. It runs on publication-record changes and every six hours. Its artifacts, not this narrative, establish the broader pass/failure outcome. A cached or stale deployment cannot pass the exact source comparison. These browser contexts are emulated devices.
+
+Existing records remain on the original origin. The migration test uses synthetic records, compares exact restoration, resumes training offline and checks that the original remains unchanged. Real users should retain their original backup/state until comparison succeeds. The old public app and earlier prototype remain available.
+
+S01 remains blocked on the approved hosted-account redirect and actual account behavior requirements. A distinct app hostname has been provided without purchasing a domain; a separately owned branded domain would need a selected available name and an agreed registration cost.
 
 ## Hosted signup prerequisite observed during this audit
 
 The hosted `/auth/v1/settings` response reported `disable_signup:false` and `mailer_autoconfirm:false`. The app's `publicSignup:false` is a client UI gate; it does **not** disable direct signup at the Auth service. The earlier zero-user count was only a point-in-time observation and does not prove an invite-only policy. Email autoconfirm is disabled, but real verification/recovery delivery remains untested.
 
-Before calling the pilot invite-only, obtain authenticated Supabase dashboard access, configure and verify the actual server signup policy, preserve confirmation, and complete approved SMTP/redirect and real-account checks. Dashboard access currently awaits the owner's **Continue with ChatGPT** sign-in. No dashboard configuration change or delivered-email acceptance is claimed while access is unavailable.
+Before calling the pilot invite-only, obtain authenticated Supabase dashboard access, configure and verify the actual server signup policy, preserve confirmation, and complete approved SMTP/redirect and real-account checks. A fresh December 14 dashboard attempt reached the OpenAI sign-in page; dashboard access still requires the owner's **Continue with ChatGPT** sign-in. No dashboard configuration change or delivered-email acceptance is claimed while access is unavailable.
 
 ## Order of operations
 
@@ -66,7 +71,7 @@ Some work can proceed concurrently, such as reviewer scheduling and synthetic de
 
 - Actual iPhone/Android availability and observed test results, or authorization for a selected real-device testing service with any cost agreed first.
 - Two legitimate controlled test inboxes, approved mail sender/provider and account-setting access; authorization before sending invitations or recovery messages.
-- Authorization before changing the prepared private Site's audience, changing a public address or buying a domain.
+- The user has authorized the dedicated public application address. A separately purchased domain still needs the selected name and registration budget.
 - Reviewer selection, scope, budget and permission before contacting/hiring anyone.
 - Beta participant list and approval of invitation/consent details before outreach.
 - Legal operator, monitored contact, target markets, provider/retention choices and independent legal reviewer.
