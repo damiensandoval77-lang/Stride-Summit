@@ -180,7 +180,9 @@ def marathon_guided_variety(page, check):
               and page.locator('#log [name="minutes"]').input_value() == str(target["minutes"])
               and target["effort"] <= 4 and not target.get("intervals"))
         summary = page.get_by_text("Session blocks", exact=True)
-        reveal(summary).click()
+        # This summary is already visible. reveal(summary) would open its own
+        # details first, so clicking again would immediately close the phases.
+        summary.click()
         block_rows = summary.locator("..").locator("ol li")
         check("The " + target["role"] + " workout exposes its actual timed phases",
               block_rows.first.is_visible() and block_rows.count() > 2
