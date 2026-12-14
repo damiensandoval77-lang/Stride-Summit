@@ -6,6 +6,7 @@ import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 import {webcrypto,createHash} from 'node:crypto';
+import {createIndexedDBFixture} from './indexeddb_fixture.mjs';
 
 const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const nutrition=readFileSync(new URL('../nutrition-data.js',import.meta.url),'utf8');
@@ -37,7 +38,7 @@ function harness(fetcher=()=>{throw Error('Unexpected synthetic request');},opti
  const schedule=(callback,delay)=>{const id=++timerId;timers.set(id,{callback,delay});return id;};
  const location={href:'https://app.example.invalid/Stride-Summit/'};
  const context={
-  console,URL,URLSearchParams,TextEncoder,TextDecoder,AbortController,Response,Request,Blob,btoa,atob,crypto:options.crypto||webcrypto,
+  console,URL,URLSearchParams,TextEncoder,TextDecoder,AbortController,Response,Request,Blob,btoa,atob,crypto:options.crypto||webcrypto,indexedDB:createIndexedDBFixture(),
   fetch:async(raw,request)=>{const call={url:new URL(raw),...request};calls.push(call);return fetcher(call);},
   setTimeout:schedule,clearTimeout:id=>timers.delete(id),setInterval:schedule,clearInterval:id=>timers.delete(id),
   document:{getElementById:id=>id==='toast'?toast:null,addEventListener:()=>{},querySelector:()=>null},
@@ -247,7 +248,7 @@ await test('failed final restore write preserves local state and unfinished draf
 let sourceCommit=process.env.STRIDE_SOURCE_COMMIT||process.env.GITHUB_SHA||null,sourceAppModified=null;
 if(!sourceCommit){try{sourceCommit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}catch{}}
 try{execFileSync('git',['diff','--quiet','HEAD','--','app.js'],{cwd:root,stdio:'ignore'});sourceAppModified=false;}catch(error){if(error.status===1)sourceAppModified=true;}
-const report={source_commit:sourceCommit,source_app_sha256:createHash('sha256').update(app).digest('hex'),source_app_modified:sourceAppModified,completed_at:new Date().toISOString(),passed,failed,total:passed+failed,snapshot_overlap_combinations:overlapChecks,concurrent_refresh_requests:refreshRequestCount,reordered_recovery_callbacks:callbackCount,synthetic_services:true,hosted_account_acceptance:false,results};
+const report={source_commit:sourceCommit,source_app_sha256:createHash('sha256').update(app).digest('hex'),source_app_modified:sourceAppModified,completed_at:new Date().toISOString(),passed,failed,total:passed+failed,snapshot_overlap_combinations:overlapChecks,concurrent_refresh_requests:refreshRequestCount,reordered_recovery_callbacks:callbackCount,synthetic_services:true,indexeddb_fixture:'Asynchronous API fixture; native storage concurrency is tested separately',hosted_account_acceptance:false,results};
 const reportPath=resolve(process.env.CLOUD_STRESS_REPORT_PATH||resolve(root,'audit-results/cloud-stress.json'));
 mkdirSync(dirname(reportPath),{recursive:true});writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');
 console.log(`${passed}/${passed+failed} cloud stress scenarios passed (synthetic services; no hosted account acceptance).`);

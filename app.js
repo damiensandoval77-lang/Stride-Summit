@@ -31,6 +31,62 @@ function restoreMutation(snapshot){
  render();
  for(const form of snapshot.forms){const el=$(form.id);if(!el?.elements)continue;for(const old of form.values){const field=el.elements[old.index];if(old.value!==null&&field?.name===old.name&&field.type===old.type)field.value=old.value}}
 }
+// A renderer's localStorage view can lag another window even after a Web Lock
+// is granted. This separate committed snapshot is authoritative for freshness;
+// it also retains the previous acknowledged values if an unfinished save fails.
+const LOCAL_COMMIT_DB='stride-summit-local-commits-v1';
+function localValues(values=storageBaseline){return storageKeys.map(key=>values.get(key)??null)}
+function validLocalCommit(record){return record?.schema===1&&typeof record.revision==='string'&&Array.isArray(record.values)&&record.values.length===storageKeys.length&&record.values.every(value=>value===null||typeof value==='string')}
+function openLocalCommits(){
+ return new Promise((resolve,reject)=>{
+  if(!globalThis.indexedDB){reject(Error('Shared save protection is unavailable'));return}
+  let request,finished=false;
+  const timer=setTimeout(()=>finish(Error('Shared save protection timed out')),5000);
+  function finish(error,db){if(finished){db?.close();return}finished=true;clearTimeout(timer);if(error)reject(error);else resolve(db)}
+  try{
+   request=indexedDB.open(LOCAL_COMMIT_DB,1);
+   request.onupgradeneeded=()=>{if(finished){request.transaction.abort();return}if(!request.result.objectStoreNames.contains('commits'))request.result.createObjectStore('commits')};
+   request.onsuccess=()=>{request.result.onversionchange=()=>request.result.close();finish(null,request.result)};
+   request.onerror=()=>finish(Error('Shared save protection is unavailable'));
+   request.onblocked=()=>finish(Error('Shared save protection is busy'));
+  }catch(error){finish(error)}
+ });
+}
+async function localCommitRecord(next,expectedRevision){
+ const db=await openLocalCommits();
+ try{return await new Promise((resolve,reject)=>{
+  let transaction,record,failure,finished=false;
+  const timer=setTimeout(()=>{
+   failure=Error('Shared save protection timed out');
+   // Keep the lock until the database reports its terminal outcome. If the
+   // commit already finished, abort can throw while oncomplete is still queued.
+   if(transaction){try{transaction.abort()}catch(_){}}else finish(failure);
+  },5000);
+  function finish(error){if(finished)return;finished=true;clearTimeout(timer);if(error)reject(error);else resolve(next||record)}
+  try{
+   transaction=db.transaction('commits',next?'readwrite':'readonly');
+   transaction.oncomplete=()=>finish();
+   transaction.onabort=()=>finish(failure||Error('Shared save protection could not be committed'));
+   transaction.onerror=()=>{failure=Error('Shared save protection could not be committed')};
+   const store=transaction.objectStore('commits'),request=store.get('snapshot');
+   request.onsuccess=()=>{
+    try{
+     record=request.result;
+     if(record!==undefined&&!validLocalCommit(record))throw Error('Saved-data protection needs recovery');
+     if(!next)return;
+     if(record?.revision!==expectedRevision){storageConflict=true;throw Error('Another saved-data commit replaced this version')}
+     store.put(next,'snapshot');
+    }catch(error){failure=error;try{transaction.abort()}catch(_){}}
+   };
+  }catch(error){failure=error;if(transaction){try{transaction.abort()}catch(_){}}else finish(error)}
+ })}finally{db.close()}
+}
+async function verifiedLocalCommit(){
+ let record=await localCommitRecord();
+ if(record===undefined)record=await localCommitRecord({schema:1,revision:uid(),values:localValues()},undefined);
+ const values=localValues();if(record.values.some((value,index)=>value!==values[index])){storageConflict=true;return null}
+ return record;
+}
 async function withLocalMutation(action,expectedBaseline=localSnapshotToken()){
  const locks=globalThis.navigator?.locks;
  if(typeof locks?.request!=='function'){notify('Safe saving is unavailable in this browser. Open the app in an updated browser; you can still export existing data.');return false}
@@ -39,27 +95,34 @@ async function withLocalMutation(action,expectedBaseline=localSnapshotToken()){
   clearTimeout(timeout);
   if(expectedBaseline!==localMutationVersion){notify('Your data changed while this action was waiting. Review it and try again.');return false}
   if(!storageFresh()){if(storageConflict)return conflictNotice();notify('Storage is unavailable. Your saved data has not been changed.');return false}
+  const committed=await verifiedLocalCommit();if(!committed)return conflictNotice();
   const snapshot=mutationSnapshot(),transaction={before:new Map(storageBaseline),writes:new Map(),failed:null,render:false,message:null},written=[];
-  localTransaction=transaction;
+  localTransaction=transaction;let result;
   try{
-   const result=await action();
+   result=await action();
    if(transaction.render&&tab==='Train'&&section==='guided'&&guided){const p=s.plans.find(x=>x.id===guided.id);if(p?.sport==='Strength'&&p.currentWeek===guided.week&&!doneSlots(p).has(guided.slot))prepareDraft(p,sessionPrescription(p,guided.week,guided.slot))}
    if(transaction.failed)throw transaction.failed;
    if(!storageFresh())throw Error('Storage changed during this action');
    // Persist the main record before clearing a draft or timer. A failed main
    // write therefore cannot erase unfinished work. Other windows use this lock.
    for(const key of storageKeys){if(!transaction.writes.has(key))continue;const value=transaction.writes.get(key);if(value===(transaction.before.get(key)??null))continue;if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);written.push(key)}
-   storageBaseline=new Map(transaction.before);for(const [key,value] of transaction.writes)storageBaseline.set(key,value);
+   const nextBaseline=new Map(transaction.before);for(const [key,value] of transaction.writes)nextBaseline.set(key,value);
+   if(written.length)await localCommitRecord({schema:1,revision:uid(),values:localValues(nextBaseline)},committed.revision);
+   storageBaseline=nextBaseline;
    if(written.length)localMutationVersion++;
-   localTransaction=null;if(transaction.render)render();
-   if(transaction.focusStep)focusWorkoutStep();else if(transaction.focusInput)document.querySelector('#guided-set input')?.focus();else if(transaction.focusHeading)document.querySelector('#app h1')?.focus({preventScroll:true});
-   if(transaction.message)notify(transaction.message);return result;
   }catch(error){
    for(const key of written.reverse()){try{const value=transaction.before.get(key)??null;if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(_){storageConflict=true}}
    storageBaseline=new Map(transaction.before);localTransaction=null;restoreMutation(snapshot);
    if(storageConflict)return conflictNotice();
    notify('Could not save this change. Your previous data and entered values are kept. Free some storage, then try again.');return false;
   }finally{localTransaction=null}
+  // Presentation must not roll back a committed save if a view itself fails.
+  try{
+   if(transaction.render)render();
+   if(transaction.focusStep)focusWorkoutStep();else if(transaction.focusInput)document.querySelector('#guided-set input')?.focus();else if(transaction.focusHeading)document.querySelector('#app h1')?.focus({preventScroll:true});
+   if(transaction.message)notify(transaction.message);
+  }catch(error){console.error('Saved view could not refresh',error?.name);notify('Your change was saved. Reopen the app to refresh the screen.')}
+  return result;
  })}catch(error){notify(error?.name==='AbortError'?'Another window is saving. Wait a moment, then try again.':'Safe saving is unavailable. Your data has not been changed.');return false}
  finally{clearTimeout(timeout)}
 }

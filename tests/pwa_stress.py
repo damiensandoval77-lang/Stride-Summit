@@ -7,7 +7,9 @@ request routing, forced activation, or browser-storage reset is used.
 """
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib.metadata import version as package_version
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 from ui_helpers import reveal, wait_local_writes
@@ -75,6 +77,7 @@ ORIGIN=f'http://127.0.0.1:{server.server_port}'
 URL=ORIGIN+'/stress/'
 report={'status':'failed','source_commit':os.environ.get('GITHUB_SHA') or release['commit'],
         'physical_devices':False,'synthetic_data_only':True,
+        'context_kind':'persistent isolated profile','playwright_version':package_version('playwright'),
         'network_fixture':'real HTTP server; no request interception',
         'health_order_fixture':'one authentic MessageChannel response is delayed, never fabricated',
         'checks':[],'browsers':[]}
@@ -131,9 +134,9 @@ def digest(page,name,path):
 
 
 try:
-    with sync_playwright() as p:
+    with sync_playwright() as p,TemporaryDirectory(prefix='stride-pwa-stress-') as temporary:
         for engine,device in [('chromium','Pixel 7'),('webkit','iPhone 13')]:
-            browser=getattr(p,engine).launch();context=None;page=None;errors=[]
+            context=None;page=None;errors=[]
             label=device+' '+engine;start_count=len(report['checks'])
             result={'browser':label,'status':'failed'};report['browsers'].append(result)
             def opened():
@@ -144,7 +147,11 @@ try:
                 server.release='old';server.modes={};server.requests=[];server.responses=[]
                 result['stage']='interrupted-cold-install'
                 gate=hold(assets[0],cut=True)
-                context=browser.new_context(**p.devices[device])
+                # Exercise ordinary retained browser storage. WebKit's ephemeral
+                # context intentionally does not persist CacheStorage on reload:
+                # https://github.com/microsoft/playwright/issues/41618
+                # Each engine still starts with its own empty, disposable profile.
+                context=getattr(p,engine).launch_persistent_context(str(Path(temporary)/engine),**p.devices[device])
                 context.add_init_script("window.pwaInstallFailures=[];navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='STRIDE_INSTALL_FAILURE')window.pwaInstallFailures.push(event.data)});")
                 page=opened()
                 page.goto(URL,wait_until='domcontentloaded');profile(page)
@@ -330,13 +337,15 @@ try:
                         result['cached_files']=page.evaluate("""async paths=>{
                             const reports=[];
                             for(const name of (await caches.keys()).filter(name=>name.startsWith('stride-shell-'))){
-                                const entries=[];let next=0;
-                                async function read(){while(next<paths.length){const path=paths[next++],response=await caches.match(new URL(path,location.href).href,{cacheName:name});
-                                    if(!response){entries.push({path,missing:true});continue;}
+                                const cache=await caches.open(name),keys=await cache.keys(),entries=[];let next=0;
+                                async function read(){while(next<paths.length){const path=paths[next++],url=new URL(path,location.href).href;
+                                    const named=await caches.match(url,{cacheName:name}),direct=await cache.match(url),response=named||direct;
+                                    const lookup={path,named_match:!!named,direct_match:!!direct};
+                                    if(!response){entries.push({...lookup,missing:true});continue;}
                                     const bytes=await response.arrayBuffer(),hash=await crypto.subtle.digest('SHA-256',bytes);
-                                    entries.push({path,status:response.status,bytes:bytes.byteLength,sha256:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')});
+                                    entries.push({...lookup,status:response.status,bytes:bytes.byteLength,sha256:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')});
                                 }}
-                                await Promise.all(Array.from({length:4},read));reports.push({cache:name,entries});
+                                await Promise.all(Array.from({length:4},read));reports.push({cache:name,key_count:keys.length,key_paths:keys.map(request=>new URL(request.url).pathname),entries});
                             }
                             return reports;
                         }""",list(original))
@@ -347,7 +356,6 @@ try:
             finally:
                 release_gates()
                 if context:context.close()
-                browser.close()
         report['status']='passed'
 finally:
     release_gates();server.shutdown();server.server_close()

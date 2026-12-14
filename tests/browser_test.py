@@ -99,7 +99,7 @@ with sync_playwright() as p:
         for name in ('Today','Train','Fuel','Progress','Profile'):
             act('tab',name);check(f'{name} fits {width}px',page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
     page.set_viewport_size({'width':393,'height':852})
-    page.evaluate('localStorage.clear()');page.reload();act('tab','Profile');act('demo');act('tab','Today');page.screenshot(path=str(ROOT/'today.png'),full_page=False);act('tab','Train');page.screenshot(path=str(ROOT/'train.png'),full_page=False);act('tab','Progress');page.screenshot(path=str(ROOT/'progress.png'),full_page=False)
+    act('tab','Profile');act('reset');page.reload();act('tab','Profile');act('demo');act('tab','Today');page.screenshot(path=str(ROOT/'today.png'),full_page=False);act('tab','Train');page.screenshot(path=str(ROOT/'train.png'),full_page=False);act('tab','Progress');page.screenshot(path=str(ROOT/'progress.png'),full_page=False)
     act('tab','Profile');act('reset');check('Reset clears data',len(state()['logs'])==0 and not state()['demo'])
     act('tab','Train');act('start','Strength');submit('plan');check('Generated strength plan',len(state()['plans'])==1)
     act('planOverview');reveal(page.locator('.week-grid'));check('Seven-day train/rest schedule',page.locator('.week-grid .day').count()==7)

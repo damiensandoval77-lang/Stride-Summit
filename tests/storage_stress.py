@@ -31,6 +31,7 @@ MAIN = "stride-summit-v1"
 DRAFT = "stride-summit-draft-v2"
 TIMER = "stride-endurance-timer-v1"
 KEYS = [MAIN, DRAFT, TIMER]
+GUARD_DB = "stride-summit-local-commits-v1"
 FEEDBACK = r"another.*(?:window|tab)|changed|reload|could not|cannot|unavailable|try again|storage.*full"
 
 # The hook preserves synchronous Storage semantics: it blocks immediately
@@ -38,7 +39,28 @@ FEEDBACK = r"another.*(?:window|tab)|changed|reload|could not|cannot|unavailable
 # entirely locally, after the other windows have dispatched their own actions.
 PROBE = r"""(() => {
   const tracked = new Set(['stride-summit-v1','stride-summit-draft-v2','stride-endurance-timer-v1']);
-  const state = window.__storageStress = {writes:[],notices:[],submits:{},actions:{},faults:{},injected:0,gate:null};
+  const state = window.__storageStress = {writes:[],notices:[],submits:{},actions:{},faults:{},injected:0,gate:null,
+    staleReads:null,staleReadCalls:0,abortGuardPut:0,guardAborts:[]};
+  const nativeGet = Storage.prototype.getItem;
+  state.readNative = key => nativeGet.call(localStorage, key);
+  Storage.prototype.getItem = function(key) {
+    if (this === localStorage && state.staleReads && Object.hasOwn(state.staleReads, String(key))) {
+      state.staleReadCalls++;
+      return state.staleReads[String(key)];
+    }
+    return nativeGet.call(this, key);
+  };
+  const nativePut = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function(...args) {
+    const request = nativePut.apply(this, args);
+    if (this.transaction.db.name === 'stride-summit-local-commits-v1'
+        && this.name === 'commits' && args[1] === 'snapshot' && state.abortGuardPut > 0) {
+      state.abortGuardPut--;
+      state.guardAborts.push({key:args[1],nativeWritesBeforeAbort:state.writes.slice()});
+      this.transaction.abort();
+    }
+    return request;
+  };
   for (const method of ['setItem','removeItem']) {
     const native = Storage.prototype[method];
     Storage.prototype[method] = function(key, ...args) {
@@ -157,6 +179,37 @@ async def snapshot(page):
     return await page.evaluate("keys => Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)]))", KEYS)
 
 
+async def native_snapshot(page):
+    return await page.evaluate("keys => Object.fromEntries(keys.map(key=>[key,__storageStress.readNative(key)]))", KEYS)
+
+
+async def read_guard(page):
+    """Read a committed real IndexedDB record; never create or seed the guard."""
+    return await page.evaluate("""name => new Promise((resolve,reject) => {
+      const request = indexedDB.open(name, 1);
+      request.onupgradeneeded = () => {
+        request.transaction.abort();
+        reject(Error('The app has not initialized its canonical commit database'));
+      };
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        let transaction;
+        try { transaction = db.transaction('commits', 'readonly'); }
+        catch (error) { db.close(); reject(error); return; }
+        let value;
+        const get = transaction.objectStore('commits').get('snapshot');
+        get.onsuccess = () => { value = get.result || null; };
+        transaction.oncomplete = () => { db.close(); resolve(value); };
+        transaction.onabort = () => { db.close(); reject(transaction.error || Error('Guard read aborted')); };
+      };
+    })""", GUARD_DB)
+
+
+async def wait_acknowledged(page):
+    await page.wait_for_function("__storageStress.notices.includes('Session saved')", polling=100)
+
+
 async def state(page):
     return json.loads((await snapshot(page))[MAIN])
 
@@ -264,8 +317,10 @@ class Harness:
                   mutation_version:localMutationVersion,
                   transaction_active:localTransaction !== null,
                   guided,
+                  live_logs:s.logs,
+                  durable_logs:JSON.parse(__storageStress.readNative('stride-summit-v1') || 'null')?.logs || null,
                   live_timer:enduranceTimer,
-                  durable_timer:JSON.parse(localStorage.getItem('stride-endurance-timer-v1') || 'null')
+                  durable_timer:JSON.parse(__storageStress.readNative('stride-endurance-timer-v1') || 'null')
                 })"""), timeout=2))
             except Exception as error:
                 windows.append({"diagnostic_error":type(error).__name__+": "+(str(error) or repr(error))})
@@ -405,6 +460,85 @@ async def timer_resume_reset_race(h):
     h.check("Timer resume and reset cannot write concurrently", all(not trace for trace in traces))
     h.check("The accepted resume retains the timer identity and elapsed time",
             after is not None and after["id"] == before["id"] and after["elapsed"] == before["elapsed"] and after["started"] is not None)
+
+
+async def stale_storage_reader(h):
+    first = await h.page(); await seed(first)
+    contender = await h.page()
+    await manual_run(first, "Authoritative winning workout")
+    await manual_run(contender, "Previously stale workout retry")
+    before = await snapshot(contender)
+    # Model the observed WebKit failure deterministically: this renderer keeps
+    # returning its old localStorage values, including during storage events.
+    # IndexedDB and the browser's Web Lock manager remain completely genuine.
+    await contender.evaluate("old=>{__storageStress.staleReads=old;__storageStress.staleReadCalls=0}", before)
+    await submit(first, "log"); await wait_acknowledged(first)
+    committed = await native_snapshot(first)
+    guard = await read_guard(first)
+    h.check("The winning save commits a real canonical IndexedDB snapshot",
+            guard is not None and guard["schema"] == 1 and isinstance(guard["revision"], str)
+            and bool(guard["revision"]) and guard["values"] == [committed[key] for key in KEYS])
+    looks_fresh = await contender.evaluate("storageFresh()")
+    old_reads = await snapshot(contender)
+    h.record["stale_reader_fixture"] = {"ordinary_freshness_passed":looks_fresh,
+                                       "old_snapshot_still_observed":old_reads == before,
+                                       "read_calls":await contender.evaluate("__storageStress.staleReadCalls")}
+    h.check("The stale renderer still passes the old localStorage-only freshness check",
+            looks_fresh and old_reads == before and old_reads != committed
+            and h.record["stale_reader_fixture"]["read_calls"] >= len(KEYS))
+    await contender.evaluate("()=>{__storageStress.writes=[];__storageStress.notices=[]}")
+    await submit(contender, "log"); await wait_feedback(contender, polling=100)
+    h.check("The canonical guard rejects stale reads before a native write or acknowledgment",
+            not await contender.evaluate("__storageStress.writes")
+            and not await contender.evaluate("__storageStress.notices.includes('Session saved')")
+            and await feedback(contender))
+    h.check("Rejecting the stale renderer preserves the exact accepted state and guard",
+            await native_snapshot(first) == committed and await read_guard(first) == guard)
+    await contender.reload(wait_until="domcontentloaded")
+    await manual_run(contender, "Previously stale workout retry")
+    await submit(contender, "log"); await wait_acknowledged(contender)
+    final = await native_snapshot(contender)
+    logs = json.loads(final[MAIN])["logs"]
+    final_guard = await read_guard(contender)
+    h.check("Reload and retry preserve both acknowledged workouts exactly once",
+            len(logs) == 3 and sum(log["id"] == "stress-baseline" for log in logs) == 1
+            and sum(log["notes"] == "Authoritative winning workout" for log in logs) == 1
+            and sum(log["notes"] == "Previously stale workout retry" for log in logs) == 1
+            and final_guard["revision"] != guard["revision"]
+            and final_guard["values"] == [final[key] for key in KEYS])
+
+
+async def canonical_commit_abort(h):
+    page = await h.page(); await seed(page)
+    # Initialize through an acknowledged app save so the injected abort targets
+    # the final commit, rather than lazy database creation or baseline seeding.
+    await manual_run(page, "Canonical baseline save")
+    await submit(page, "log"); await wait_acknowledged(page)
+    entered = await manual_run(page, "Retry after canonical transaction abort")
+    before = await native_snapshot(page)
+    guard_before = await read_guard(page)
+    await page.evaluate("()=>{__storageStress.writes=[];__storageStress.notices=[];__storageStress.guardAborts=[];__storageStress.abortGuardPut=1}")
+    await submit(page, "log"); await wait_feedback(page, polling=100)
+    aborts = await page.evaluate("__storageStress.guardAborts")
+    h.record["canonical_commit_aborts"] = aborts
+    h.check("The real canonical transaction abort occurs after a native main-record write",
+            len(aborts) == 1 and {"method":"setItem","key":MAIN} in aborts[0]["nativeWritesBeforeAbort"])
+    h.check("An aborted canonical commit restores all local keys and the prior committed guard",
+            await native_snapshot(page) == before and await read_guard(page) == guard_before)
+    h.check("Canonical commit failure restores live records and exact entered form values",
+            await page.evaluate("s") == json.loads(before[MAIN]) and await values(page, "log", entered) == entered)
+    h.check("An aborted canonical commit reports failure without acknowledging a save",
+            not await page.evaluate("__storageStress.notices.includes('Session saved')") and await feedback(page))
+    await submit(page, "log"); await wait_acknowledged(page)
+    final = await native_snapshot(page)
+    logs = json.loads(final[MAIN])["logs"]
+    guard_after = await read_guard(page)
+    h.check("Retry after a canonical abort commits one copy and advances the durable revision",
+            len(logs) == 3 and sum(log["notes"] == entered["notes"] for log in logs) == 1
+            and sum(log["notes"] == "Canonical baseline save" for log in logs) == 1
+            and sum(log["id"] == "stress-baseline" for log in logs) == 1
+            and guard_after["revision"] != guard_before["revision"]
+            and guard_after["values"] == [final[key] for key in KEYS])
 
 
 async def fault(page, key, method="setItem"):
@@ -551,6 +685,7 @@ async def rapid_workout_actions(h):
 
 
 CASES = [simultaneous_logs, simultaneous_sets, timer_resume_reset_race,
+         stale_storage_reader, canonical_commit_abort,
          main_quota_retry, draft_quota_retry, timer_quota_retry,
          reset_failure_rollback, reset_cleanup_failure_rollback,
          interrupted_restore, rapid_workout_actions]

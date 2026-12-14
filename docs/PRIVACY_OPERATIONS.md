@@ -27,6 +27,7 @@
 | Optional photos | Compressed JPEG data inside local record | Local photo journal | User deletion/local clear; any exported copy remains separate |
 | Active strength draft | `stride-summit-draft-v2` | Resume confirmed sets | Local only; excluded from completed-data exports |
 | Endurance timer | `stride-endurance-timer-v1` | Pause/resume guided session | Local only; excluded from completed-data exports |
+| Last acknowledged local snapshot and opaque revision | IndexedDB `stride-summit-local-commits-v1`, `commits` store | Prevent a window with stale localStorage from overwriting a newer save; preserve the previous acknowledged values during a failed save | Replaced on each successful local mutation, including reset; not separately encrypted; browser site-data clearing also removes it |
 | Downloaded plain or encrypted backup | User-selected Files/Downloads location and transfer channel | User-controlled export/restore | App cannot delete an already downloaded or independently shared file |
 | Email and account authentication material | Dedicated Supabase Auth service on explicit account action | Authentication, invite/recovery and account administration | Provider-managed; verify account deletion, retention and backup rules |
 | Access/refresh session tokens | App memory during authenticated session | Authorized API calls | No persistent app token storage; verify sign-out/expiry/revocation behavior on the tested release |
