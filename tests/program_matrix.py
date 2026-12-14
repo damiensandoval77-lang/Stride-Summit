@@ -217,6 +217,8 @@ with sync_playwright() as p:
       return {training:n,nutrition:meals,exerciseGuides:assets,optionCases,semanticChecks:semantic.length,semantic,examples,source_commit:window.STRIDE_APP_VERSION||null}
     }""")
     print('Program invariants PASS:',{key:value for key,value in result.items() if key not in ('semantic','examples')},flush=True)
+    meal_result=page.evaluate((root/'tests'/'meal_matrix.js').read_text())
+    print('Independent meal quality PASS:',{key:value for key,value in meal_result.items() if key not in ('checks','examples')},flush=True)
     loaded=page.evaluate("""async()=>{const paths=[...new Set(Object.values(demoPhotos).flat())];await Promise.all(paths.map(src=>new Promise((ok,fail)=>{let i=new Image();i.onload=()=>i.naturalWidth>0?ok():fail(Error(src));i.onerror=()=>fail(Error(src));i.src=src})));return paths.length}""")
     assert loaded==32,loaded
     page.locator('[data-action=tab][data-value=Profile]').click()
@@ -226,5 +228,6 @@ with sync_playwright() as p:
     report={**result,'status':'passed','physical_devices':False,'visual_assets':loaded}
     (root/'audit-results').mkdir(exist_ok=True)
     (root/'audit-results'/'program-matrix.json').write_text(json.dumps(report,indent=2)+'\n')
+    (root/'audit-results'/'meal-matrix.json').write_text(json.dumps(meal_result,indent=2)+'\n')
     print(f'All {loaded} visual assets decode; privacy and payment disclosures present PASS',flush=True)
     browser.close()

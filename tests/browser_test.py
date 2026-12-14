@@ -167,7 +167,7 @@ with sync_playwright() as p:
     fill('distance',2);submit('log');check('Timer cleared after session saved',page.evaluate("localStorage.getItem('stride-endurance-timer-v1')") is None)
     act('tab','Profile');page.locator('[name=diet]').select_option('Vegan');fill('exclude','soy');submit('profile');act('tab','Fuel');act('generateMenu')
     check('Soy exclusion avoids tofu, soy milk, tempeh, edamame',all(r not in ['tofu','peanut-oats','tempeh','tofu-scramble','edamame-rice'] for d in state()['mealPlan'] for r in d['recipes']))
-    open_panel(page,'extra-fuel');check('Vegan snack excludes dairy and soy',page.get_by_text('Edamame and fruit',exact=True).count()==0 and page.get_by_text('Apple and plain Greek yogurt',exact=True).count()==0)
+    open_panel(page,'extra-fuel');blocked_snacks=page.evaluate("snackIdeas.filter(x=>['snack-edamame-fruit','snack-apple-yogurt','snack-cottage-berries'].includes(x.id)).map(x=>x.name)");check('Vegan snack excludes dairy and soy',len(blocked_snacks)==3 and all(page.get_by_text(name,exact=True).count()==0 for name in blocked_snacks))
     act('weeklyShopping');size=len(state()['shopping']);act('weeklyShopping');check('Shopping list regenerates without duplication',len(state()['shopping'])==size)
     act('autoPortions');check('Automatic portions selectable','portionOverride' not in state()['profile']);check('Final flow has no JS errors',not errors)
     check('Manifest present',page.locator('link[rel=manifest]').count()==1)

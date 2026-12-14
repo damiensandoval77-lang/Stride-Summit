@@ -334,9 +334,159 @@ def backup_calendar_dates(page, check):
               outcome["accepted"] == (outcome["date"] == "2024-02-29"))
 
 
+def meal_rotation_and_goal(page, check):
+    act(page, "tab", "Fuel")
+    act(page, "generateMenu")
+    first = saved_state(page)
+    check("A generated meal week has seven different daily menus and 21 visible recipe cards",
+          len({tuple(day["recipes"]) for day in first["mealPlan"]}) == 7
+          and page.locator(".plan-meal").count() == 21
+          and first["profile"]["menuGoal"] == "Balanced")
+    act(page, "tab", "Today")
+    act(page, "tab", "Fuel")
+    page.reload(wait_until="domcontentloaded")
+    act(page, "tab", "Fuel")
+    check("Meal navigation and reload preserve the exact saved menu and rotation",
+          saved_state(page) == first)
+    original = first["mealPlan"][0]["recipes"][0]
+    act(page, "swapMenu", "1:0")
+    chosen = page.locator('[data-action="chooseSwap"]').first.get_attribute("data-value")
+    act(page, "chooseSwap", chosen)
+    custom = saved_state(page)
+    check("A visible recipe swap saves only the chosen meal",
+          custom["mealPlan"][0]["recipes"][0] != original
+          and custom["mealPlan"][0]["recipes"][1:] == first["mealPlan"][0]["recipes"][1:]
+          and custom["mealPlan"][1:] == first["mealPlan"][1:])
+    act(page, "mealGoal", "Higher protein")
+    notice = page.locator("#menu-preference-notice")
+    check("Changing fuel preference preserves custom meals and explains regeneration is needed",
+          saved_state(page)["mealPlan"] == custom["mealPlan"] and notice.is_visible()
+          and "Balanced" in notice.inner_text() and "Higher protein" in notice.inner_text())
+    page.reload(wait_until="domcontentloaded")
+    act(page, "tab", "Fuel")
+    check("The pending fuel preference and exact custom menu survive reload",
+          saved_state(page)["mealPlan"] == custom["mealPlan"]
+          and saved_state(page)["profile"]["fuelGoal"] == "Higher protein"
+          and page.locator("#menu-preference-notice").is_visible())
+    act(page, "generateMenu")
+    generated = saved_state(page)
+    check("Explicit regeneration applies the selected goal and clears its pending notice",
+          generated["profile"]["menuGoal"] == "Higher protein"
+          and generated["profile"]["menuRevision"] == first["profile"]["menuRevision"] + 1
+          and generated["mealPlan"] != custom["mealPlan"]
+          and page.locator("#menu-preference-notice").count() == 0)
+    act(page, "generateMenu")
+    regenerated = saved_state(page)
+    check("Regenerate really offers another weekly menu without fabricating meal consumption",
+          regenerated["mealPlan"] != generated["mealPlan"]
+          and len({tuple(day["recipes"]) for day in regenerated["mealPlan"]}) == 7
+          and regenerated["meals"] == [] and regenerated["logs"] == [])
+    act(page, "mealGoal", "More endurance fuel")
+    check("The endurance preference also preserves the current menu until requested",
+          saved_state(page)["mealPlan"] == regenerated["mealPlan"]
+          and "More endurance fuel" in page.locator("#menu-preference-notice").inner_text())
+    act(page, "generateMenu")
+    check("Explicit endurance regeneration records the chosen preference",
+          saved_state(page)["profile"]["menuGoal"] == "More endurance fuel"
+          and page.locator("#menu-preference-notice").count() == 0)
+
+
+def meal_grocery_changes(page, check):
+    act(page, "tab", "Fuel")
+    act(page, "generateMenu")
+    act(page, "weeklyShopping")
+    data = saved_state(page)
+    bread = next(row for row in data["shopping"] if " · Wholegrain bread — " in row["name"])
+    signature = data["profile"]["shoppingSignature"]
+    for row in data["shopping"]:
+        if row["id"] != bread["id"]:
+            act(page, "deleteShopping", row["id"])
+    act(page, "toggleShopping", bread["id"])
+    warning = page.get_by_text("Your shopping list may no longer match the current menu or portions.", exact=False)
+    check("Deleting already-owned groceries and marking the remaining row keeps the list current",
+          len(saved_state(page)["shopping"]) == 1 and saved_state(page)["shopping"][0]["done"]
+          and saved_state(page)["profile"]["shoppingSignature"] == signature and warning.count() == 0)
+    day = next(day for day in data["mealPlan"] if day["recipes"][0] == "oats")["day"]
+    act(page, "swapMenu", f"{day}:0")
+    act(page, "chooseSwap", f"{day}:0:yogurt")
+    check("A recipe change flags a trimmed grocery list even when its sole retained row still matches",
+          saved_state(page)["shopping"][0]["name"] == bread["name"]
+          and warning.is_visible() and page.locator("#shopping-panel").get_attribute("open") is not None)
+    act(page, "weeklyShopping")
+    check("Refreshing groceries replaces stale requirements and records the new source",
+          len(saved_state(page)["shopping"]) > 1 and warning.count() == 0
+          and saved_state(page)["profile"]["shoppingSignature"] != signature)
+    fill_form(page, "servings", {"servings": 2})
+    submit(page, "servings")
+    check("Changing recipe servings updates the meal amount and warns that groceries need refresh",
+          saved_state(page)["profile"]["portionOverride"] == 2 and warning.is_visible()
+          and page.get_by_text("Recipe amount for this meal: 2 serving(s)", exact=False).count() == 21)
+    for invalid in (0, 9):
+        before = saved_state(page)
+        fill_form(page, "servings", {"servings": invalid})
+        submit(page, "servings")
+        check("Invalid visible recipe servings cannot change saved data: " + str(invalid),
+              saved_state(page) == before
+              and not page.locator('#servings [name="servings"]').evaluate("element => element.checkValidity()"))
+    fill_form(page, "servings", {"servings": 2})
+    act(page, "twoNightPrep", "1")
+    check("Two-night prep explains four total recipe servings while preserving two per night",
+          saved_state(page)["mealPlan"][0]["recipes"][2] == saved_state(page)["mealPlan"][1]["recipes"][2]
+          and reveal(page.get_by_text("Make 4 recipe servings total: 2 for each night", exact=False).first).is_visible()
+          and "double them for the batch" in page.get_by_text("Make 4 recipe servings total", exact=False).first.inner_text())
+    act(page, "weeklyShopping")
+    check("Refreshing after two-night prep includes the resulting menu without a stale warning",
+          warning.count() == 0 and saved_state(page)["profile"]["shoppingSignature"])
+
+
+def meal_legacy_restore_and_exclusions(page, check):
+    act(page, "tab", "Fuel")
+    act(page, "generateMenu")
+    act(page, "weeklyShopping")
+    legacy = saved_state(page)
+    for key in ("menuRevision", "menuGoal", "shoppingSignature"):
+        legacy["profile"].pop(key, None)
+    act(page, "tab", "Profile")
+    page.locator("#toast").wait_for(state="hidden", timeout=6000)
+    reveal(page.locator('#restore input[type="file"]')).set_input_files({
+        "name": "synthetic-legacy-meals.json", "mimeType": "application/json",
+        "buffer": json.dumps(legacy).encode()})
+    submit(page, "restore")
+    page.get_by_text("Backup restored", exact=True).wait_for()
+    check("A legacy menu and grocery backup restores without changing its saved records",
+          saved_state(page) == legacy)
+    act(page, "tab", "Fuel")
+    check("Legacy meals stay visible with honest regeneration and grocery-refresh notices",
+          page.locator(".plan-meal").count() == 21
+          and page.locator("#menu-preference-notice").is_visible()
+          and page.get_by_text("Your shopping list may no longer match the current menu or portions.", exact=False).is_visible())
+    act(page, "tab", "Profile")
+    fill_form(page, "profile", {"diet": "Vegan", "exclude": "dairy"})
+    submit(page, "profile")
+    check("Changing diet or exclusions clears the old menu and shopping requirements",
+          saved_state(page)["mealPlan"] == [] and saved_state(page)["shopping"] == [])
+    act(page, "tab", "Fuel")
+    act(page, "generateMenu")
+    menu_ids = {recipe for day in saved_state(page)["mealPlan"] for recipe in day["recipes"]}
+    check("The dairy-free vegan week retains soy-milk oats while excluding dairy recipes",
+          "peanut-oats" in menu_ids and not menu_ids.intersection({"oats", "yogurt", "cottage-toast"}))
+    act(page, "tab", "Profile")
+    fill_form(page, "profile", {"diet": "Any", "exclude": "blueberries; chickpeas"})
+    submit(page, "profile")
+    act(page, "tab", "Fuel")
+    act(page, "generateMenu")
+    open_panel(page, "extra-fuel")
+    menu_ids = {recipe for day in saved_state(page)["mealPlan"] for recipe in day["recipes"]}
+    blocked_snacks = page.evaluate("snackIdeas.filter(snack => ['snack-cottage-berries','snack-hummus-carrot'].includes(snack.id)).map(snack => snack.name)")
+    check("Plural and compound ingredient exclusions apply to the menu and optional snacks",
+          not menu_ids.intersection({"oats", "yogurt", "chickpea", "chickpea-breakfast", "chicken-wrap"})
+          and len(blocked_snacks) == 2
+          and all(page.get_by_text(name, exact=True).count() == 0 for name in blocked_snacks))
+
+
 CASES = [calendar_order, calendar_prescribed_duration, marathon_guided_variety, running_input_preservation, strength_input_preservation,
          strength_delete_protection, timer_mutation_protection, set_keyboard_focus,
-         backup_calendar_dates]
+         backup_calendar_dates, meal_rotation_and_goal, meal_grocery_changes, meal_legacy_restore_and_exclusions]
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -376,7 +526,13 @@ def main():
 
                         def dismiss_dialog(dialog, target=case_report):
                             target["dialogs"].append(dialog.message)
-                            dialog.dismiss()
+                            meal_confirmation = case.__name__.startswith("meal_") and dialog.message.startswith((
+                                "Replace this weekly menu?", "Replace your shopping list with the current weekly menu?",
+                                "Remove this item?", "Use this dinner tomorrow too?", "Replace all local data with this backup?"))
+                            if meal_confirmation:
+                                dialog.accept()
+                            else:
+                                dialog.dismiss()
 
                         page.on("dialog", dismiss_dialog)
 
