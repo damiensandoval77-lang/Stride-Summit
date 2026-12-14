@@ -14,7 +14,7 @@ import os
 import threading
 
 from playwright.sync_api import sync_playwright
-from ui_helpers import open_panel, reveal
+from ui_helpers import open_panel, reveal, wait_local_writes
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,11 +41,13 @@ def act(page, action, value=None):
     if value is not None:
         selector += f'[data-value="{value}"]'
     reveal(page.locator(selector).first).click()
+    wait_local_writes(page)
 
 
 def submit(page, form_id):
     selector = f'#{form_id} button[type="submit"], #{form_id} button:not([type]):not([data-action])'
     reveal(page.locator(selector).last).click()
+    wait_local_writes(page)
 
 
 def fill_form(page, form_id, values):

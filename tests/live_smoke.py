@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from html import unescape
 from urllib.request import Request, urlopen
 from playwright.sync_api import sync_playwright
-from ui_helpers import reveal, open_panel, quote_snapshot
+from ui_helpers import reveal, open_panel, quote_snapshot, wait_local_writes
 URL=os.environ.get('SITE_URL','https://damiensandoval77-lang.github.io/Stride-Summit/').rstrip('/')+'/'
 REPORT_DIR=Path(__file__).resolve().parents[1]/'audit-results'
 # Availability remains observable when a separate release-identity gate fails.
@@ -55,10 +55,12 @@ def run_checks():
                 selector=f'[data-action="{action}"]'
                 if value is not None:selector+=f'[data-value="{value}"]'
                 reveal(page.locator(selector).first).click()
+                wait_local_writes(page)
             def state():
                 return page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1"))')
             def submit(form):
                 reveal(page.locator(f'#{form} button:not([type]):not([data-action]), #{form} button[type=submit]').last).click()
+                wait_local_writes(page)
             def fill(name,value):
                 reveal(page.locator(f'[name="{name}"]').first).fill(str(value))
             response=page.goto(URL,wait_until='networkidle',timeout=45000)

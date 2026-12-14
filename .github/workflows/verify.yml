@@ -33,26 +33,41 @@ jobs:
         run: node tests/cloud_stress.mjs
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium webkit
+        id: browser_engines
       - run: python tests/browser_test.py
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
       - run: python tests/cloud_browser.py
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
       - name: Verify independent audit regressions
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
         run: python tests/audit_regressions.py
       - name: Stress simultaneous local writes and failed saves
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
         run: python tests/storage_stress.py
       - name: Stress large histories and encrypted backup boundaries
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
         run: python tests/volume_stress.py
       - run: python tests/offline_browser.py
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
       - name: Verify cached app upgrades without losing workouts
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
         run: python tests/service_worker_upgrade.py
       - name: Verify install guidance and offline readiness
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
         run: python tests/pwa_browser.py
       - name: Stress offline integrity and update recovery
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
         run: python tests/pwa_stress.py
       - run: python tests/beta_restore.py --local
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
       - run: python tests/program_matrix.py
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
       - run: python tests/hosted_api.py
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
       - run: npm install --prefix .audit --no-save --ignore-scripts axe-core@4.10.3
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
       - run: python tests/accessibility.py
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

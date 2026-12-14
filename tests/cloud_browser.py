@@ -1,6 +1,6 @@
 """Browser acceptance of cloud controls against a synthetic API. No email or hosted account is used."""
 from playwright.sync_api import sync_playwright
-from ui_helpers import reveal, open_panel
+from ui_helpers import reveal, open_panel, wait_local_writes
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlsplit, parse_qs
@@ -124,7 +124,8 @@ with sync_playwright() as p:
     def act(a,v=None):
         selector=f'[data-action="{a}"]'+(f'[data-value="{v}"]' if v is not None else '')
         reveal(page.locator(selector).first).click()
-    def submit(id):reveal(page.locator(f'#{id} button').last).click()
+        wait_local_writes(page)
+    def submit(id):reveal(page.locator(f'#{id} button').last).click();wait_local_writes(page)
     def toast(msg):page.get_by_text(msg,exact=True).wait_for(timeout=15000)
     def login():
         reveal(page.locator('#cloud-login [name=email]')).fill(email)

@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
-from ui_helpers import reveal
+from ui_helpers import reveal, wait_local_writes
 import hashlib, json, mimetypes, os, sys, threading
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -82,8 +82,9 @@ def passed(label):
 def act(page,action,value=None):
     selector=f'[data-action="{action}"]'+(f'[data-value="{value}"]' if value is not None else '')
     reveal(page.locator(selector).first).click()
+    wait_local_writes(page)
 
-def submit(page,form):reveal(page.locator(f'#{form} button[type=submit],#{form} button:not([type]):not([data-action])').last).click()
+def submit(page,form):reveal(page.locator(f'#{form} button[type=submit],#{form} button:not([type]):not([data-action])').last).click();wait_local_writes(page)
 
 def stored(page):return page.evaluate("Object.fromEntries(['stride-summit-v1','stride-summit-draft-v2','stride-endurance-timer-v1'].map(k=>[k,localStorage.getItem(k)]))")
 

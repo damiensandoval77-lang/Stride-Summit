@@ -3,7 +3,7 @@ Automated checks do not establish complete accessibility conformance."""
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
-from ui_helpers import reveal, open_panel
+from ui_helpers import reveal, open_panel, wait_local_writes
 import functools,threading
 ROOT=Path(__file__).resolve().parents[1]
 server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
@@ -26,10 +26,11 @@ with sync_playwright() as p:
         scanned.append(name)
     def act(a,v=None):
         reveal(page.locator(f'[data-action="{a}"]'+(f'[data-value="{v}"]' if v is not None else '')).first).click()
+        wait_local_writes(page)
     open_panel(page,'recovery-panel');audit('Today and expanded recovery check-in')
     act('tab','Train');assert page.locator('h1').evaluate('(e)=>document.activeElement===e');audit('My Plan overview')
     act('start','Strength');audit('Plan builder')
-    page.locator('#plan button').last.click();audit('Training plan')
+    page.locator('#plan button').last.click();wait_local_writes(page);audit('Training plan')
     act('guided');audit('Guided workout')
     act('tab','Fuel');act('generateMenu')
     for panel_id in ['nutrition-guidance','food-preferences','extra-fuel','shopping-panel']:open_panel(page,panel_id)

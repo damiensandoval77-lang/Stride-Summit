@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from tempfile import TemporaryDirectory
 from datetime import datetime, timezone
 from release_identity import verify_public_release
-from ui_helpers import reveal
+from ui_helpers import reveal, wait_local_writes
 import base64, functools, json, os, sys, threading
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -31,9 +31,11 @@ def passed(label):
 
 def act(page,a,v=None):
     reveal(page.locator(f'[data-action="{a}"]'+(f'[data-value="{v}"]' if v is not None else '')).first).click()
+    wait_local_writes(page)
 
 def submit(page,id):
     reveal(page.locator(f'#{id} button[type=submit],#{id} button:not([type]):not([data-action])').last).click()
+    wait_local_writes(page)
 
 def state(page):return page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1"))')
 

@@ -1,5 +1,5 @@
 from playwright.sync_api import sync_playwright
-from ui_helpers import reveal, open_panel, quote_snapshot
+from ui_helpers import reveal, open_panel, quote_snapshot, wait_local_writes
 from pathlib import Path
 from urllib.parse import urlsplit
 import threading, http.server, functools, base64, json
@@ -20,8 +20,9 @@ with sync_playwright() as p:
     def act(a,v=None):
         q=f'[data-action="{a}"]'+(f'[data-value="{v}"]' if v is not None else '')
         reveal(page.locator(q).first).click()
+        if a != 'reloadLatest': wait_local_writes(page)
     def fill(n,v):reveal(page.locator(f'[name="{n}"]').first).fill(str(v))
-    def submit(id):reveal(page.locator(f'#{id} button[type="submit"], #{id} button:not([type]):not([data-action])').last).click()
+    def submit(id):reveal(page.locator(f'#{id} button[type="submit"], #{id} button:not([type]):not([data-action])').last).click();wait_local_writes(page)
     def state():return page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1"))')
     page.goto(url)
     check('Today loads',page.locator('h1').inner_text()=='Ready to move?')
@@ -156,13 +157,13 @@ with sync_playwright() as p:
         check(f'{excluded.capitalize()} exclusion removes known bread and toast from recipes, menus and swaps',len(state()['mealPlan'])==7 and bool(swap_ids) and not (forbidden & (menu_ids|eligible_ids|swap_ids)))
     act('tab','Profile');act('reset');act('tab','Train');act('onboard');act('onboardSport','Strength');fill('extraRunning',3);page.locator('[name=adult]').select_option('yes');submit('onboard');check('Combined onboarding creates two disciplines',len(state()['plans'])==2 and len(state()['mealPlan'])==7)
     check('Six coordinated sessions, one recovery day',page.evaluate('(()=>{const c=calendarEntries();return c.items.length===6&&new Set(c.items.map(x=>x.day)).size===6&&c.items.every(x=>x.day>=0)})()'))
-    act('tab','Train');open_panel(page,'weekly-calendar');check('My Plan shows the coordinated weekly calendar',page.locator('h1').inner_text()=='My Plan' and page.get_by_text('Your weekly calendar',exact=True).is_visible());moved_key=page.locator('[data-action=calendarMove]').first.get_attribute('data-value');act('calendarMove',moved_key);reveal(page.locator('[data-action=calendarPlace]').last).click();check('Moved session saved',len(state()['profile']['calendarMoves'])==6);page.reload();check('Calendar move survives reload',len(state()['profile']['calendarMoves'])==6)
+    act('tab','Train');open_panel(page,'weekly-calendar');check('My Plan shows the coordinated weekly calendar',page.locator('h1').inner_text()=='My Plan' and page.get_by_text('Your weekly calendar',exact=True).is_visible());moved_key=page.locator('[data-action=calendarMove]').first.get_attribute('data-value');act('calendarMove',moved_key);reveal(page.locator('[data-action=calendarPlace]').last).click();wait_local_writes(page);check('Moved session saved',len(state()['profile']['calendarMoves'])==6);page.reload();check('Calendar move survives reload',len(state()['profile']['calendarMoves'])==6)
     act('tab','Train');open_panel(page,'weekly-calendar')
     scheduled=page.evaluate('(key)=>{const item=calendarEntries().items.find(x=>x.key===key);return {id:item.p.id,week:item.p.currentWeek,slot:item.slot,sport:item.p.sport}}',moved_key)
     act('calendarStart',moved_key)
     check('Moved calendar session opens the precise prescribed workout',page.evaluate('guided')=={key:scheduled[key] for key in ['id','week','slot']} and page.locator('h1').inner_text()==scheduled['sport']+' workout' and page.locator('#guided-set' if scheduled['sport']=='Strength' else '#log').is_visible())
     act('tab','Progress');check('Weekly recap available',page.get_by_text('WEEKLY RECAP',exact=True).count()==1)
-    act('tab','Fuel');act('generateMenu');page.locator('details[open] [data-action=swapMenu]').first.click();act('swapMode','15 minutes');check('Quick swap filter applied',page.evaluate('(()=>{let [day,j]=swapKey.split(\":\").map(Number),r=recipes.find(x=>x.id===s.mealPlan.find(x=>x.day===day).recipes[j]);return practicalChoices(j,r).every(x=>convenience[x.id][0]<=15)})()'))
+    act('tab','Fuel');act('generateMenu');page.locator('details[open] [data-action=swapMenu]').first.click();wait_local_writes(page);act('swapMode','15 minutes');check('Quick swap filter applied',page.evaluate('(()=>{let [day,j]=swapKey.split(\":\").map(Number),r=recipes.find(x=>x.id===s.mealPlan.find(x=>x.day===day).recipes[j]);return practicalChoices(j,r).every(x=>convenience[x.id][0]<=15)})()'))
     act('swapMode','Pantry');fill('pantry','rice, beans');submit('pantry');check('Pantry sorting enabled',page.get_by_text('pantry matches',exact=False).count()>0)
     act('twoNightPrep');check('Two-night prep repeats dinner',state()['mealPlan'][0]['recipes'][2]==state()['mealPlan'][1]['recipes'][2]);act('weeklyShopping');check('Grocery reference quantities',all('recipe reference' in x['name'] and 'buy ' in x['name'] for x in state()['shopping']));check('Practical grocery quantities',any('package(s)' in x['name'] or 'can(s)' in x['name'] or 'whole' in x['name'] for x in state()['shopping']))
     open_panel(page,'nutrition-guidance');notice=page.locator('#app .hero > p.notice')
@@ -172,7 +173,7 @@ with sync_playwright() as p:
     act('weeklyShopping');check('Grocery refresh clears warning',page.get_by_text('Your shopping list may no longer match the current menu or portions.',exact=False).count()==0)
     act('tab','Profile');page.locator('#profile [name=diet]').select_option('Vegan');fill('exclude','soy');submit('profile');check('Changed dietary exclusions clear old menu and groceries',not state()['mealPlan'] and not state()['shopping'])
     check('New flows have no JS errors',not errors)
-    other=page.context.new_page();other.goto(url);other.locator('[data-action=tab][data-value=Profile]').click();other.locator('#profile [name=name]').fill('Second window');other.locator('#profile button').last.click()
+    other=page.context.new_page();other.goto(url);other.locator('[data-action=tab][data-value=Profile]').click();other.locator('#profile [name=name]').fill('Second window');other.locator('#profile button').last.click();wait_local_writes(other)
     page.get_by_text('Data updated in another window',exact=True).wait_for();check('Stale window detects other saved changes',page.locator('[data-action=reloadLatest]').count()==1)
     act('reloadLatest');page.wait_for_load_state('domcontentloaded');check('Reload retains other window change',state()['profile']['name']=='Second window');other.close()
     browser.close()
