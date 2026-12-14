@@ -144,7 +144,9 @@ try:
                 server.release='old';server.modes={};server.requests=[];server.responses=[]
                 result['stage']='interrupted-cold-install'
                 gate=hold(assets[0],cut=True)
-                context=browser.new_context(**p.devices[device]);page=opened()
+                context=browser.new_context(**p.devices[device])
+                context.add_init_script("window.pwaInstallFailures=[];navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.type==='STRIDE_INSTALL_FAILURE')window.pwaInstallFailures.push(event.data)});")
+                page=opened()
                 page.goto(URL,wait_until='domcontentloaded');profile(page)
                 assert gate['started'].wait(timeout=10),'Cold installer did not request its pinned asset'
                 capture_install(page)
@@ -322,8 +324,22 @@ try:
                                 status:document.querySelector('[data-pwa-status]')?.textContent,
                                 update_state:document.querySelector('[data-pwa-status]')?.dataset.pwaUpdateState,
                                 readiness:document.querySelector('[data-pwa-offline]')?.dataset.pwaReady,
+                                install_failures:window.pwaInstallFailures||[],
                                 registrations:registrations.map(r=>({scope:r.scope,active:state(r.active),waiting:state(r.waiting),installing:state(r.installing)}))};
                         }""")
+                        result['cached_files']=page.evaluate("""async paths=>{
+                            const reports=[];
+                            for(const name of (await caches.keys()).filter(name=>name.startsWith('stride-shell-'))){
+                                const entries=[];let next=0;
+                                async function read(){while(next<paths.length){const path=paths[next++],response=await caches.match(new URL(path,location.href).href,{cacheName:name});
+                                    if(!response){entries.push({path,missing:true});continue;}
+                                    const bytes=await response.arrayBuffer(),hash=await crypto.subtle.digest('SHA-256',bytes);
+                                    entries.push({path,status:response.status,bytes:bytes.byteLength,sha256:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')});
+                                }}
+                                await Promise.all(Array.from({length:4},read));reports.push({cache:name,entries});
+                            }
+                            return reports;
+                        }""",list(original))
                     except Exception as diagnostic_error:result['diagnostic_error']=str(diagnostic_error)
                     try:page.screenshot(path=str(OUT/f'pwa-stress-{engine}-failure.png'),full_page=True)
                     except Exception:pass

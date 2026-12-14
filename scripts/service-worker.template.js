@@ -5,7 +5,16 @@ const urls=FILES.map(p=>new URL(p,self.registration.scope).href);
 // A new offline shell must fetch current bytes, even while the browser's HTTP
 // cache still considers an older app.js or index.html fresh. Keep activation
 // waiting until all old app clients close; never replace a running workout.
-self.addEventListener('install',e=>e.waitUntil(repairShell(60000).then(result=>{if(!result.ready||result.error)throw Error('Pinned offline files could not be installed')})));
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ let result;
+ try{result=await repairShell(60000)}catch(error){result={ready:false,error:'installer-exception',exception:errorDetails(error)}}
+ if(!result.ready||result.error){
+  const diagnostic={...result,type:'STRIDE_INSTALL_FAILURE'};
+  console.warn('Stride offline installation failed: '+JSON.stringify(diagnostic));
+  for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true}).catch(()=>[]))if(client.url.startsWith(self.registration.scope))client.postMessage(diagnostic);
+  throw Error('Pinned offline files could not be installed');
+ }
+})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('stride-shell-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin)return;const home=new URL('index.html',self.registration.scope).href;if(r.mode==='navigate'&&(u.pathname===new URL(self.registration.scope).pathname||u.pathname===new URL(home).pathname)){e.respondWith(navigationResponse());return}const index=urls.indexOf(u.href);if(index>=0)e.respondWith(shellResponse(index))});
 // Bound each read by the release's exact size, then verify its bytes. Presence
@@ -38,6 +47,7 @@ button.onclick=async()=>{button.disabled=true;status.textContent='Checking for u
  return new Response(path==='index.html'?recovery:'This file is unavailable for this app version. Reconnect and reopen Stride & Summit.',{status:503,headers:{'Content-Type':path==='index.html'?'text/html; charset=utf-8':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
 }
 const shellReads=new Map();
+function errorDetails(error){return {name:String(error?.name||'Error').slice(0,40),message:String(error?.message||'').replace(/https?:\/\/\S+/g,'[URL]').slice(0,180)}}
 async function loadShell(index){
  const path=FILES[index],url=urls[index];
  try{const cached=await caches.match(url,{cacheName:CACHE});if(cached)return verifiedResponse(await pinnedBytes(cached,path),cached)}catch{ /* Try the pinned network bytes below. */ }
@@ -80,15 +90,15 @@ function navigationResponse(){
  return navigationRead.then(response=>response.clone());
 }
 async function inspectShell(){
- let exists=false,error;const invalid=[];
+ let exists=false,error;const invalid=[],cacheIssues=[];
  try{
   exists=(await caches.keys()).includes(CACHE);
   if(!exists)return {cache_exists:false,ready:false,invalid:FILES.map((_,i)=>i)};
   let next=0;
-  async function inspect(){while(next<urls.length){const i=next++;try{await pinnedBytes(await caches.match(urls[i],{cacheName:CACHE}),FILES[i])}catch{invalid.push(i)}}}
+  async function inspect(){while(next<urls.length){const i=next++;try{const response=await caches.match(urls[i],{cacheName:CACHE});if(!response)throw Error('missing-cache-entry');await pinnedBytes(response,FILES[i])}catch(failure){invalid.push(i);if(cacheIssues.length<8)cacheIssues.push({path:FILES[i],...errorDetails(failure)})}}}
   await Promise.all(Array.from({length:Math.min(4,urls.length)},inspect));
  }catch{error='cache-status-unavailable'}
- return {cache_exists:exists,ready:!error&&urls.length>0&&invalid.length===0,invalid,...(error?{error}:{})};
+ return {cache_exists:exists,ready:!error&&urls.length>0&&invalid.length===0,invalid,...(cacheIssues.length?{cache_issues:cacheIssues}:{}),...(error?{error}:{})};
 }
 let inspectionPromise=null;
 async function shellStatus(fresh=false){
@@ -104,7 +114,7 @@ async function shellStatus(fresh=false){
 let repairPromise=null;
 async function repairShell(timeout=20000){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
- let repaired=0,failed=0,mismatch=false;
+ let repaired=0,failed=0,mismatch=false;const failures=[];
  try{
   const inspection=await inspectShell();if(inspection.error)throw Error(inspection.error);
   const cache=await caches.open(CACHE),missing=inspection.invalid;
@@ -112,18 +122,20 @@ async function repairShell(timeout=20000){
   async function download(){
    while(next<missing.length&&!controller.signal.aborted){
     const i=missing[next++],path=FILES[i],url=urls[i];
-    try{
+    let phase='fetch';try{
      const response=await fetch(url,{cache:'no-store',redirect:'error',signal:controller.signal});
+     phase='verify';
      const bytes=await pinnedBytes(response,path);
+     phase='cache-put';
      await cache.put(url,verifiedResponse(bytes,response));repaired++;
-    }catch(error){failed++;if(error.message==='release-mismatch')mismatch=true}
+    }catch(error){failed++;if(error.message==='release-mismatch')mismatch=true;if(failures.length<8)failures.push({path,phase,...errorDetails(error)})}
    }
   }
   await Promise.all(Array.from({length:Math.min(4,missing.length)},download));
   failed+=missing.length-next;
- }catch{failed++}
+ }catch(error){failed++;failures.push({phase:'cache-inspection-or-open',...errorDetails(error)})}
  finally{clearTimeout(timer)}
- return {...await shellStatus(true),type:'STRIDE_SHELL_REPAIR',repaired,failed,...(mismatch?{error:'release-mismatch'}:failed?{error:'repair-incomplete'}:{})};
+ return {...await shellStatus(true),type:'STRIDE_SHELL_REPAIR',repaired,failed,...(failures.length?{failures}:{}),...(mismatch?{error:'release-mismatch'}:failed?{error:'repair-incomplete'}:{})};
 }
 self.addEventListener('message',e=>{
  const type=e.data?.type,port=e.ports?.[0];
