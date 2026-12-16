@@ -168,7 +168,8 @@ def marathon_guided_variety(page, check):
           and "does not establish race readiness" in card.inner_text())
     pending = pending_calendar(page)
     check("All three distinct beginner run sessions have spaced calendar dates",
-          len(pending) == 3 and [row["day"] for row in pending] == ["Mon", "Wed", "Fri"])
+          len(pending) == 3 and [row["day"] for row in pending] == ["Wed", "Fri", "Sun"]
+          and page.evaluate("weekDates()[0] === today()"))
     actual_blocks = []
     actual_minutes = []
     roles = []
@@ -625,17 +626,24 @@ def meal_training_day_context(page, check):
           and set(page.locator("[data-fuel-day]").evaluate_all(
               "nodes => nodes.map(node => Number(node.dataset.fuelDay))")) == set(range(1, 8)))
     expected_titles = {0: "Easy movement day", 1: "Quality run day", 2: "Longer run day"}
+    # Meal pins and recipes retain civil weekdays even when a training cycle begins midweek.
+    # Derive the independent expected meal key from the actual calendar date.
+    def meal_key(index):
+        return datetime.fromisoformat(calendar["dates"][index]).weekday() + 1
+    check("Training cycle begins on the chosen Wednesday, not Monday",
+          datetime.fromisoformat(calendar["dates"][0]).weekday() == 2
+          and calendar["dates"][0] == page.evaluate("today()"))
     for item in calendar["items"]:
-        panel = page.locator(f'[data-fuel-day="{item["day"] + 1}"]')
+        panel = page.locator(f'[data-fuel-day="{meal_key(item["day"])}"]')
         reveal(panel.locator("p").first)
         check("The meal day shows its actual scheduled run role: " + str(item["slot"]),
               panel.locator(":scope > summary").inner_text() == expected_titles[item["slot"]]
               and "Running:" in panel.inner_text()
-              and page.evaluate("day => trainingFuelForDay(day).date", item["day"] + 1)
+              and page.evaluate("day => trainingFuelForDay(day).date", meal_key(item["day"]))
               == calendar["dates"][item["day"]])
     occupied = {item["day"] for item in calendar["items"]}
     rest_day = next(day for day in range(7) if day not in occupied)
-    rest = page.locator(f'[data-fuel-day="{rest_day + 1}"]')
+    rest = page.locator(f'[data-fuel-day="{meal_key(rest_day)}"]')
     reveal(rest.locator("p").first)
     check("A genuine rest day's meal guidance does not borrow the next scheduled run",
           rest.locator(":scope > summary").inner_text() == "Recovery day"
@@ -645,7 +653,7 @@ def meal_training_day_context(page, check):
           page.locator('[data-fuel-day] a').count() > 0
           and all(url.startswith("https://") for url in page.locator('[data-fuel-day] a').evaluate_all(
               "links => links.map(link => link.href)"))
-          and all(page.locator(f'[data-fuel-day="{item["day"] + 1}"]').get_by_text(label, exact=True).count() == 1
+          and all(page.locator(f'[data-fuel-day="{meal_key(item["day"])}"]').get_by_text(label, exact=True).count() == 1
                   for item in calendar["items"] for label in ("Before", "During", "After")))
     before_menu = saved_state(page)["mealPlan"]
     moving = next(item for item in calendar["items"] if item["slot"] == 0)
@@ -654,8 +662,8 @@ def meal_training_day_context(page, check):
     act(page, "calendarMove", moving["key"])
     act(page, "calendarPlace", moving["key"] + "|" + str(rest_day))
     act(page, "tab", "Fuel")
-    old = page.locator(f'[data-fuel-day="{moving["day"] + 1}"]')
-    moved = page.locator(f'[data-fuel-day="{rest_day + 1}"]')
+    old = page.locator(f'[data-fuel-day="{meal_key(moving["day"])}"]')
+    moved = page.locator(f'[data-fuel-day="{meal_key(rest_day)}"]')
     reveal(old.locator("p").first)
     reveal(moved.locator("p").first)
     check("Moving a workout updates the correct two meal-day panels without replacing meals",
@@ -665,10 +673,10 @@ def meal_training_day_context(page, check):
     persisted = saved_state(page)
     page.reload(wait_until="domcontentloaded")
     act(page, "tab", "Fuel")
-    reveal(page.locator(f'[data-fuel-day="{rest_day + 1}"] p').first)
+    reveal(page.locator(f'[data-fuel-day="{meal_key(rest_day)}"] p').first)
     check("The saved calendar move and its exact meal-day guidance survive reload",
           saved_state(page) == persisted
-          and page.locator(f'[data-fuel-day="{rest_day + 1}"] > summary').inner_text() == "Easy movement day")
+          and page.locator(f'[data-fuel-day="{meal_key(rest_day)}"] > summary').inner_text() == "Easy movement day")
 
 
 def meal_keyboard_controls(page, check):
