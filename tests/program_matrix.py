@@ -162,6 +162,21 @@ with sync_playwright() as p:
         quality(c.dates.every((date,i)=>date===datePlus(anchor,i)),'Calendar dates remain consecutive, offset '+offset);
         quality(c.dates.every(date=>mealCalendarDate((new Date(date+'T12:00:00').getDay()+6)%7+1,c)===date),'Nutrition keeps actual weekday mapping, offset '+offset);
       }
+      s=initial();s.profile.trainingWeekStart=today();
+      s.profile.preferredRestDays=[(new Date(today()+'T12:00:00').getDay()+6)%7];
+      s.plans=[buildPlan({...profile('Strength','Build strength','Intermediate','Gym',5,45),startsOn:today()})];
+      let preferenceCalendar=calendarEntries();
+      quality(preferenceCalendar.items.every(x=>x.day!==0)&&preferenceCalendar.items.filter(x=>x.day>=0).length===5,'Explicit rest weekdays take priority over default first day');
+      s.profile.preferredRestDays=[0,1,2,3,4,5];
+      preferenceCalendar=calendarEntries();
+      quality(preferenceCalendar.items.filter(x=>x.day>=0).length===1&&preferenceCalendar.items.filter(x=>x.day<0).length===4,'Limited availability defers sessions instead of stacking them');
+      s=initial();s.profile.trainingWeekStart=datePlus(today(),-2);
+      const overduePlan=buildPlan({...profile('Strength','Build strength','Intermediate','Gym',3,45),startsOn:s.profile.trainingWeekStart});
+      s.plans=[overduePlan];
+      const beforeMove=calendarEntries(),proposal=missedWorkoutProposal(beforeMove);
+      quality(proposal.proposals.length===1&&proposal.proposals[0].from===beforeMove.dates[0]&&proposal.proposals[0].to>today(),'Missed session proposal finds a future free day without displacing scheduled work');
+      quality(beforeMove.items.every(x=>x.day===calendarEntries().items.find(y=>y.key===x.key).day)&&s.logs.length===0,'Preview never mutates the saved calendar or completion history');
+      quality(proposal.items.filter(x=>x.day>=0).length===new Set(proposal.items.filter(x=>x.day>=0).map(x=>x.day)).size,'Missed-workout preview never double books');
       s=initial();const future=datePlus(today(),3);s.profile.trainingWeekStart=future;
       s.plans=[buildPlan({...profile('Strength','Build strength','Intermediate','Gym',5,45),startsOn:future})];
       quality(weekDates()[0]===future&&nextSlot(s.plans[0])===undefined&&calendarEntries().items.every(x=>x.day>=0),'Future start reserves seven days without enabling a premature session');
