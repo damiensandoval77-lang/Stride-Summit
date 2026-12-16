@@ -97,7 +97,7 @@ def run_checks():
             act('guided')
             check('One exercise shown',page.locator('#current-exercise').inner_text()=='Goblet squat' and page.locator('#guided-set').count()==1)
             check('Technique diagrams available',page.locator('.pose-grid svg').count()==2)
-            page.locator('.demo-photo-grid img').first.scroll_into_view_if_needed();page.wait_for_function("Array.from(document.querySelectorAll('.demo-photo-grid img')).every(x=>x.complete&&x.naturalWidth>0)");check('Published photos decode',page.locator('.demo-photo-grid img').count()==2)
+            reveal(page.locator('.demo-photo-grid img').first).scroll_into_view_if_needed();page.wait_for_function("Array.from(document.querySelectorAll('.demo-photo-grid img')).every(x=>x.complete&&x.naturalWidth>0)");check('Published photos decode',page.locator('.demo-photo-grid img').count()==2)
             act('guideMotion');check('Animation plays',page.locator('.motion-demo animate').count()>0);act('guideMotion')
             act('exerciseSwap');act('chooseExercise','Bodyweight squat');check('Exercise substitution works',page.locator('#current-exercise').inner_text()=='Bodyweight squat')
             check('First-session load not invented',page.locator('#guided-set [name=load]').input_value()=='')

@@ -18,11 +18,12 @@ with sync_playwright() as p:
     ctx.set_offline(True)
     page.reload(wait_until='domcontentloaded')
     assert page.locator('#daily-quote').is_visible() and page.locator('#quote-source').get_attribute('href').startswith('https://')
-    page.locator('#today-action [data-action=planOverview]').click();wait_local_writes(page)
+    assert page.locator('#today-action [data-action=calendarStart]').is_visible()
+    page.locator('nav [data-action=tab][data-value=Train]').click();wait_local_writes(page)
     assert page.locator('#my-plan-overview .plan-summary').count()==1
     assert page.evaluate('JSON.parse(localStorage.getItem("stride-summit-v1")).plans.length')==1
     page.locator('[data-action=guided]').first.click();wait_local_writes(page)
-    page.locator('.demo-photo-grid img').first.scroll_into_view_if_needed()
+    reveal(page.locator('.demo-photo-grid img').first).scroll_into_view_if_needed()
     page.wait_for_function("Array.from(document.querySelectorAll('.demo-photo-grid img')).every(x=>x.complete&&x.naturalWidth>0)")
     page.locator('#guided-set [name=load]').fill('10')
     page.locator('#guided-set [name=rpe]').select_option('7')

@@ -155,7 +155,7 @@ def onboarding_weight_units(page, check, dialogs):
     check("Retrying the valid lower kilogram boundary creates the program with the exact weight",
           len(saved_state(page)["plans"]) == 1
           and saved_state(page)["profile"]["nutritionWeight"] == 35)
-    act(page, "planOverview")
+    act(page, "tab", "Train")
     act(page, "onboard")
     fill_form(page, "onboard", {"weightUnit": "lb", "bodyWeight": "551.1", "adult": "yes"})
     submit(page, "onboard")
@@ -313,7 +313,7 @@ def personalized_start_and_benchmarks(page, check, dialogs):
     check("Wednesday starts the five-day plan without a fictitious rest day",
           page.evaluate("calendarEntries().dates[0]===today() && calendarEntries().items.filter(x=>x.day>=0).length===5 && calendarEntries().items.some(x=>x.day===0)")
           and "Rest" not in page.locator("#coach-focus").inner_text())
-    act(page, "planOverview")
+    act(page, "tab", "Train")
     check("The first day of the visible calendar is Wednesday",
           page.locator(".week-grid .day").first.get_attribute("aria-label").startswith("Wed ")
           and page.locator(".week-grid .day").first.locator("span").inner_text() == "Lift")
