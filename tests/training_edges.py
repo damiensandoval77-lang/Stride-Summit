@@ -295,8 +295,7 @@ def personalized_start_and_benchmarks(page, check, dialogs):
     fill_form(page, "onboard", {"goal": "Build strength", "level": "Intermediate",
                                 "environment": "Gym", "days": "5", "duration": "60",
                                 "weeks": "4", "adult": "yes"})
-    page.locator('#training-options > summary').click()
-    page.locator('#onboard #strength-benchmarks summary').click()
+    reveal(page.locator('#onboard [name="benchmark_bench"]'))
     fill_form(page, "onboard", {"benchmark_bench": "185", "benchmarkReps_bench": "1",
                                 "benchmarkUnit_bench": "lb", "benchmark_squat": "225",
                                 "benchmarkReps_squat": "1", "benchmarkUnit_squat": "lb",

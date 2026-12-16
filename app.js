@@ -30,7 +30,6 @@ function restoreMutation(snapshot){
  if(enduranceTimer?.started)enduranceInterval=setInterval(tickEndurance,500);
  render();
  for(const form of snapshot.forms){const el=$(form.id);if(!el?.elements)continue;for(const old of form.values){const field=el.elements[old.index];if(old.value!==null&&field?.name===old.name&&field.type===old.type)field.value=old.value}}
- for(const [name,value,checked] of shared){const el=$('onboard')?.elements.namedItem(name);if(el){el.value=value;if(el.type==='checkbox')el.checked=checked}}
  setupVisibility();
  syncOnboardingWeightBounds();
 }
