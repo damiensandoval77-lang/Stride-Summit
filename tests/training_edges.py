@@ -245,7 +245,49 @@ def foreground_climbing_limit(page, check, dialogs):
     timer_limit(page, check, "Climbing", False)
 
 
-CASES = [skipped_strength_restart, backdated_history, onboarding_weight_units,
+def daily_coaching_preserves_plan(page, check, dialogs):
+    check("Empty profile does not invent a coaching plan",
+          page.locator("#today-coach").count() == 0)
+    plan_id = seed_plan(page, "Strength")
+    before = saved_state(page)
+    check("Coaching uses current program and treats missing recovery data as unknown",
+          page.locator("#today-coach").is_visible()
+          and "readiness unknown" in page.locator("#coach-recovery").inner_text()
+          and "0 of 3" in page.locator("#coach-progress").inner_text()
+          and page.locator("#today-action [data-action]").count() == 1
+          and saved_state(page) == before)
+    fill_form(page, "recovery", {"energy": "Low", "soreness": "High", "sleep": "4"})
+    submit(page, "recovery")
+    check("Low recovery takes priority over makeup training without changing the plan",
+          page.locator("#coach-focus").inner_text() == "Recovery comes first"
+          and "Low recovery reported" in page.locator("#coach-recovery").inner_text()
+          and saved_state(page)["plans"] == before["plans"]
+          and saved_state(page)["logs"] == before["logs"])
+    fill_form(page, "recovery", {"energy": "Okay", "soreness": "None", "sleep": "8"})
+    submit(page, "recovery")
+    check("A normal check-in is recorded rather than presented as a measured readiness score",
+          page.locator("#coach-recovery").inner_text() == "Recovery check-in recorded"
+          and page.locator("#coach-focus").inner_text() != "Recovery comes first"
+          and saved_state(page)["plans"] == before["plans"])
+    act(page, "tab", "Train")
+    act(page, "guided", plan_id)
+    original = saved_draft(page)
+    check("A guided strength draft exists before returning to Today", original is not None)
+    page.reload(wait_until="domcontentloaded")
+    check("Daily coaching respects the frozen target and the existing resume action",
+          page.locator("#coach-focus").inner_text() == "Continue your saved session"
+          and page.locator("#today-action [data-action=resumeDraft]").is_visible()
+          and saved_draft(page) == original)
+    fill_form(page, "recovery", {"energy": "Low", "soreness": "High", "sleep": "4"})
+    submit(page, "recovery")
+    check("Recovery changes do not rewrite an interrupted workout",
+          page.locator("#coach-focus").inner_text() == "Continue your saved session"
+          and "Low recovery reported" in page.locator("#coach-recovery").inner_text()
+          and saved_draft(page) == original
+          and saved_state(page)["logs"] == [])
+
+
+CASES = [daily_coaching_preserves_plan, skipped_strength_restart, backdated_history, onboarding_weight_units,
          background_running_limit, background_running_after_plan_navigation,
          foreground_climbing_limit]
 
