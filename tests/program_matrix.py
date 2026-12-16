@@ -284,6 +284,27 @@ with sync_playwright() as p:
       s.logs[1].sets[0].rpe=9;
       quality(suggestedLoad(loggedSet.exercise,v3,10).load===90,'Hard sets ease next load');
       s=initial();
+      s=initial();sport='Strength';
+      const easyPlan=buildPlan({...profile('Strength','Build muscle','Beginner','Gym',3,30),...programOptions({},'Strength'),startsOn:today()});
+      s.plans=[easyPlan];s.profile.trainingWeekStart=today();
+      quality(nextAction('').includes('calendarStart')&&todayView().indexOf('Start workout')<todayView().indexOf('DAILY MINDSET'),'Due workout before motivation');
+      quality(nextAction('Saved session')==='Saved session','Resume wins over starting another workout');
+      s.checks=[{date:today(),sleep:4,energy:'Low',soreness:'High'}];
+      quality(!nextAction('').includes('calendarStart'),'Recovery protects direct start');
+      s.checks=[];
+      const firstExercise=prescription(easyPlan,0,0).exercises[0];
+      s.profile.avoidMoves=[firstExercise];
+      quality(!prescription(easyPlan,0,0).exercises.includes(firstExercise)&&validateBackup(s).profile.avoidMoves[0]===firstExercise,'Exercise avoidance works after generation and survives backup');
+      s.profile.avoidMoves=[];
+      quality(prescription(easyPlan,0,0).exercises[0]===firstExercise,'Restore a preferred movement');
+      quality(explainTraining(easyPlan,prescription(easyPlan,0,0)).includes('pubmed')&&underTarget(easyPlan).includes('planned'),'Coaching explains the plan and identifies a volume gap');
+      s.logs=[1,2,3].map(i=>({id:'ux'+i,date:datePlus(today(),-i),sport:'Strength',environment:'Gym',sets:[{exercise:firstExercise,load:30,reps:8,unit:'lb',rpe:7}]}));
+      quality(plateau(firstExercise,easyPlan),'Three unchanged top sets trigger a review');
+      s.logs[0].sets[0].reps=9;
+      quality(!plateau(firstExercise,easyPlan),'A rep increase clears the review');
+      s.logs=[];s.profile.trainingWeekStart=datePlus(today(),-1);easyPlan.startsOn=s.profile.trainingWeekStart;
+      quality(nextAction('').includes('rescheduleMissed'),'Missed workout has an adjustment action');
+      s=initial();
 
       return {training:n,nutrition:meals,exerciseGuides:assets,optionCases,semanticChecks:semantic.length,semantic,examples,source_commit:window.STRIDE_APP_VERSION||null}
     }""")

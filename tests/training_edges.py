@@ -130,6 +130,7 @@ def backdated_history(page, check, dialogs):
 def onboarding_weight_units(page, check, dialogs):
     act(page, "onboard")
     weight = page.locator('#onboard [name="bodyWeight"]')
+    reveal(weight)
     unit = page.locator('#onboard [name="weightUnit"]')
     for selected, valid, invalid in (("kg", ["35", "39.9", "250"], ["34.9", "250.1"]),
                                      ("lb", ["77.2", "500", "551.1"], ["77.1", "551.2"])):
@@ -294,6 +295,7 @@ def personalized_start_and_benchmarks(page, check, dialogs):
     fill_form(page, "onboard", {"goal": "Build strength", "level": "Intermediate",
                                 "environment": "Gym", "days": "5", "duration": "60",
                                 "weeks": "4", "adult": "yes"})
+    page.locator('#training-options > summary').click()
     page.locator('#onboard #strength-benchmarks summary').click()
     fill_form(page, "onboard", {"benchmark_bench": "185", "benchmarkReps_bench": "1",
                                 "benchmarkUnit_bench": "lb", "benchmark_squat": "225",
@@ -327,7 +329,38 @@ def personalized_start_and_benchmarks(page, check, dialogs):
           and float(page.locator('#guided-set [name="load"]').input_value()) == 155)
 
 
-CASES = [personalized_start_and_benchmarks, daily_coaching_preserves_plan, skipped_strength_restart, backdated_history, onboarding_weight_units,
+def quick_start(page, check, dialogs):
+    act(page, "onboard")
+    check("Six visible plan inputs plus adult confirmation",
+          page.locator('#onboard :is(select,input):visible').count() == 7)
+    fill_form(page,"onboard",{"days":"4","duration":"45"})
+    act(page, "onboardSport", "Running")
+    check("Running hides lifting controls and keeps available time",
+          page.locator('#strength-benchmarks').is_hidden()
+          and page.locator('#onboard [name=duration]').input_value()=="45")
+    act(page, "onboardSport", "Strength")
+    fill_form(page,"onboard",{"adult":"yes","priority":"Chest","includeMeals":"Training only"})
+    submit(page,"onboard")
+    check("Training-only starts today and preserves the selected focus",
+          saved_state(page)["mealPlan"]==[] and saved_state(page)["plans"][0]["priority"]=="Chest"
+          and page.locator('#today-action [data-action=calendarStart]').is_visible())
+    act(page, "calendarStart")
+    check("Direct start exposes one exercise plus optional explanation",
+          page.locator('#current-exercise').count()==1 and page.get_by_text("Why am I doing this?",exact=True).count()==1)
+    act(page, "exerciseSwap")
+    act(page, "chooseExercise")
+    check("Equipment swap stays temporary", not saved_state(page)["profile"].get("avoidMoves"))
+    act(page, "exerciseSwap")
+    before=page.locator('#current-exercise').inner_text()
+    act(page, "avoidMove")
+    check("Dislike saves a replacement",before in saved_state(page)["profile"]["avoidMoves"]
+          and page.locator('#current-exercise').inner_text()!=before)
+    act(page, "planOverview")
+    act(page, "restoreMove")
+    check("Restoring a movement clears its avoidance",saved_state(page)["profile"]["avoidMoves"]==[])
+
+
+CASES = [quick_start, personalized_start_and_benchmarks, daily_coaching_preserves_plan, skipped_strength_restart, backdated_history, onboarding_weight_units,
          background_running_limit, background_running_after_plan_navigation,
          foreground_climbing_limit]
 
