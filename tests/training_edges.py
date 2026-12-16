@@ -287,7 +287,47 @@ def daily_coaching_preserves_plan(page, check, dialogs):
           and saved_state(page)["logs"] == [])
 
 
-CASES = [daily_coaching_preserves_plan, skipped_strength_restart, backdated_history, onboarding_weight_units,
+def personalized_start_and_benchmarks(page, check, dialogs):
+    act(page, "onboard")
+    check("New plan defaults to the actual local start date",
+          page.locator('#onboard [name="startDate"]').input_value() == page.evaluate("today()"))
+    fill_form(page, "onboard", {"goal": "Build strength", "level": "Intermediate",
+                                "environment": "Gym", "days": "5", "duration": "60",
+                                "weeks": "4", "adult": "yes"})
+    page.locator('#onboard #strength-benchmarks summary').click()
+    fill_form(page, "onboard", {"benchmark_bench": "185", "benchmarkReps_bench": "1",
+                                "benchmarkUnit_bench": "lb", "benchmark_squat": "225",
+                                "benchmarkReps_squat": "1", "benchmarkUnit_squat": "lb",
+                                "benchmark_deadlift": "315", "benchmarkReps_deadlift": "1",
+                                "benchmarkUnit_deadlift": "lb"})
+    submit(page, "onboard")
+    state = saved_state(page)
+    plan = state["plans"][-1]
+    check("Onboarding saves the start date and all entered lifting benchmarks",
+          state["profile"]["trainingWeekStart"] == page.evaluate("today()")
+          and plan["startsOn"] == page.evaluate("today()")
+          and state["profile"]["strengthBenchmarks"]["bench"]["load"] == 185
+          and set(plan["barbellLifts"]) == {"bench", "squat", "deadlift"})
+    check("Wednesday starts the five-day plan without a fictitious rest day",
+          page.evaluate("calendarEntries().dates[0]===today() && calendarEntries().items.filter(x=>x.day>=0).length===5 && calendarEntries().items.some(x=>x.day===0)")
+          and "Rest" not in page.locator("#coach-focus").inner_text())
+    act(page, "planOverview")
+    check("The first day of the visible calendar is Wednesday",
+          page.locator(".week-grid .day").first.get_attribute("aria-label").startswith("Wed ")
+          and page.locator(".week-grid .day").first.locator("span").inner_text() == "Lift")
+    act(page, "guided", plan["id"])
+    check("Guided workout actually uses the known squat benchmark",
+          page.locator("#current-exercise").inner_text() == "Barbell squat"
+          and float(page.locator('#guided-set [name="load"]').input_value()) == 155
+          and page.locator('#guided-set [name="unit"]').input_value() == "lb")
+    page.reload(wait_until="domcontentloaded")
+    act(page, "resumeDraft")
+    check("Reload retains the barbell workout draft and initial suggestion",
+          page.locator("#current-exercise").inner_text() == "Barbell squat"
+          and float(page.locator('#guided-set [name="load"]').input_value()) == 155)
+
+
+CASES = [personalized_start_and_benchmarks, daily_coaching_preserves_plan, skipped_strength_restart, backdated_history, onboarding_weight_units,
          background_running_limit, background_running_after_plan_navigation,
          foreground_climbing_limit]
 
