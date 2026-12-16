@@ -152,6 +152,35 @@ with sync_playwright() as p:
       const entry=running[0],neighbor=entry.day===6?5:entry.day+1;
       quality(!!calendarPlacementReason(running[1],neighbor,calendar.items,calendar.dates),'Manual moves cannot violate beginner recovery spacing');
       s=initial();
+      // User-selected training-cycle anchors, independent of weekday and DST.
+      for(let offset=0;offset<7;offset++){
+        const anchor=datePlus(today(),-offset);
+        s=initial();s.profile.trainingWeekStart=anchor;
+        s.plans=[buildPlan({...profile('Strength','Build strength','Intermediate','Gym',5,45),startsOn:anchor})];
+        const c=calendarEntries();
+        quality(c.dates[0]===anchor&&c.dates[6]===datePlus(anchor,6)&&c.items.length===5&&c.items.every(x=>x.day>=0)&&new Set(c.items.map(x=>x.day)).size===5&&c.items.some(x=>x.day===0),'Five sessions fit selected seven-day cycle, day offset '+offset);
+        quality(c.dates.every((date,i)=>date===datePlus(anchor,i)),'Calendar dates remain consecutive, offset '+offset);
+        quality(c.dates.every(date=>mealCalendarDate((new Date(date+'T12:00:00').getDay()+6)%7+1,c)===date),'Nutrition keeps actual weekday mapping, offset '+offset);
+      }
+      s=initial();const future=datePlus(today(),3);s.profile.trainingWeekStart=future;
+      s.plans=[buildPlan({...profile('Strength','Build strength','Intermediate','Gym',5,45),startsOn:future})];
+      quality(weekDates()[0]===future&&nextSlot(s.plans[0])===undefined&&calendarEntries().items.every(x=>x.day>=0),'Future start reserves seven days without enabling a premature session');
+      quality(validateBackup(s).plans[0].startsOn===future,'Selected start survives backup validation');
+      s=initial();s.profile.strengthBenchmarks={bench:{load:185,reps:1,unit:'lb',date:today()},squat:{load:100,reps:5,unit:'kg',date:today()},deadlift:{load:140,reps:1,unit:'kg',date:today()},press:{load:80,reps:1,unit:'lb',date:today()}};
+      const pBar=buildPlan({...profile('Strength','Build strength','Intermediate','Gym',5,60),barbellLifts:Object.keys(barbellMoves)});
+      s.plans=[pBar];
+      quality(Object.values(barbellMoves).every(ex=>weekTargets(pBar,0).some(t=>t.exercises.includes(ex))),'Known barbell lifts actually appear in prescribed workouts');
+      quality(suggestedLoad('Barbell bench press',pBar,6).load===125&&suggestedLoad('Barbell bench press',pBar,6).unit==='lb','Reported bench max drives rounded conservative initial load');
+      quality(suggestedLoad('Barbell squat',pBar,8).load===70&&suggestedLoad('Barbell squat',pBar,8).unit==='kg','Reported working set drives unit-correct bounded estimate');
+      quality(suggestedLoad('Dumbbell bench press',pBar,6).load==='','Never transfer a barbell max directly to dumbbells');
+      s.checks=[{date:today(),energy:'Low',soreness:'High',sleep:4}];
+      quality(suggestedLoad('Barbell bench press',pBar,6).load<125,'Recovery reduces benchmark-based suggestion');
+      s.checks=[];s.logs=[{id:'barbell-actual',date:today(),sport:'Strength',environment:'Gym',sets:[{exercise:'Barbell bench press',reps:6,load:95,unit:'lb',rpe:5}]}];
+      quality(suggestedLoad('Barbell bench press',pBar,6).load===95,'Actual completed sets supersede benchmark estimates');
+      quality(validateBackup(s).profile.strengthBenchmarks.squat.unit==='kg','Benchmark values survive backup validation');
+      s.logs=[];s.profile.strengthBenchmarks.bench.date=datePlus(today(),-91);
+      quality(suggestedLoad('Barbell bench press',pBar,6).load==='','Stale max is not treated as current');
+      s=initial();
       // Small recovery outings and other plans must not redefine a long-run baseline.
       const run=profile('Running','Marathon','Intermediate','Road',3,120),base=prescription(run,2,2);
       const log=(id,minutes,slot,planId=run.id)=>({id,sport:'Running',environment:'Road',date:today(),minutes,rpe:4,planId,planWeek:1,planSlot:slot});
@@ -211,7 +240,7 @@ with sync_playwright() as p:
       s=initial();mealGoal='Balanced';servings=1;
       for(const name of Object.keys(exerciseLibrary)){
         const g=exerciseGuide(name);check(g.includes('How to perform')&&g.includes('Watch out for'),'guide incomplete');
-        check(demoPhotos[name]?.length===2||name==='Prone Y-T raise'&&g.includes('prone-guide'),'visual coverage');
+        check(demoPhotos[name]?.length===2||name==='Prone Y-T raise'&&g.includes('prone-guide')||originalBarbellGuides.has(name)&&g.includes('Original body-position schematic only')&&g.includes('pose-grid'),'visual coverage');
         assets++;
       }
       return {training:n,nutrition:meals,exerciseGuides:assets,optionCases,semanticChecks:semantic.length,semantic,examples,source_commit:window.STRIDE_APP_VERSION||null}
