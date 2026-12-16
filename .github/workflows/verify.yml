@@ -94,7 +94,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_PASSWORD: test-only-password
         ports: [5432:5432]
@@ -131,6 +131,8 @@ jobs:
           mkdir -p _site
           cp index.html style.css app.js pwa.js app-version.js cloud-config.js nutrition-data.js training-fuel.js stride-and-summit.html manifest.webmanifest icon.svg sw.js release.json _site/
           cp -r assets _site/
+          mkdir -p _site/daily-check-in
+          cp daily-check-in/index.html daily-check-in/manifest.webmanifest daily-check-in/icon.svg daily-check-in/sw.js _site/daily-check-in/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         id: pages
@@ -160,6 +162,12 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium webkit
+      - name: Verify Daily Check-In public assets
+        run: |
+          for file in index.html manifest.webmanifest icon.svg sw.js; do
+            curl --fail --silent --show-error --retry 8 --retry-delay 10 --retry-all-errors "https://damiensandoval77-lang.github.io/Stride-Summit/daily-check-in/$file?release=$GITHUB_SHA" -o /tmp/checkin-asset
+            cmp "daily-check-in/$file" /tmp/checkin-asset
+          done
       - name: Verify published commit and file digests
         id: release
         run: python tests/release_identity.py
