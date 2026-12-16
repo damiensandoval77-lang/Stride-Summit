@@ -512,11 +512,50 @@ function dailyMotivationHTML(){
  const q=motivationQuote();
  return '<section class="card daily-motivation" id="daily-motivation" aria-label="Daily motivation" data-quote-id="'+esc(q.id)+'"><div class="eyebrow">DAILY MINDSET</div><div aria-live="polite" aria-atomic="true"><blockquote class="quote-copy" id="daily-quote"><p>“'+esc(q.text)+'”</p></blockquote><div class="quote-footer"><a id="quote-source" href="'+esc(q.source)+'" target="_blank" rel="noopener noreferrer">— '+esc(q.author)+'</a>'+button('Another quote','nextQuote','','secondary quote-next')+'</div></div></section>';
 }
+// This is a read-only explanation of the existing plan, not a readiness score.
+// Do not regenerate prescriptions, schedule makeup work or change an active draft here.
+function todayCoachHTML(hasResume){
+ const c=calendarEntries();
+ if(!c.plans.length)return '';
+ const day=today(),ti=c.dates.indexOf(day),check=recentCheck(),low=lowRecovery();
+ const pending=c.items.filter(x=>!x.done&&x.day>=0).sort((a,b)=>a.day-b.day||a.slot-b.slot);
+ const due=pending.find(x=>x.day<=ti),upcoming=pending.find(x=>x.day>ti);
+ const completed=c.items.filter(x=>x.done).length;
+ let focus,detail;
+ if(hasResume){
+  focus='Continue your saved session';
+  detail='Your saved target has not changed. Resume only when comfortable.';
+ }else if(low){
+  focus='Recovery comes first';
+  detail='Consider resting or reducing demand today. Missed sessions do not need to be made up all at once.';
+ }else if(s.logs.some(l=>l.date===day)){
+  focus='Session recorded today';
+  detail='Review your remaining plan when ready; there is no need to add extra work for a missed session.';
+ }else if(due&&due.day<ti){
+  focus='A flexible next session';
+  detail='A '+due.p.sport.toLowerCase()+' session was planned earlier this week. Review the remaining days in My Plan instead of stacking missed sessions.';
+ }else if(due){
+  const t=sessionPrescription(due.p,due.p.currentWeek,due.slot);
+  focus=due.p.sport+' · '+t.name;
+  detail=t.minutes+' min planned. '+(t.adaptation||'Follow the planned effort and adjust or stop if needed.');
+ }else if(upcoming){
+  focus='Recovery or flexible day';
+  detail='Next scheduled session: '+weekDays[upcoming.day]+' · '+upcoming.p.sport+'.';
+ }else if(c.items.some(x=>!x.done)){
+  focus='Review deferred sessions';
+  detail='Some sessions could not fit within the schedule. Review frequency and recovery spacing before advancing.';
+ }else{
+  focus='Program week complete';
+  detail='Review your plan and recover before advancing.';
+ }
+ const status=check?(low?'Low recovery reported':'Recovery check-in recorded'):'No recovery check-in today; readiness unknown';
+ return '<section class="card" id="today-coach" aria-label="Daily coaching"><div class="eyebrow">COACH’S INSIGHT</div><h2 id="coach-focus">'+esc(focus)+'</h2><p id="coach-detail">'+esc(detail)+'</p><p class="small" id="coach-recovery">'+esc(status)+'</p><p class="small" id="coach-progress">'+completed+' of '+c.items.length+' current program-week slots completed</p></section>';
+}
 function todayView(){
  const check=s.checks.find(x=>x.date===today()),resume=resumeCards();
  const primary='<div class="today-action" id="today-action">'+(resume||button(s.plans.length?'Open My Plan':'Build my complete program →',s.plans.length?'planOverview':'onboard','','btn full'))+'</div>';
  const recovery='<details class="settings-group" id="recovery-panel"'+(lowRecovery()?' open':'')+'><summary>Recovery check-in'+(check?' · Recorded':'')+'</summary><div class="settings-body"><form id="recovery">'+field('Energy',select('energy',['Low','Okay','High'],check?.energy||'Okay'))+field('Soreness',select('soreness',['None','Mild','High'],check?.soreness||'None'))+nfield('Sleep (hours)','sleep',0,24,'.5',check?.sleep??7)+'<button class="btn full">Save check-in</button></form></div></details>';
- return heading('TODAY', 'Ready to move'+(s.profile.name?', '+esc(s.profile.name):'')+'?','A little perspective for your day.')+dailyMotivationHTML()+primary+(lowRecovery()?'<p class="notice">Consider a lighter session or rest today.</p>':'')+recovery;
+ return heading('TODAY', 'Ready to move'+(s.profile.name?', '+esc(s.profile.name):'')+'?','A little perspective for your day.')+dailyMotivationHTML()+todayCoachHTML(Boolean(resume))+primary+(lowRecovery()?'<p class="notice">Consider a lighter session or rest today.</p>':'')+recovery;
 }
 function journeyCard(){let p=points(),level=Math.floor(p/100)+1;return `<div class="card"><div class="eyebrow">YOUR JOURNEY</div><div class="row"><h2>Level ${level} · ${level>5?'Summiteer':level>2?'Trailblazer':'Explorer'}</h2><span class="badge">${p} XP</span></div><div class="bar"><i style="width:${p%100}%"></i></div><p>${100-p%100} XP to next level. One daily training reward and one daily recovery reward; no extra-volume bonus.</p><div class="chips">${s.logs.length?'<span class="badge">First session</span>':''}${s.checks.length?'<span class="badge">Recovery matters</span>':''}${new Set(s.logs.map(x=>x.sport)).size===3?'<span class="badge">All-terrain athlete</span>':''}${new Set(s.logs.map(x=>x.date)).size>=7?'<span class="badge">Seven active days</span>':''}</div></div>`}
 function setFields(i,p={}){return `<div class="set card"><div class="row"><strong>Set ${i+1}${p.exercise?' · '+esc(p.exercise):''}</strong><button type="button" class="secondary danger" data-action="removeSet">Remove</button></div>${p.note?'<p class="small">'+esc(p.note)+'</p>':''}${field('Exercise',input('exercise','text','required maxlength="80" placeholder="e.g. Bench press" value="'+esc(p.exercise||'')+'"'))}<div class="grid">${nfield('Reps','reps',1,200,'1',p.reps??8)}${nfield('Load (0 for bodyweight)','load',0,2000,'.1',p.load??0)}</div>${field('Unit',select('unit',['lb','kg'],p.unit||'lb'))}${nfield('Effort (RPE 1–10)','rpe',1,10,'1',p.rpe??7)}</div>`}
