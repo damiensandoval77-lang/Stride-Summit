@@ -103,7 +103,7 @@ with sync_playwright() as p:
           quality(weekVolume(p,2)>weekVolume(p,0)&&[3,7,11].every(w=>weekVolume(p,w)<weekVolume(p,w-1)),label+' volume builds with lighter weeks');
           quality(fingerprint(p,prescription(p,2,0))!==fingerprint(p,prescription(p,0,0)),label+' skill focus develops across weeks');
         }else{
-          quality(same(first[0].exercises,prescription(p,2,0).exercises)&&same(first[1].exercises,prescription(p,2,1).exercises),label+' keeps movement anchors');
+          quality([0,1].every(j=>first[j].exercises[0]===prescription(p,2,j).exercises[0]&&!same(first[j].exercises,prescription(p,2,j).exercises)),label+' keeps movement anchors');
           quality([3,7,11].every(w=>weekTargets(p,w).every(t=>t.sets===1)),label+' planned recovery reduces sets');
           if(goal==='Build muscle')quality(prescription(p,6,0).reps>first[0].reps,label+' repetition ceiling progresses');
         }
@@ -255,9 +255,36 @@ with sync_playwright() as p:
       s=initial();mealGoal='Balanced';servings=1;
       for(const name of Object.keys(exerciseLibrary)){
         const g=exerciseGuide(name);check(g.includes('How to perform')&&g.includes('Watch out for'),'guide incomplete');
-        check(demoPhotos[name]?.length===2||name==='Prone Y-T raise'&&g.includes('prone-guide')||originalBarbellGuides.has(name)&&g.includes('Original body-position schematic only')&&g.includes('pose-grid'),'visual coverage');
+        check(writtenGuides.has(name)?g.includes(esc(exerciseLibrary[name][2]))&&g.includes(esc(exerciseLibrary[name][3]))&&exerciseLibrary[name][4].length>0:demoPhotos[name]?.length===2||name==='Prone Y-T raise'&&g.includes('prone-guide')||originalBarbellGuides.has(name)&&g.includes('Original body-position schematic only')&&g.includes('pose-grid'),'original visuals or complete written guide with swaps');
         assets++;
       }
+      const advancedPlan={...profile('Strength','Build muscle','Intermediate','Gym',5,60),...programOptions({priority:'Back',split:'Specialization',block:'Alternating blocks'},'Strength')};
+      const v3=buildPlan(advancedPlan);
+      quality(Object.keys(exerciseLibrary).length>=100&&Object.keys(exerciseLibrary).every(n=>muscleMap[n]),'All movements have muscle tags');
+      quality(trainingPhase(v3,0)==='Hypertrophy'&&trainingPhase(v3,4)==='Strength'&&prescription(v3,4,0).rest>prescription(v3,0,0).rest,'Alternating blocks change prescription');
+      quality(muscleMap[prescription(v3,0,1).exercises[0]][0]==='Back'&&strengthTargets(v3,0).Back>strengthTargets({...v3,priority:'Balanced'},0).Back,'Priority changes order and target');
+      quality(validateBackup({...initial(),plans:[v3]}).plans[0].priority==='Back','Program options survive restore');
+      for(const split of splits)for(const environment of envs.Strength)for(const duration of [15,30,60])for(const days of [1,2,3,4,5]){
+        const p={...advancedPlan,split,environment,duration,days};
+        for(let w=0;w<8;w++)for(const t of weekTargets(p,w)){
+          check(t.minutes<=duration&&t.exercises.length>0&&new Set(t.exercises).size===t.exercises.length&&t.exercises.every(n=>exerciseAvailable(n,p)),'split fits time and equipment');
+          check(!t.recovery||t.sets===1,'light week');
+        }
+      }
+      s.plans=[v3];
+      const six=prescription(v3,0,0);
+      const freshDraft={id:v3.id,week:0,slot:0,sessionId:'test-six',date:today(),target:six,exercises:six.exercises.slice(),index:0,set:0,records:[],skipped:0};
+      localStorage.setItem(DRAFT_KEY,JSON.stringify({draft:freshDraft,restUntil:0}));
+      restoreDraft();
+      quality(six.exercises.length===6&&same(workoutDraft,freshDraft),'Six-movement draft resumes intact');
+      workoutDraft=null;localStorage.removeItem(DRAFT_KEY);s=initial();
+      const loggedSet={exercise:'Goblet squat',reps:10,load:100,unit:'lb',rpe:7};
+      s.logs=[1,2].map(i=>({id:'log'+i,date:today(),sport:'Strength',environment:'Gym',sets:[{...loggedSet},{...loggedSet}]}));
+      quality(suggestedLoad(loggedSet.exercise,v3,10).load===102.5,'Two comfortable sessions allow load progression');
+      s.logs[1].sets[0].rpe=9;
+      quality(suggestedLoad(loggedSet.exercise,v3,10).load===90,'Hard sets ease next load');
+      s=initial();
+
       return {training:n,nutrition:meals,exerciseGuides:assets,optionCases,semanticChecks:semantic.length,semantic,examples,source_commit:window.STRIDE_APP_VERSION||null}
     }""")
     print('Program invariants PASS:',{key:value for key,value in result.items() if key not in ('semantic','examples')},flush=True)
