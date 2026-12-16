@@ -192,7 +192,7 @@ function trainingPhase(p,w){return (w+1)%4===0?'Recovery':w<2?'Foundation':'Buil
 function buildStep(w){return Math.max(0,w-Math.floor((w+1)/4))}
 function planProgression(p,w){
  if(trainingPhase(p,w)==='Recovery')return 'Lighter week: reduce demand, keep practice comfortable and take extra rest.';
- if(p.sport==='Strength')return p.goal==='Build strength'?'Keep the main movements repeatable. Increase load only after two comfortable, well-controlled sessions; repeat or reduce whenever needed.':'Use the displayed repetition target as a ceiling. Repeat the previous target until form and recovery are comfortable; avoid increasing load and repetitions together.';
+ if(p.sport==='Strength')return 'Main lifts stay familiar while supporting movements rotate. Compare weights only for the same exercise. '+(p.goal==='Build strength'?'Keep the main movements repeatable. Increase load only after two comfortable, well-controlled sessions; repeat or reduce whenever needed.':'Use the displayed repetition target as a ceiling. Repeat the previous target until form and recovery are comfortable; avoid increasing load and repetitions together.');
  if(p.sport==='Running')return 'Build easy time or running continuity gradually. These are upper guides, not catch-up targets: repeat an earlier week or walk more if the previous work was not comfortable. Keep the longer session easy.';
  return 'Repeat familiar climbs while refining this week’s movement focus. Progress precision before difficulty; do not raise grade and volume together. Rest whenever technique or recovery deteriorates.';
 }
@@ -249,20 +249,41 @@ function climbingPrescription(p,w,j){
  }
  return {version:2,role,phase,name,minutes,effort:light?3:role==='project'&&!beginner?6:4,recovery,purpose,progression:planProgression(p,w),drills,detail:purpose+' Focus: '+drills.map(d=>d.name).join(' / ')+'. One controlled attempt is enough; rest freely and never rush a climb or descent for the timer.'};
 }
+// Planned variation (Kassiano et al., PMID 35438660). Keep anchors.
+// Stagger accessory changes and repeat the last build menu during recovery.
+function strengthMenu(p,w,j,easy,slot){
+ const home=p.environment!=='Gym', step=buildStep(w);
+ const pick=(list,offset=0)=>list[(Math.floor((step+offset)/2)+slot)%list.length];
+ if(easy){
+  const side=Math.floor(j/2), n=(step+side*2)%4;
+  return [home?['Prone Y-T raise','Hip hinge','Incline push-up','Bodyweight squat'][n]:
+   ['Light cable row','Hip hinge','Incline push-up','Prone Y-T raise'][n],
+   (step+side)%2?'Bird dog':'Dead bug',side?'Bodyweight squat':'Glute bridge']
+   .map((ex,i)=>i===2&&side&&n===3&&home?'Glute bridge':ex);
+ }
+ const lift=(key,fallback)=>!home&&p.barbellLifts?.includes(key)?barbellMoves[key]:fallback;
+ const knee=home?'Bodyweight squat':'Goblet squat', lunge='Reverse lunge';
+ const push=home?'Push-up variation':'Dumbbell bench press';
+ const pull=home?'Prone Y-T raise':'Seated cable row';
+ const vertical=home?'Bird dog':'Lat pulldown';
+ const hinge=home?'Hip hinge':'Dumbbell Romanian deadlift';
+ const bridge=home?'Glute bridge':'Hip thrust';
+ const short=p.duration<30;
+ const back=short?(step+slot)%2?vertical:pull:pick([pull,vertical],1);
+ const menus=[
+  [lift('squat',knee),lift('bench',push),back,pick([hinge,bridge])],
+  [lift('deadlift',home?lunge:'Leg press'),lift('press',home?'Incline push-up':'Dumbbell overhead press'),
+   back,p.barbellLifts?.includes('deadlift')&&!home?pick([knee,lunge]):pick([bridge,hinge])],
+  [lunge,home?push:pick(['Incline push-up',push]),back,home?pick(['Dead bug',bridge]):bridge]
+ ];
+ return menus[slot].slice(0,short?3:4);
+}
 function prescription(p,w,j){
- const recovery=(w+1)%4===0, home=p.environment!=='Gym', beginner=p.level==='Beginner';
- const a=home?['Bodyweight squat','Push-up variation','Glute bridge','Prone Y-T raise']:['Goblet squat','Dumbbell bench press','Dumbbell Romanian deadlift','Seated cable row'];
- const b=home?['Reverse lunge','Incline push-up','Hip hinge','Bird dog']:['Leg press','Dumbbell overhead press','Lat pulldown','Hip thrust'];
+ const recovery=(w+1)%4===0, beginner=p.level==='Beginner';
  if(p.sport==='Strength'){
   const easy=p.days>=4&&j%2===1;
   const alternate=p.days===1?buildStep(w)%3:p.days>=4?Math.floor(j/2)%3:j%3;
-  const c=home?['Reverse lunge','Push-up variation','Glute bridge','Dead bug']:['Goblet squat','Incline push-up','Seated cable row','Hip thrust'];
-  let exercises=([a,b,c][alternate]).slice(0,p.duration<30?3:4);
-   if(!home&&!easy&&Array.isArray(p.barbellLifts)){
-    const mapping={'Goblet squat':'squat','Dumbbell bench press':'bench','Leg press':'deadlift','Dumbbell overhead press':'press','Incline push-up':'bench'};
-    exercises=exercises.map(ex=>p.barbellLifts.includes(mapping[ex])?barbellMoves[mapping[ex]]:ex);
-   }
-  if(easy)exercises=home?['Bird dog','Dead bug','Glute bridge']:['Light cable row','Dead bug','Glute bridge'];
+  const exercises=strengthMenu(p,w,j,easy,alternate);
   const reps=easy?8:p.goal==='Build strength'?6:p.goal==='Build muscle'?Math.min(12,8+buildStep(w)):Math.min(10,8+buildStep(w)),rest=p.goal==='Build strength'?120:90;
   let sets=recovery||easy?1:beginner||p.duration<45?2:3;
   const estimate=()=>Math.ceil((300+exercises.length*sets*reps*3+Math.max(0,exercises.length*sets-1)*rest)/60);
@@ -375,7 +396,7 @@ function restartSkippedStrength(){
  workoutDraft={...d,sessionId:uid(),date:today(),index:0,set:0,records:[],skipped:0};
  saveDraft();render();focusWorkoutStep();notify('Workout restarted');
 }
-function finishStrength(){let d=workoutDraft,p=s.plans.find(x=>x.id===guided?.id);if(!d||!p||!d.records.length||p.currentWeek!==d.week||doneSlots(p).has(d.slot))return;let t=d.target,complete=d.records.length===t.sets*t.exercises.length&&d.skipped===0;if(!complete&&!confirm('Save the performed sets as a partial session? The planned workout will remain available.'))return;let l={id:d.sessionId,sport:'Strength',date:d.date,environment:p.environment,sets:d.records.slice(),notes:complete?'Guided workout':'Partial guided workout'};if(complete)Object.assign(l,{planId:p.id,planWeek:d.week,planSlot:d.slot});if(s.logs.some(x=>x.id===l.id))return;if(commit(()=>s.logs.push(l),complete?'Workout completed':'Partial workout saved')){clearDraft();guided=null;section='plan';move('Today')}}
+function finishStrength(){let d=workoutDraft,p=s.plans.find(x=>x.id===guided?.id);if(!d||!p||!d.records.length||p.currentWeek!==d.week||doneSlots(p).has(d.slot))return;let t=d.target,complete=d.records.length===t.sets*t.exercises.length&&d.skipped===0;if(!complete&&!confirm('Save the performed sets as a partial session? The planned workout will remain available.'))return;let l={id:d.sessionId,sport:'Strength',date:d.date,environment:p.environment,sets:d.records.slice(),notes:complete?'Guided workout':'Partial guided workout'};if(complete)Object.assign(l,{planId:p.id,planWeek:d.week,planSlot:d.slot});if(s.logs.some(x=>x.id===l.id))return;if(commit(()=>{if(complete)p.weeks[d.week].sessions[d.slot]=prescribedText(p,d.week,d.slot);s.logs.push(l)},complete?'Workout completed':'Partial workout saved')){clearDraft();guided=null;section='plan';move('Today')}}
 
 function adaptiveSession(p,w,j){
  let t=prescription(p,w,j);
