@@ -30,7 +30,7 @@ function response(value) { return { ok: true, status: 200, json: async () => val
 function harness() {
   const storage = new Map();
   const nodes = new Map();
-  const dom = { editor: false, details: [], renders: 0, scrollCalls: [], requests: [], events: new Map(), intervals: [], timers: new Map() };
+  const dom = { editor: false, mealDialog: false, finishDialog: false, details: [], renders: 0, scrollCalls: [], requests: [], events: new Map(), intervals: [], timers: new Map() };
   let timerId = 0;
   function node(selector) {
     if (!nodes.has(selector)) nodes.set(selector, { hidden: false, disabled: false, textContent: '', innerHTML: '', querySelectorAll: () => [] });
@@ -40,11 +40,13 @@ function harness() {
     hidden: false,
     querySelector(selector) {
       if (selector === '#editor') return dom.editor ? node(selector) : null;
+      if (selector === '#meal-panel[open]') return dom.mealDialog ? node(selector) : null;
+      if (selector === '#finish-panel[open]') return dom.finishDialog ? node(selector) : null;
       return node(selector);
     },
     querySelectorAll(selector) {
       if (selector === '[data-weekly-research][open]') return dom.details.filter(item => item.open);
-      if (selector === '[data-weekly-research]') return dom.details;
+      if (selector === '[data-weekly-research]' || selector === 'details') return dom.details;
       return [];
     },
     addEventListener(name, callback) { dom.events.set('document:' + name, callback); },
@@ -74,6 +76,7 @@ function harness() {
       return dom.fetchHandler(request);
     },
   });
+  for (const helper of ['meal-tools.js','training-tools.js']) vm.runInContext(fs.readFileSync(path.join(root,'daily-check-in',helper),'utf8'),context,{filename:helper});
   vm.runInContext(inline[1], context, { filename: 'daily-check-in/index.html' });
   context.__renderSpy = () => {
     dom.renders++;
@@ -98,7 +101,15 @@ function harness() {
       },
       setTab: value => { tab=value; },
       state: () => ({ records, selected, session, lastSyncAt, syncError, refreshBusy, dataGeneration }),
-      getSync: syncText
+      getSync: syncText,
+      finishData: completedDay,
+      review: reviewRatings,
+      htmlToday: today,
+      dateLabel: selectedDayLabel,
+      setSelected: value => { selected=value; },
+      setRenderedDay: value => { renderedDay=value; },
+      commitMeal,
+      getMetrics: metrics
     };
   `, context);
   return { api: context.testAPI, dom, document, window, storage, node };
@@ -254,7 +265,7 @@ test('Reported strength counts in-progress and bodyweight days only once', () =>
   assert.match(api.footer('strength', w), /Major-muscle coverage is not verified/);
 });
 
-test('Visible progress registers minute polling and focus/online recovery', () => {
+test('Visible journal registers minute polling and focus/online recovery', () => {
   const { dom } = harness();
   assert.equal(dom.intervals.length, 1);
   assert.equal(dom.intervals[0].milliseconds, 60000);
@@ -263,12 +274,21 @@ test('Visible progress registers minute polling and focus/online recovery', () =
   assert.ok(dom.events.has('window:online'));
 });
 
-test('Hidden pages, nonprogress tabs and editors do not begin refresh requests', async () => {
+test('Hidden pages, editors and open meal/finish dialogs do not begin refresh requests', async () => {
   const h = harness(); h.api.seed([]);
   h.document.hidden = true; await h.api.refresh();
-  h.document.hidden = false; h.api.setTab('Today'); await h.api.refresh();
-  h.api.setTab('Progress'); h.dom.editor = true; await h.api.refresh();
+  h.document.hidden = false; h.dom.editor = true; await h.api.refresh();
+  h.dom.editor = false; h.dom.mealDialog = true; await h.api.refresh();
+  h.dom.mealDialog = false; h.dom.finishDialog = true; await h.api.refresh();
   assert.equal(h.dom.requests.length, 0);
+});
+
+test('Today, Journal and Science receive the same automatic refresh as Progress', async () => {
+  for(const tab of ['Today','Journal','Progress','Science']) {
+    const h=harness();h.api.seed([]);h.api.setTab(tab);
+    h.dom.fetchHandler=()=>response([row('2026-05-14',{weight:179.5})]);
+    await h.api.refresh();assert.equal(h.dom.requests.length,1);assert.equal(h.api.state().records[0].data.weight,179.5);
+  }
 });
 
 test('An editor opened during a refresh keeps its input and loaded snapshot', async () => {
@@ -296,7 +316,7 @@ test('An old refresh cannot overwrite a successful later save', async () => {
   const h = harness(); h.api.seed([row('2026-05-12', { weight: 180 })], '2026-05-14');
   const oldRead = deferred(); let lists = 0;
   const saved = [row('2026-05-14', { weight: 178.5 })];
-  h.dom.fetchHandler = request => request.body.action === 'save' ? response({ ok: true }) : (++lists === 1 ? oldRead.promise : response(saved));
+  h.dom.fetchHandler = request => request.body.action === 'save' ? response({ saved: true }) : (++lists === 1 ? oldRead.promise : response(saved));
   const pending = h.api.refresh(); h.dom.editor = true;
   await h.api.save({ weight: 178.5 });
   h.dom.editor = false;
@@ -342,6 +362,83 @@ test('Unchanged refresh updates sync state without recreating the dashboard', as
   await h.api.refresh();
   assert.equal(h.dom.renders, 0);
   assert.equal(h.api.state().syncError, '');
+});
+
+test('Finish and reopen preserve meal/training data and control weekly complete averages', () => {
+  const h=harness(), data={weight:180,status:'In progress',meals:[meal(2200,150)],strength:[set()],savedMeals:[{id:'demo'}]};
+  const original=JSON.stringify(data),complete=h.api.finishData(data,true,'2026-05-14T16:00:00Z');
+  assert.equal(complete.status,'Saved');assert.equal(complete.finishedAt,'2026-05-14T16:00:00Z');
+  assert.equal(h.api.snapshot([row('2026-05-14',complete)],instant).calories.completeAverage,2200);
+  const reopened=h.api.finishData(complete,false);assert.equal(reopened.status,'In progress');assert.equal('finishedAt' in reopened,false);
+  assert.equal(h.api.snapshot([row('2026-05-14',reopened)],instant).calories.completeAverage,null);
+  assert.deepEqual(reopened.meals,data.meals);assert.deepEqual(reopened.savedMeals,data.savedMeals);assert.equal(JSON.stringify(data),original);
+});
+
+test('Guarded saves send the exact read version and accept the returned entry', async () => {
+  const h=harness(), stamp='2026-05-14T15:00:00.123456+00:00';
+  h.api.seed([{...row('2026-05-14',{weight:180}),updated_at:stamp}],'2026-05-14');
+  h.dom.fetchHandler=request=>{
+    assert.equal(request.body.expected_updated_at,stamp);
+    return response({saved:true,entry:{...row('2026-05-14',request.body.data),updated_at:'2026-05-14T16:00:00Z'}});
+  };
+  await h.api.save({weight:179.8});assert.equal(h.dom.requests.length,1);assert.equal(h.api.state().records[0].data.weight,179.8);
+});
+
+test('Version conflict preserves current data and reports a clear refresh instruction', async () => {
+  const h=harness();h.api.seed([{...row('2026-05-14',{weight:180}),updated_at:'2026-05-14T14:00:00Z'}],'2026-05-14');
+  h.dom.fetchHandler=()=>({ok:false,status:409,json:async()=>({message:'This day has a newer update. Refresh before saving.'})});
+  await assert.rejects(h.api.save({weight:179}),/newer update/);
+  assert.equal(h.api.state().records[0].data.weight,180);assert.match(h.api.getSync(),/newer update/);
+});
+
+test('A changed date or mismatched opening snapshot cannot submit a save', async () => {
+  const h=harness();h.api.seed([row('2026-05-14',{weight:180})],'2026-05-14');
+  await assert.rejects(h.api.save({weight:170},'Saved',{expectedDate:'2026-05-13'}),/date changed/);
+  await assert.rejects(h.api.save({weight:170},'Saved',{expectedData:{weight:190}}),/entry changed/);
+  assert.equal(h.dom.requests.length,0);
+});
+
+test('Meal commit accepts the opening JSON string and rejects changed meals', async () => {
+  const h=harness(),data={meals:[meal(500,30)]};h.api.seed([row('2026-05-14',data)],'2026-05-14');
+  h.dom.fetchHandler=request=>response({saved:true,entry:{...row('2026-05-14',request.body.data),updated_at:instant}});
+  await h.api.commitMeal({...data,notes:'kept'},'Saved',{expectedDate:'2026-05-14',expectedMeals:JSON.stringify(data.meals)});
+  await assert.rejects(h.api.commitMeal(data,'Saved',{expectedMeals:JSON.stringify([meal(600)])}),/meals changed/);
+  assert.equal(h.dom.requests.length,1);
+});
+
+test('Loading yesterday data keeps today selected and shows a blank current day', async () => {
+  const h=harness();h.api.seed([],'2026-05-14');h.dom.fetchHandler=()=>response([row('2026-05-13',{weight:180})]);
+  await h.api.load();assert.equal(h.api.state().selected,'2026-05-14');assert.match(h.api.dateLabel(),/^Today/);
+  assert.doesNotMatch(h.api.htmlToday(),/180 lb/);
+  h.api.setSelected('2026-05-13');assert.match(h.api.dateLabel(),/^Viewing/);assert.match(h.api.htmlToday(),/180 lb/);
+});
+
+test('Day rollover follows an open today view but preserves an intentionally older date', async () => {
+  for(const selected of ['2026-05-13','2026-05-01']) {
+    const h=harness();h.api.seed([],selected);h.api.setRenderedDay('2026-05-13');h.dom.fetchHandler=()=>response([]);
+    await h.api.refresh();assert.equal(h.api.state().selected,selected==='2026-05-13'?'2026-05-14':selected);
+  }
+});
+
+test('A meal dialog opened during an in-flight refresh keeps its snapshot', async () => {
+  const h=harness();h.api.seed([row('2026-05-14',{meals:[meal(500,30)]})],'2026-05-14');
+  const pendingRead=deferred();h.dom.fetchHandler=()=>pendingRead.promise;
+  const pending=h.api.refresh();h.dom.mealDialog=true;
+  pendingRead.resolve(response([row('2026-05-14',{meals:[meal(700,40)]})]));await pending;
+  assert.equal(h.api.state().records[0].data.meals[0].calories,500);assert.equal(h.dom.renders,0);
+});
+
+test('Current nutrition feedback updates arithmetic without grading an unfinished day', () => {
+  const h=harness(),data={status:'In progress',proteinGoal:150,tdee:3000,meals:[meal(1800,100)],nutritionEditedAt:instant,ratings:[{name:'Protein',rating:'Needs improvement',reason:'Old 80 g'},{name:'Carbohydrates',reason:'Old food'},{name:'Executive summary',reason:'Old total'}]};
+  const result=h.api.review(data);
+  const protein=result.find(x=>x.name==='Protein');assert.equal(protein.rating,'In progress');assert.match(protein.reason,/100 g/);assert.match(protein.reason,/50 g/);assert.doesNotMatch(protein.reason,/80 g/);
+  const energy=result.find(x=>x.name==='Energy balance');assert.match(energy.reason,/provisional/);assert.ok(!result.some(x=>x.name==='Executive summary'));
+  h.api.seed([row('2026-05-14',data)],'2026-05-14');assert.match(h.api.htmlToday(),/Balance so far/);assert.match(h.api.htmlToday(),/1,200 provisional/);
+});
+
+test('A later revised research review is not permanently hidden after a meal edit', () => {
+  const h=harness(),old=[{name:'Carbohydrates',reason:'Earlier review'}],data={status:'Saved',meals:[meal(1800,150)],nutritionEditedAt:instant,nutritionReviewSnapshot:JSON.stringify(old),ratings:[{name:'Carbohydrates',reason:'Fresh review of the new foods'}]};
+  assert.equal(h.api.review(data).find(x=>x.name==='Carbohydrates').reason,'Fresh review of the new foods');
 });
 
 let failures = 0;

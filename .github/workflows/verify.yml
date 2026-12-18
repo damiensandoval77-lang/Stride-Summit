@@ -27,6 +27,11 @@ jobs:
       - run: node --check training-fuel.js
       - name: Verify Daily Check-In weekly goals and refresh safety
         run: node tests/daily_checkin_weekly.mjs
+      - name: Verify Daily Check-In compact meal and exercise tools
+        run: |
+          node tests/daily_checkin_meals.mjs
+          node tests/daily_checkin_training.mjs
+          node tests/daily_checkin_storage.mjs
       - run: node --experimental-strip-types tests/delete_account_test.mjs
       - run: python scripts/build_nutrition.py
       - run: python scripts/build_assets.py
@@ -39,6 +44,11 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium webkit
         id: browser_engines
+      - name: Verify compact Daily Check-In on mobile browsers
+        if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
+        run: python tests/daily_checkin_compact_browser.py
+        env:
+          CHECKIN_BROWSERS: chromium,webkit
       - run: python tests/browser_test.py
         if: ${{ !cancelled() && steps.browser_engines.outcome == 'success' }}
       - run: python tests/cloud_browser.py
@@ -134,7 +144,7 @@ jobs:
           cp index.html style.css app.js pwa.js app-version.js cloud-config.js nutrition-data.js training-fuel.js stride-and-summit.html manifest.webmanifest icon.svg sw.js release.json _site/
           cp -r assets _site/
           mkdir -p _site/daily-check-in
-          cp daily-check-in/index.html daily-check-in/manifest.webmanifest daily-check-in/icon.svg daily-check-in/sw.js _site/daily-check-in/
+          cp daily-check-in/index.html daily-check-in/manifest.webmanifest daily-check-in/icon.svg daily-check-in/sw.js daily-check-in/meal-tools.js daily-check-in/meal-tools.css daily-check-in/training-tools.js _site/daily-check-in/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         id: pages
@@ -166,10 +176,15 @@ jobs:
       - run: python -m playwright install --with-deps chromium webkit
       - name: Verify Daily Check-In public assets
         run: |
-          for file in index.html manifest.webmanifest icon.svg sw.js; do
+          for file in index.html manifest.webmanifest icon.svg sw.js meal-tools.js meal-tools.css training-tools.js; do
             curl --fail --silent --show-error --retry 8 --retry-delay 10 --retry-all-errors "https://damiensandoval77-lang.github.io/Stride-Summit/daily-check-in/$file?release=$GITHUB_SHA" -o /tmp/checkin-asset
             cmp "daily-check-in/$file" /tmp/checkin-asset
           done
+      - name: Verify deployed compact Daily Check-In with isolated test data
+        run: python tests/daily_checkin_compact_browser.py
+        env:
+          SITE_URL: https://damiensandoval77-lang.github.io/Stride-Summit/daily-check-in/
+          CHECKIN_BROWSERS: chromium,webkit
       - name: Verify published commit and file digests
         id: release
         run: python tests/release_identity.py
