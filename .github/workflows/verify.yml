@@ -25,6 +25,8 @@ jobs:
       - run: node --check app.js
       - run: node --check pwa.js
       - run: node --check training-fuel.js
+      - name: Verify Daily Check-In weekly goals and refresh safety
+        run: node tests/daily_checkin_weekly.mjs
       - run: node --experimental-strip-types tests/delete_account_test.mjs
       - run: python scripts/build_nutrition.py
       - run: python scripts/build_assets.py
@@ -217,3 +219,4 @@ jobs:
           name: production-acceptance-evidence
           path: audit-results/
           if-no-files-found: warn
+
