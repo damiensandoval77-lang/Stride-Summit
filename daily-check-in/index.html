@@ -63,7 +63,7 @@ function weeklySnapshot(input,now=new Date()){
   const earlier=all.filter(r=>r.entry_date<bounds.start),anchorWeights=weights(earlier);
   const anchor=previousWeights.length?average(previousWeights):anchorWeights.at(-1)??currentWeights[0]??null;
   // Keep the week's reference stable when new current-week measurements arrive.
-  function savedGoal(key){const before=[...earlier].reverse().find(r=>num(r.data[key])>0);const first=current.find(r=>num(r.data[key])>0);return num((before||first)?.data[key])}
+  function savedGoal(key){const opening=current[0];const before=[...earlier].reverse().find(r=>num(r.data[key])>0);const first=current.find(r=>num(r.data[key])>0);return num((num(opening?.data[key])>0?opening:before||first)?.data[key])}
   const calorieGoal=savedGoal('calorieGoal');
   const savedProtein=savedGoal('proteinGoal'),proteinGoal=savedProtein??(anchor?Math.round(anchor*0.45359237*2/5)*5:null);
   const savedStrength=savedGoal('strengthDaysGoal'),strengthGoal=savedStrength!=null?Math.max(1,Math.min(7,Math.round(savedStrength))):2;

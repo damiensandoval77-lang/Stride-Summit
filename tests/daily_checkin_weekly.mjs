@@ -195,6 +195,19 @@ test('New current-week weigh-ins and goals do not move the weekly reference', ()
   assert.equal(firstInWeek.weight.anchor, 180);
 });
 
+test('A new week can adopt an explicitly updated opening plan', () => {
+  const { api } = harness();
+  const w = api.snapshot([
+    row('2026-05-08', { weight: 180, calorieGoal: 2400, proteinGoal: 160, strengthDaysGoal: 3 }),
+    row('2026-05-11', { weight: 179.5, calorieGoal: 2300, proteinGoal: 155, strengthDaysGoal: 4 }),
+    row('2026-05-14', { calorieGoal: 2100, proteinGoal: 140, strengthDaysGoal: 5 }),
+  ], instant);
+  assert.equal(w.calories.goal, 2300);
+  assert.equal(w.protein.goal, 155);
+  assert.equal(w.strength.goal, 4);
+  assert.equal(w.weight.anchor, 180);
+});
+
 test('Calories separate complete-day averages and partial logged amounts', () => {
   const { api } = harness();
   const w = api.snapshot([
